@@ -4,11 +4,13 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { useArtistSearch } from '@/hooks/useArtistSearch';
+import { useVenueSearch, VENUE_SEARCH_LIMIT } from '@/hooks/useVenueSearch';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useScrollLock } from '@/hooks/useScrollLock';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 import ArtistCardLink from '../ArtistCard/ArtistCardLink';
 import SubmitArtistResultCard from './SubmitArtistResultCard';
+import VenueSearchResults, { sectionHeading } from './VenueSearchResults';
 import { useAuth } from '@/lib/auth-context';
 import EmptyState from '../EmptyState';
 import CTAButton from '../CTAButton';
@@ -16,6 +18,8 @@ import Loading from '../Loading';
 import { css, cva } from '@/styled-system/css';
 import { sendGAEvent } from '@next/third-parties/google';
 import { SearchModalEntryPoint } from '@/store/useSearchModalStore';
+import { trackClickSearchVenueDetail, trackClickSearchVenueListCta } from '@/lib/analytics/venues';
+import type { Venue } from '@/types';
 
 const modalOverlay = cva({
   base: {
@@ -169,6 +173,26 @@ const artistList = css({
   marginBottom: '4',
 });
 
+const addArtistLine = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  justifyContent: 'center',
+  columnGap: '1',
+  textStyle: 'bodySmall',
+  color: 'color.text.secondary',
+});
+
+const addArtistLink = css({
+  minHeight: '44px',
+  paddingX: '1',
+  textStyle: 'bodySmall',
+  color: 'color.link',
+  cursor: 'pointer',
+  '&:hover': { color: 'color.linkHover', textDecoration: 'underline' },
+  '&:focus-visible': { outline: '2px solid', outlineColor: 'color.primary', outlineOffset: '2px' },
+});
+
 // Must match modalOverlay/modalContent's 0.3s transition above so AuthModal opens after this modal has fully faded out.
 const SEARCH_MODAL_EXIT_TRANSITION_MS = 300;
 
@@ -202,6 +226,19 @@ export default function ArtistSearchModal({
   const isSubmitArtistEntry = entryPoint === 'submit_artist_page';
   const showResults = debouncedSearchQuery.trim().length > 0;
   const hasResults = searchResults.length > 0;
+
+  // Gate on the entry point, not on data: a disabled query still returns its cache for 5 minutes.
+  const venueQuery = useVenueSearch(debouncedSearchQuery, !isSubmitArtistEntry);
+  // A failed or timed-out venue request is treated as "no venues", never shown as an error.
+  const venueSettled =
+    isSubmitArtistEntry ||
+    ((venueQuery.isSuccess || venueQuery.isError) && venueQuery.fetchStatus === 'idle');
+  const venueData = !isSubmitArtistEntry && venueQuery.isSuccess ? venueQuery.data : undefined;
+  const venues = venueData?.venues.slice(0, VENUE_SEARCH_LIMIT) ?? [];
+  // N comes from the response's total, not the (at most 3) venues returned.
+  const venueTotal = venueData ? (venueData.pagination?.total ?? venueData.venues.length) : 0;
+  const hasVenues = venues.length > 0;
+  const venuePending = showResults && !venueSettled;
 
   useScrollLock(isOpen);
 
@@ -249,7 +286,7 @@ export default function ArtistSearchModal({
   // 'idle' excludes refetching and paused (offline, even with stale cache), which would report a wrong result_count
   const searchSettled = searchSuccess && searchFetchStatus === 'idle';
   useEffect(() => {
-    if (!isOpen || !searchTerm || !searchSettled) return;
+    if (!isOpen || !searchTerm || !searchSettled || !venueSettled) return;
     // Once per term per modal session; case-only edits refetch under a new query key
     if (sentSearchTermsRef.current.has(searchTerm)) return;
     sentSearchTermsRef.current.add(searchTerm);
@@ -258,11 +295,13 @@ export default function ArtistSearchModal({
       user_id: user?.uid ?? '',
       search_term: searchTerm,
       result_count: searchResults.length,
+      // submit_artist_page never asks for venues; -1 marks a failed venue request
+      ...(isSubmitArtistEntry ? {} : { venue_count: venueQuery.isSuccess ? venueTotal : -1 }),
       entry_point: entryPoint,
     });
-    // Other values are read at the moment the query settles
+    // Other values are read at the moment the queries settle
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchTerm, searchSettled]);
+  }, [searchTerm, searchSettled, venueSettled]);
 
   // Listener lives at document level so Escape closes the modal from any focused child (input, result card, or the CTA).
   useEffect(() => {
@@ -300,6 +339,47 @@ export default function ArtistSearchModal({
       router.push('/submit-artist');
     }
   };
+
+  // A modified click keeps the browser default (new tab); a plain one closes first because the pathname may not change.
+  const navigateFromResult = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    onClose();
+    router.push(href);
+  };
+
+  const handleVenueClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    venue: Venue,
+    position: number
+  ) => {
+    trackClickSearchVenueDetail({
+      userId: user?.uid,
+      venueId: venue.id,
+      venueRegion: venue.region,
+      listPosition: position,
+      entryPoint,
+      eventPage: pathname,
+    });
+    navigateFromResult(event, `/venues/${venue.id}`);
+  };
+
+  const handleViewAllClick = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    trackClickSearchVenueListCta({ eventPage: pathname });
+    navigateFromResult(event, href);
+  };
+
+  const venueSection = hasVenues ? (
+    <VenueSearchResults
+      venues={venues}
+      total={venueTotal}
+      term={debouncedSearchQuery.trim()}
+      onVenueClick={handleVenueClick}
+      onViewAllClick={handleViewAllClick}
+    />
+  ) : null;
 
   const bottomCta = isSubmitArtistEntry ? (
     <CTAButton onClick={onClose}>找不到，繼續填寫表單</CTAButton>
@@ -358,6 +438,7 @@ export default function ArtistSearchModal({
             />
           ) : hasResults ? (
             <>
+              {hasVenues && <h2 className={sectionHeading}>藝人</h2>}
               <div className={artistList}>
                 {searchResults.map((artist) =>
                   isSubmitArtistEntry ? (
@@ -392,7 +473,23 @@ export default function ArtistSearchModal({
                   )
                 )}
               </div>
+              {venueSection}
               {bottomCta}
+            </>
+          ) : venuePending ? (
+            <Loading
+              description="搜尋中..."
+              style={{ background: 'transparent', border: 'none' }}
+            />
+          ) : hasVenues ? (
+            <>
+              {venueSection}
+              <p className={addArtistLine}>
+                在找藝人嗎？
+                <button type="button" className={addArtistLink} onClick={handleAddArtistClick}>
+                  新增藝人
+                </button>
+              </p>
             </>
           ) : (
             <>

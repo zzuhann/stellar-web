@@ -248,7 +248,10 @@ describe('R1 venue section', () => {
 
 describe('R3 no venue results', () => {
   it('TC-009 shows no headings or venue section, and keeps the existing CTA and empty state', async () => {
-    useApi({ artists: () => json([rawArtist('a1', 'LUMI')]) });
+    useApi({
+      artists: (url) =>
+        json(url.searchParams.get('search') === 'lumi' ? [rawArtist('a1', 'LUMI')] : []),
+    });
     renderModal();
     typeTerm('lumi');
 

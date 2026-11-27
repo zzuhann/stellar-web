@@ -35,6 +35,17 @@ vi.mock('@/hooks/useArtistSearch', () => ({
 }));
 
 // Debounce adds real timers noise unrelated to what these tests verify; pass value through.
+// Venue results have their own suite (ArtistSearchModal.venues.test.tsx); here the lookup settles with no venues.
+vi.mock('@/hooks/useVenueSearch', () => ({
+  VENUE_SEARCH_LIMIT: 3,
+  useVenueSearch: () => ({
+    data: { venues: [], pagination: { page: 1, limit: 3, total: 0, totalPages: 0 } },
+    isSuccess: true,
+    isError: false,
+    fetchStatus: 'idle',
+  }),
+}));
+
 vi.mock('@/hooks/useDebounce', () => ({
   useDebounce: <T,>(value: T) => value,
 }));

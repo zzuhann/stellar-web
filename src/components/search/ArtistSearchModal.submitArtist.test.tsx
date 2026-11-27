@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -233,9 +233,10 @@ describe('ArtistSearchModal submit_artist_page 不顯示場地 (R5)', () => {
       pagination: { page: 1, limit: 3, total: 1, totalPages: 1 },
     });
     const client = makeClient();
-    const user = userEvent.setup();
     const { rerender } = render(withClient(client, 'header'));
-    await user.type(screen.getByRole('textbox', { name: '搜尋藝人' }), 'lumi lab');
+    fireEvent.change(screen.getByRole('textbox', { name: '搜尋藝人' }), {
+      target: { value: 'lumi lab' },
+    });
     expect(await screen.findByRole('link', { name: /LUMI LAB/ })).toBeTruthy();
     expect(getVenues).toHaveBeenCalledTimes(1);
 
@@ -268,14 +269,15 @@ describe('ArtistSearchModal 其他入口不受客製影響 (TC-009)', () => {
   });
 
   it('先以 submit_artist_page 開啟並關閉，再從 header 開啟：客製狀態不殘留，search_artist 不帶 ui_source', () => {
-    const { rerender } = render(
-      <ArtistSearchModal isOpen={true} onClose={vi.fn()} entryPoint="submit_artist_page" />
-    );
+    const client = makeClient();
+    const { rerender } = render(withClient(client, 'submit_artist_page'));
     rerender(
-      <ArtistSearchModal isOpen={false} onClose={vi.fn()} entryPoint="submit_artist_page" />
+      <QueryClientProvider client={client}>
+        <ArtistSearchModal isOpen={false} onClose={vi.fn()} entryPoint="submit_artist_page" />
+      </QueryClientProvider>
     );
     sendGAEvent.mockClear();
-    rerender(<ArtistSearchModal isOpen={true} onClose={vi.fn()} entryPoint="header" />);
+    rerender(withClient(client, 'header'));
 
     expect(sendGAEvent).toHaveBeenCalledWith('event', 'search_artist', {
       event_page: '/submit-artist',
