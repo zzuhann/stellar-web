@@ -101,6 +101,12 @@ interface VenueSearchResultsProps {
     position: number
   ) => void;
   onViewAllClick: (event: React.MouseEvent<HTMLAnchorElement>, href: string) => void;
+  onVenueAuxClick: (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    venue: Venue,
+    position: number
+  ) => void;
+  onViewAllAuxClick: (event: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
 export default function VenueSearchResults({
@@ -109,6 +115,8 @@ export default function VenueSearchResults({
   term,
   onVenueClick,
   onViewAllClick,
+  onVenueAuxClick,
+  onViewAllAuxClick,
 }: VenueSearchResultsProps) {
   const viewAllHref = `/venues?q=${encodeURIComponent(term)}`;
 
@@ -122,6 +130,7 @@ export default function VenueSearchResults({
               href={`/venues/${venue.id}`}
               className={venueCard}
               onClick={(event) => onVenueClick(event, venue, index + 1)}
+              onAuxClick={(event) => onVenueAuxClick(event, venue, index + 1)}
             >
               <VenueCardCoverClient
                 key={getVenueCoverPhoto(venue) ?? ''}
@@ -147,6 +156,7 @@ export default function VenueSearchResults({
           href={viewAllHref}
           className={viewAllLink}
           onClick={(event) => onViewAllClick(event, viewAllHref)}
+          onAuxClick={onViewAllAuxClick}
         >
           查看全部 {total} 個場地
         </Link>

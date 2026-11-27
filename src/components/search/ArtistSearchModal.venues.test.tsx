@@ -39,9 +39,16 @@ vi.mock('@/lib/auth-context', () => ({
 vi.mock('@/lib/firebase', () => ({ auth: { currentUser: null } }));
 
 // Debounce itself is existing behavior; tests set the full value in one change event instead.
-vi.mock('@/hooks/useDebounce', () => ({
-  useDebounce: <T,>(value: T) => value,
-}));
+const debounceMode = vi.hoisted(() => ({ real: false }));
+vi.mock('@/hooks/useDebounce', async () => {
+  const actual = await vi.importActual<typeof import('@/hooks/useDebounce')>('@/hooks/useDebounce');
+  return {
+    useDebounce: <T,>(value: T, delay: number) => {
+      const debounced = actual.useDebounce(value, delay);
+      return debounceMode.real ? debounced : value;
+    },
+  };
+});
 
 vi.mock('@/hooks/useScrollLock', () => ({
   useScrollLock: () => {},
@@ -170,6 +177,7 @@ beforeEach(() => {
   mockUser = { uid: 'user-1' };
   artistRequests.length = 0;
   venueRequests.length = 0;
+  debounceMode.real = false;
 });
 
 afterEach(() => {
@@ -819,5 +827,87 @@ describe('background refetch of cached venues', () => {
 
     expect(screen.getByRole('link', { name: /LUMI LAB/ })).toBeTruthy();
     expect(screen.queryByText('找不到符合的結果')).toBeNull();
+  });
+});
+
+describe('old term while the new one is still debouncing', () => {
+  function mockSlowOldTermWithRealDebounce() {
+    debounceMode.real = true;
+    const gateA = deferred();
+    mockApi({
+      artists: () => json([rawArtist('a1', 'A-ONE')]),
+      venues: async (url) => {
+        if (url.searchParams.get('search') === 'aaa') await gateA.promise;
+        return json(venuesBody([]));
+      },
+    });
+    return gateA;
+  }
+
+  it('TC-040 a venue result landing during the new term debounce does not send the old term', async () => {
+    const gateA = mockSlowOldTermWithRealDebounce();
+    renderModal();
+    typeTerm('aaa');
+    await waitFor(() => expect(venueRequests).toHaveLength(1), { timeout: 3000 });
+    await screen.findByText('A-ONE');
+
+    typeTerm('bbb'); // debounce still pending: searchTerm is still "aaa"
+    gateA.resolve();
+    await settle();
+    expect(searchEvents()).toHaveLength(0);
+
+    await waitFor(() => expect(searchEvents()).toHaveLength(1), { timeout: 3000 });
+    expect((searchEvents()[0][2] as Record<string, unknown>).search_term).toBe('bbb');
+  });
+
+  it('TC-041 closing during the new term debounce does not flush the old term', async () => {
+    mockSlowOldTermWithRealDebounce();
+    renderModal();
+    typeTerm('aaa');
+    await waitFor(() => expect(venueRequests).toHaveLength(1), { timeout: 3000 });
+    await screen.findByText('A-ONE');
+
+    typeTerm('bbb');
+    await userEvent.click(screen.getByRole('button', { name: '關閉搜尋' }));
+    expect(searchEvents()).toHaveLength(0);
+  });
+});
+
+describe('middle click', () => {
+  it('TC-042 middle-clicking a venue card or 查看全部 sends the GA event without navigating', async () => {
+    mockApi({
+      venues: () =>
+        json(
+          venuesBody(
+            [1, 2, 3].map((i) => venueFixture(`v${i}`, `VENUE-${i}`)),
+            9
+          )
+        ),
+    });
+    const onClose = vi.fn();
+    renderModal({ onClose });
+    typeTerm('venue');
+
+    fireEvent(
+      await screen.findByRole('link', { name: /VENUE-2/ }),
+      new MouseEvent('auxclick', { bubbles: true, button: 1 })
+    );
+    fireEvent(
+      screen.getByRole('link', { name: '查看全部 9 個場地' }),
+      new MouseEvent('auxclick', { bubbles: true, button: 1 })
+    );
+
+    expect(sendGAEvent).toHaveBeenCalledWith(
+      'event',
+      'click_venue_detail',
+      expect.objectContaining({ content_id: 'venue_v2', list_position: 2 })
+    );
+    expect(sendGAEvent).toHaveBeenCalledWith(
+      'event',
+      'click_venue_list_cta',
+      expect.objectContaining({ placement: 'search_modal' })
+    );
+    expect(push).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
   });
 });

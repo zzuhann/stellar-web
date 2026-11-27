@@ -286,6 +286,8 @@ export default function ArtistSearchModal({
   const searchSettled = searchSuccess && searchFetchStatus === 'idle';
   const sendSearchEvent = () => {
     if (!searchTerm || !searchSettled) return;
+    // The user already typed another term while this one waits out the debounce: the old term must not be sent
+    if (!isSubmitArtistEntry && inputValue.trim().toLowerCase() !== searchTerm) return;
     // Once per term per modal session; case-only edits refetch under a new query key
     if (sentSearchTermsRef.current.has(searchTerm)) return;
     sentSearchTermsRef.current.add(searchTerm);
@@ -372,11 +374,7 @@ export default function ArtistSearchModal({
     router.push(href);
   };
 
-  const handleVenueClick = (
-    event: React.MouseEvent<HTMLAnchorElement>,
-    venue: Venue,
-    position: number
-  ) => {
+  const trackVenueClick = (venue: Venue, position: number) =>
     trackClickSearchVenueDetail({
       userId: user?.uid,
       venueId: venue.id,
@@ -385,6 +383,26 @@ export default function ArtistSearchModal({
       entryPoint,
       eventPage: pathname,
     });
+
+  // Middle click fires auxclick, not click: track it and leave the browser default (new tab) alone
+  const handleVenueAuxClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    venue: Venue,
+    position: number
+  ) => {
+    if (event.button === 1) trackVenueClick(venue, position);
+  };
+
+  const handleViewAllAuxClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (event.button === 1) trackClickSearchVenueListCta({ eventPage: pathname });
+  };
+
+  const handleVenueClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    venue: Venue,
+    position: number
+  ) => {
+    trackVenueClick(venue, position);
     navigateFromResult(event, `/venues/${venue.id}`);
   };
 
@@ -400,6 +418,8 @@ export default function ArtistSearchModal({
       term={debouncedSearchQuery.trim()}
       onVenueClick={handleVenueClick}
       onViewAllClick={handleViewAllClick}
+      onVenueAuxClick={handleVenueAuxClick}
+      onViewAllAuxClick={handleViewAllAuxClick}
     />
   ) : null;
 

@@ -42,7 +42,8 @@ export default function VenueCardCoverClient({ src, variant }: VenueCardCoverPro
         : undefined;
   const ratioClass = variant === 'list' ? venueCardListRatio : isThumb ? thumbShape : '';
 
-  if (!src) {
+  // thumb also falls back to the placeholder after a load failure; list and home keep their blank cover
+  if (!src || (isThumb && failed)) {
     return (
       // Hidden like the cover alt: it would otherwise open every photo-less card's link name
       <div className={`${cover} ${placeholder} ${ratioClass}`} style={sizeStyle} aria-hidden="true">
