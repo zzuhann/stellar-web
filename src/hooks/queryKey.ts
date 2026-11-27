@@ -30,6 +30,8 @@ const queryKey = {
   homeVenues: (limit: number) => ['home-venues', limit],
   adminVenues: (params?: { search?: string; status?: string; page?: number; limit?: number }) =>
     params !== undefined ? ['admin-venues', params] : ['admin-venues'],
+  // Search-modal venue lookup; the term is the trimmed input, so it fully identifies the result
+  venueSearch: (term: string) => ['venue-search', term],
   venueDetail: (venueId: string) => ['venue-detail', venueId],
   venueTagDictionary: () => ['venue-tag-dictionary'],
   // Separate from the admin key: the card query has its own retry and timeout

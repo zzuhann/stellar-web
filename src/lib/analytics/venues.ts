@@ -94,6 +94,14 @@ interface VenueCorrectionEventParams extends VenueEventBaseParams {
   contactType: VenueCorrectionContactType;
 }
 
+interface SearchVenueClickEventParams extends VenueEventBaseParams {
+  venueId: string;
+  venueRegion: string;
+  listPosition: number; // 1-based
+  entryPoint: string | null;
+  eventPage: string;
+}
+
 function trackVenueEvent(eventName: string, payload: VenueAnalyticsPayload) {
   sendGAEvent('event', eventName, payload);
 }
@@ -322,5 +330,32 @@ export function trackClickRelatedVenue({
     venue_region: venueRegion,
     tag_slug: tagSlug,
     related_strips: relatedStrips,
+  });
+}
+
+// Search modal results (search-venue-results): the page is wherever the modal was opened, not /venues
+export function trackClickSearchVenueDetail({
+  userId,
+  venueId,
+  venueRegion,
+  listPosition,
+  entryPoint,
+  eventPage,
+}: SearchVenueClickEventParams) {
+  trackVenueEvent('click_venue_detail', {
+    event_page: eventPage,
+    user_id: userId ?? '',
+    placement: 'search_modal',
+    content_id: toVenueContentId(venueId),
+    venue_region: venueRegion,
+    list_position: listPosition,
+    entry_point: entryPoint ?? '',
+  });
+}
+
+export function trackClickSearchVenueListCta({ eventPage }: { eventPage: string }) {
+  trackVenueEvent('click_venue_list_cta', {
+    event_page: eventPage,
+    placement: 'search_modal',
   });
 }
