@@ -117,7 +117,7 @@ type VenueResponder = (url: URL) => Response | Promise<Response>;
 const artistRequests: URL[] = [];
 const venueRequests: URL[] = [];
 
-function useApi({
+function mockApi({
   artists = (() => HttpResponse.json([])) as VenueResponder,
   venues = (() => HttpResponse.json(venuesBody([]))) as VenueResponder,
 }: { artists?: VenueResponder; venues?: VenueResponder } = {}) {
@@ -183,7 +183,7 @@ afterEach(() => {
 describe('R1 venue section', () => {
   it('TC-006 shows the artist first, then a 場地 section with the venue link under it', async () => {
     const venueGate = deferred();
-    useApi({
+    mockApi({
       artists: () => json([rawArtist('a1', 'LUMI')]),
       venues: async () => {
         await venueGate.promise;
@@ -206,7 +206,7 @@ describe('R1 venue section', () => {
   });
 
   it('TC-007 renders only the first 3 venues in API order', async () => {
-    useApi({
+    mockApi({
       venues: () =>
         json(
           venuesBody(
@@ -231,7 +231,7 @@ describe('R1 venue section', () => {
   });
 
   it('TC-008 clicking a venue card sends click_venue_detail, then closes, then navigates', async () => {
-    useApi({ venues: () => json(venuesBody([venueFixture('v1', 'LUMI LAB')])) });
+    mockApi({ venues: () => json(venuesBody([venueFixture('v1', 'LUMI LAB')])) });
     const calls: string[] = [];
     sendGAEvent.mockImplementation((_e, name) => calls.push(`ga:${name}`));
     const onClose = vi.fn(() => calls.push('close'));
@@ -248,7 +248,7 @@ describe('R1 venue section', () => {
 
 describe('R3 no venue results', () => {
   it('TC-009 shows no headings or venue section, and keeps the existing CTA and empty state', async () => {
-    useApi({
+    mockApi({
       artists: (url) =>
         json(url.searchParams.get('search') === 'lumi' ? [rawArtist('a1', 'LUMI')] : []),
     });
@@ -270,7 +270,7 @@ describe('R3 no venue results', () => {
 
 describe('R4 venues only', () => {
   it('TC-010 lists the venue without the not-found empty state, with an 新增藝人 link', async () => {
-    useApi({ venues: () => json(venuesBody([venueFixture('v1', '邊境 Oblivion')])) });
+    mockApi({ venues: () => json(venuesBody([venueFixture('v1', '邊境 Oblivion')])) });
     renderModal();
     typeTerm('邊境');
 
@@ -287,7 +287,7 @@ describe('R4 venues only', () => {
     'TC-011 新增藝人 behaves like the CTA when $label, and a double click fires once',
     async ({ loggedIn }) => {
       mockUser = loggedIn ? { uid: 'user-1' } : null;
-      useApi({ venues: () => json(venuesBody([venueFixture('v1', 'LUMI LAB')])) });
+      mockApi({ venues: () => json(venuesBody([venueFixture('v1', 'LUMI LAB')])) });
       const onClose = vi.fn();
       renderModal({ onClose });
       typeTerm('lumi lab');
@@ -319,7 +319,7 @@ describe('R4 venues only', () => {
 
 describe('R6 failures', () => {
   it('TC-014 venue 500: artist results and CTA stay, no error text, no headings', async () => {
-    useApi({ artists: () => json([rawArtist('a1', 'LUMI')]), venues: fail });
+    mockApi({ artists: () => json([rawArtist('a1', 'LUMI')]), venues: fail });
     renderModal();
     typeTerm('lumi');
 
@@ -333,7 +333,7 @@ describe('R6 failures', () => {
   });
 
   it('TC-035 artist 500 behaves like zero artists: venues shown, or scenario 4 if venues also fail', async () => {
-    useApi({ artists: fail, venues: () => json(venuesBody([venueFixture('v1', 'LUMI LAB')])) });
+    mockApi({ artists: fail, venues: () => json(venuesBody([venueFixture('v1', 'LUMI LAB')])) });
     renderModal();
     typeTerm('lumi lab');
 
@@ -342,7 +342,7 @@ describe('R6 failures', () => {
     expect(screen.getByRole('button', { name: '新增藝人' })).toBeTruthy();
 
     cleanup();
-    useApi({ artists: fail, venues: fail });
+    mockApi({ artists: fail, venues: fail });
     renderModal();
     typeTerm('other');
     expect(await screen.findByText('找不到符合的結果')).toBeTruthy();
@@ -350,7 +350,7 @@ describe('R6 failures', () => {
   });
 
   it('TC-015 zero artists and a failing venue request: scenario 4 after exactly one venue request', async () => {
-    useApi({ venues: fail });
+    mockApi({ venues: fail });
     renderModal();
     typeTerm('nobody');
 
@@ -364,7 +364,7 @@ describe('R6 failures', () => {
 describe('loading order', () => {
   it('TC-016 artist cards show at once; the venue section is appended below without replacing them', async () => {
     const venueGate = deferred();
-    useApi({
+    mockApi({
       artists: () => json([rawArtist('a1', 'LUMI')]),
       venues: async () => {
         await venueGate.promise;
@@ -385,7 +385,7 @@ describe('loading order', () => {
 
   it('TC-017 zero artists keeps loading until venues return, with no 找不到 flash', async () => {
     const venueGate = deferred();
-    useApi({
+    mockApi({
       venues: async () => {
         await venueGate.promise;
         return json(venuesBody([venueFixture('v1', 'LUMI LAB')]));
@@ -406,7 +406,7 @@ describe('loading order', () => {
 
   it('TC-018 zero artists and zero venues end in scenario 4', async () => {
     const venueGate = deferred();
-    useApi({
+    mockApi({
       venues: async () => {
         await venueGate.promise;
         return json(venuesBody([]));
@@ -424,7 +424,7 @@ describe('loading order', () => {
 
 describe('R7 search event', () => {
   it('TC-019 sends once with result_count = artist count and venue_count = total, not the 3 shown', async () => {
-    useApi({
+    mockApi({
       artists: () => json([rawArtist('a1', 'A-ONE'), rawArtist('a2', 'A-TWO')]),
       venues: () =>
         json(
@@ -446,7 +446,7 @@ describe('R7 search event', () => {
   });
 
   it('TC-020 venue failure sends venue_count -1 and keeps result_count', async () => {
-    useApi({
+    mockApi({
       artists: () => json([rawArtist('a1', 'A-ONE'), rawArtist('a2', 'A-TWO')]),
       venues: fail,
     });
@@ -461,7 +461,7 @@ describe('R7 search event', () => {
 
   it('TC-021 does not send while the venue request is pending, sends once it finishes', async () => {
     const venueGate = deferred();
-    useApi({
+    mockApi({
       artists: () => json([rawArtist('a1', 'A-ONE')]),
       venues: async () => {
         await venueGate.promise;
@@ -481,7 +481,7 @@ describe('R7 search event', () => {
   });
 
   it('TC-022 submit_artist_page sends right after the artist request, without venue_count', async () => {
-    useApi({ artists: () => json([rawArtist('a1', 'A-ONE'), rawArtist('a2', 'A-TWO')]) });
+    mockApi({ artists: () => json([rawArtist('a1', 'A-ONE'), rawArtist('a2', 'A-TWO')]) });
     renderModal({ entryPoint: 'submit_artist_page' });
     typeTerm('lumi');
 
@@ -494,7 +494,7 @@ describe('R7 search event', () => {
   });
 
   it('TC-023 artist failure sends no search event', async () => {
-    useApi({ artists: fail, venues: () => json(venuesBody([venueFixture('v1', 'LUMI LAB')])) });
+    mockApi({ artists: fail, venues: () => json(venuesBody([venueFixture('v1', 'LUMI LAB')])) });
     renderModal();
     typeTerm('lumi');
 
@@ -505,9 +505,9 @@ describe('R7 search event', () => {
 });
 
 describe('R12 results belong to the current term', () => {
-  function useSlowOldTerm() {
+  function mockSlowOldTerm() {
     const gateA = deferred();
-    useApi({
+    mockApi({
       artists: () => json([rawArtist('a1', 'A-ONE')]),
       venues: async (url) => {
         if (url.searchParams.get('search') === 'aaa') {
@@ -521,7 +521,7 @@ describe('R12 results belong to the current term', () => {
   }
 
   it('TC-024 a late venue result for the old term never shows, and the new term reports venue_count 0', async () => {
-    const gateA = useSlowOldTerm();
+    const gateA = mockSlowOldTerm();
     renderModal();
     typeTerm('aaa');
     await waitFor(() => expect(venueRequests).toHaveLength(1));
@@ -538,7 +538,7 @@ describe('R12 results belong to the current term', () => {
   });
 
   it('TC-025 no search event is ever sent for the old term', async () => {
-    const gateA = useSlowOldTerm();
+    const gateA = mockSlowOldTerm();
     renderModal();
     typeTerm('aaa');
     await waitFor(() => expect(venueRequests).toHaveLength(1));
@@ -555,7 +555,7 @@ describe('R12 results belong to the current term', () => {
 describe('R8 click events', () => {
   it('TC-026 click_venue_detail carries placement, 1-based position, entry point and content id', async () => {
     mockPathname = '/map/some-artist';
-    useApi({
+    mockApi({
       venues: () =>
         json(
           venuesBody(
@@ -582,7 +582,7 @@ describe('R8 click events', () => {
 
   it('TC-027 click_venue_list_cta carries placement search_modal and event_page', async () => {
     mockPathname = '/venues';
-    useApi({
+    mockApi({
       venues: () =>
         json(
           venuesBody(
@@ -606,7 +606,7 @@ describe('R8 click events', () => {
 
 describe('R10 total from pagination', () => {
   it('TC-028 requests limit=3 with the search term and reads N from pagination.total', async () => {
-    useApi({
+    mockApi({
       venues: () =>
         json(
           venuesBody(
@@ -624,7 +624,7 @@ describe('R10 total from pagination', () => {
   });
 
   it('TC-029 exactly 3 venues with total 3 shows no 查看全部', async () => {
-    useApi({
+    mockApi({
       venues: () =>
         json(
           venuesBody(
@@ -649,7 +649,7 @@ describe('R11 view-all navigation', () => {
   ])(
     'TC-030 closes the modal and goes to /venues?q=$encoded for "$term"',
     async ({ term, encoded }) => {
-      useApi({
+      mockApi({
         venues: () =>
           json(
             venuesBody(
@@ -673,7 +673,7 @@ describe('R11 view-all navigation', () => {
 
   it('TC-031 still calls onClose when the pathname is already /venues', async () => {
     mockPathname = '/venues';
-    useApi({
+    mockApi({
       venues: () =>
         json(
           venuesBody(
@@ -693,7 +693,7 @@ describe('R11 view-all navigation', () => {
 
 describe('R9 keyboard', () => {
   it('TC-032 Tab order is close, artist, venues, 查看全部, CTA; Enter on a venue card navigates', async () => {
-    useApi({
+    mockApi({
       artists: () => json([rawArtist('a1', 'A-ONE')]),
       venues: () =>
         json(
@@ -728,5 +728,96 @@ describe('R9 keyboard', () => {
     await user.keyboard('{Enter}');
     expect(push).toHaveBeenCalledWith('/venues/v1');
     expect(within(firstCard).getByText('VENUE-1')).toBeTruthy();
+  });
+});
+
+describe('leaving before the venue lookup returns', () => {
+  it('TC-036 clicking an artist card sends search once with venue_count -1', async () => {
+    const venueGate = deferred();
+    mockApi({
+      artists: () => json([rawArtist('a1', 'A-ONE')]),
+      venues: async () => {
+        await venueGate.promise;
+        return json(venuesBody([venueFixture('v1', 'LUMI LAB')]));
+      },
+    });
+    const onClose = vi.fn();
+    renderModal({ onClose });
+    typeTerm('lumi');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'A-ONE' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(searchEvents()).toHaveLength(1);
+    expect(searchEvents()[0][2]).toEqual(
+      expect.objectContaining({ search_term: 'lumi', result_count: 1, venue_count: -1 })
+    );
+
+    venueGate.resolve();
+    await settle();
+    expect(searchEvents()).toHaveLength(1);
+  });
+
+  it('TC-037 changing the term before the venues return still sends nothing for the old term', async () => {
+    const gateA = deferred();
+    mockApi({
+      artists: () => json([rawArtist('a1', 'A-ONE')]),
+      venues: async (url) => {
+        if (url.searchParams.get('search') === 'aaa') await gateA.promise;
+        return json(venuesBody([]));
+      },
+    });
+    renderModal();
+    typeTerm('aaa');
+    await screen.findByText('A-ONE');
+    typeTerm('bbb');
+    await waitFor(() => expect(searchEvents()).toHaveLength(1));
+
+    const terms = searchEvents().map((c) => (c[2] as Record<string, unknown>).search_term);
+    expect(terms).toEqual(['bbb']);
+  });
+});
+
+describe('background refetch of cached venues', () => {
+  async function showCachedVenue(mode: { current: 'ok' | 'slow' | 'fail' }, gate: Deferred) {
+    mockApi({
+      venues: async () => {
+        if (mode.current === 'fail') return fail();
+        if (mode.current === 'slow') await gate.promise;
+        return json(venuesBody([venueFixture('v1', 'LUMI LAB')]));
+      },
+    });
+    const { client } = renderModal();
+    typeTerm('lumi lab');
+    await screen.findByRole('link', { name: /LUMI LAB/ });
+    return client;
+  }
+
+  it('TC-038 zero artists: cached venues stay visible while they refetch, no 搜尋中', async () => {
+    const mode = { current: 'ok' as 'ok' | 'slow' | 'fail' };
+    const client = await showCachedVenue(mode, deferred());
+
+    mode.current = 'slow';
+    await act(async () => {
+      void client.invalidateQueries({ queryKey: ['venue-search', 'lumi lab'] });
+    });
+    await waitFor(() => expect(venueRequests).toHaveLength(2));
+
+    expect(screen.getByRole('link', { name: /LUMI LAB/ })).toBeTruthy();
+    expect(screen.queryByText('搜尋中...')).toBeNull();
+  });
+
+  it('TC-039 a failed background refetch keeps the venues already shown', async () => {
+    const mode = { current: 'ok' as 'ok' | 'slow' | 'fail' };
+    const client = await showCachedVenue(mode, deferred());
+
+    mode.current = 'fail';
+    await act(async () => {
+      void client.invalidateQueries({ queryKey: ['venue-search', 'lumi lab'] });
+    });
+    await waitFor(() => expect(venueRequests).toHaveLength(2));
+    await settle();
+
+    expect(screen.getByRole('link', { name: /LUMI LAB/ })).toBeTruthy();
+    expect(screen.queryByText('找不到符合的結果')).toBeNull();
   });
 });

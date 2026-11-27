@@ -4,7 +4,7 @@ import type { VenueEventTimeStatus } from '@/types';
 const VENUES_LIST_EVENT_PAGE = '/venues';
 const VENUE_DETAIL_EVENT_PAGE = '/venues/[id]';
 
-type VenueAnalyticsPayload = Record<string, string | number>;
+type VenueAnalyticsPayload = Record<string, string | number | null>;
 
 interface VenueEventBaseParams {
   userId?: string;
@@ -349,7 +349,7 @@ export function trackClickSearchVenueDetail({
     content_id: toVenueContentId(venueId),
     venue_region: venueRegion,
     list_position: listPosition,
-    entry_point: entryPoint ?? '',
+    entry_point: entryPoint,
   });
 }
 

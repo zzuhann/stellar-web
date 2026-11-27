@@ -230,10 +230,9 @@ export default function ArtistSearchModal({
   // Gate on the entry point, not on data: a disabled query still returns its cache for 5 minutes.
   const venueQuery = useVenueSearch(debouncedSearchQuery, !isSubmitArtistEntry);
   // A failed or timed-out venue request is treated as "no venues", never shown as an error.
-  const venueSettled =
-    isSubmitArtistEntry ||
-    ((venueQuery.isSuccess || venueQuery.isError) && venueQuery.fetchStatus === 'idle');
-  const venueData = !isSubmitArtistEntry && venueQuery.isSuccess ? venueQuery.data : undefined;
+  // Cached data counts as settled (a background refetch must not block or hide it), like the artist side.
+  const venueData = isSubmitArtistEntry ? undefined : venueQuery.data;
+  const venueSettled = isSubmitArtistEntry || venueData !== undefined || venueQuery.isError;
   const venues = venueData?.venues.slice(0, VENUE_SEARCH_LIMIT) ?? [];
   // N comes from the response's total, not the (at most 3) venues returned.
   const venueTotal = venueData ? (venueData.pagination?.total ?? venueData.venues.length) : 0;
@@ -285,8 +284,8 @@ export default function ArtistSearchModal({
   const searchTerm = debouncedSearchQuery.trim().toLowerCase();
   // 'idle' excludes refetching and paused (offline, even with stale cache), which would report a wrong result_count
   const searchSettled = searchSuccess && searchFetchStatus === 'idle';
-  useEffect(() => {
-    if (!isOpen || !searchTerm || !searchSettled || !venueSettled) return;
+  const sendSearchEvent = () => {
+    if (!searchTerm || !searchSettled) return;
     // Once per term per modal session; case-only edits refetch under a new query key
     if (sentSearchTermsRef.current.has(searchTerm)) return;
     sentSearchTermsRef.current.add(searchTerm);
@@ -295,25 +294,48 @@ export default function ArtistSearchModal({
       user_id: user?.uid ?? '',
       search_term: searchTerm,
       result_count: searchResults.length,
-      // submit_artist_page never asks for venues; -1 marks a failed venue request
-      ...(isSubmitArtistEntry ? {} : { venue_count: venueQuery.isSuccess ? venueTotal : -1 }),
+      // submit_artist_page never asks for venues; -1 = failed, timed out, or the user left before venues returned
+      ...(isSubmitArtistEntry ? {} : { venue_count: venueData ? venueTotal : -1 }),
       entry_point: entryPoint,
     });
+  };
+
+  useEffect(() => {
+    if (!isOpen || !venueSettled) return;
+    sendSearchEvent();
     // Other values are read at the moment the queries settle
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchTerm, searchSettled, venueSettled]);
+
+  // A user who leaves before the venue lookup returns would otherwise lose this term's search event. Closes that
+  // do not go through handleClose (route change) are caught by the effect cleanup below.
+  const latestSendSearchRef = useRef(sendSearchEvent);
+  useEffect(() => {
+    if (isOpen) latestSendSearchRef.current = sendSearchEvent;
+  });
+  useEffect(() => {
+    if (!isOpen) return;
+    return () => latestSendSearchRef.current();
+  }, [isOpen]);
+
+  const handleClose = () => {
+    sendSearchEvent();
+    onClose();
+  };
 
   // Listener lives at document level so Escape closes the modal from any focused child (input, result card, or the CTA).
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        onClose();
+        handleClose();
       }
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+    // handleClose is recreated every render and reads the latest state
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, onClose, searchTerm, searchSettled, venueData]);
 
   // Cleanup runs both on unmount and before every pathname change, cancelling a pending handoff so AuthModal doesn't pop up after the user has already navigated away.
   useEffect(() => {
@@ -328,7 +350,7 @@ export default function ArtistSearchModal({
   const handleAddArtistClick = () => {
     // A handoff is already scheduled (e.g. a double-click); toggleAuthModal flips a boolean, so a second call would close AuthModal and drop its redirect.
     if (authHandoffTimerRef.current) return;
-    onClose();
+    handleClose();
     if (!user) {
       // Delay past this modal's own exit transition, else its fading overlay covers AuthModal and useFocusTrap's rAF return-focus can steal back the focus AuthModal's autofocus just grabbed.
       authHandoffTimerRef.current = setTimeout(() => {
@@ -346,7 +368,7 @@ export default function ArtistSearchModal({
       return;
     }
     event.preventDefault();
-    onClose();
+    handleClose();
     router.push(href);
   };
 
@@ -382,7 +404,7 @@ export default function ArtistSearchModal({
   ) : null;
 
   const bottomCta = isSubmitArtistEntry ? (
-    <CTAButton onClick={onClose}>找不到，繼續填寫表單</CTAButton>
+    <CTAButton onClick={handleClose}>找不到，繼續填寫表單</CTAButton>
   ) : (
     <CTAButton onClick={handleAddArtistClick}>
       找不到嗎？
@@ -394,7 +416,7 @@ export default function ArtistSearchModal({
   return (
     <div
       className={modalOverlay({ isOpen })}
-      onClick={onClose}
+      onClick={handleClose}
       role="dialog"
       aria-modal="true"
       aria-label="搜尋藝人"
@@ -419,7 +441,7 @@ export default function ArtistSearchModal({
               aria-label="搜尋藝人"
             />
           </div>
-          <button className={closeButton} onClick={onClose} aria-label="關閉搜尋">
+          <button className={closeButton} onClick={handleClose} aria-label="關閉搜尋">
             <XMarkIcon aria-hidden="true" width={20} height={20} />
           </button>
         </div>
@@ -453,7 +475,7 @@ export default function ArtistSearchModal({
                           entry_point: entryPoint,
                           ui_source: source,
                         });
-                        onClose();
+                        handleClose();
                       }}
                     />
                   ) : (
@@ -467,7 +489,7 @@ export default function ArtistSearchModal({
                           content_id: artist.id,
                           entry_point: entryPoint,
                         });
-                        onClose();
+                        handleClose();
                       }}
                     />
                   )
