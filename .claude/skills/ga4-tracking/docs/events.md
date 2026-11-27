@@ -212,17 +212,18 @@
 
 ### search
 
-在藝人搜尋 modal 輸入關鍵字，debounce（800ms）後 API 回應完成時觸發，每個正規化後的關鍵字送一次；API 失敗不送。用 GA4 推薦事件名稱，`search_term` 會直接進內建維度「搜尋字詞」（`searchTerm`），不用另外註冊。
+在藝人搜尋 modal 輸入關鍵字，debounce（800ms）後 API 回應完成時觸發，每個正規化後的關鍵字送一次；藝人 API 失敗不送。**藝人與場地兩個請求都結束後才送**（`submit_artist_page` 入口不查場地，照舊在藝人結束時送）；舊字詞的場地還沒回來就換字，舊字詞不送。用 GA4 推薦事件名稱，`search_term` 會直接進內建維度「搜尋字詞」（`searchTerm`），不用另外註冊。
 
-| 參數         | 值                                     |
-| ------------ | -------------------------------------- |
-| event_page   | 觸發當下實際頁面路徑                   |
-| user_id      | 用戶 UID                               |
-| search_term  | 關鍵字，trim 加轉小寫                  |
-| result_count | 搜尋結果筆數；`0` 代表站上沒有這位藝人 |
-| entry_point  | 同 `search_artist`                     |
+| 參數         | 值                                                                                                                      |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| event_page   | 觸發當下實際頁面路徑                                                                                                    |
+| user_id      | 用戶 UID                                                                                                                |
+| search_term  | 關鍵字，trim 加轉小寫                                                                                                   |
+| result_count | 藝人筆數；`0` 代表站上沒有這位藝人，不含場地                                                                            |
+| venue_count  | 場地符合的總筆數（`pagination.total`，不是顯示的 3 筆）；場地請求失敗或逾時為 `-1`；`submit_artist_page` 入口不帶此參數 |
+| entry_point  | 同 `search_artist`                                                                                                      |
 
-**判讀：** 打字中途停下超過 800ms 也會送一次，所以會出現 `shotar` 這種半截的字。看「沒有的藝人」時，篩 `result_count = 0`，再人工合併錯字與半截字。
+**判讀：** 「藝人和場地都沒有」篩 `result_count = 0` 且 `venue_count = 0`；`venue_count = -1` 是場地請求失敗，不要當成 0。打字中途停下超過 800ms 也會送一次，所以會出現 `shotar` 這種半截的字。看「沒有的藝人」時，篩 `result_count = 0`，再人工合併錯字與半截字。
 
 **實作位置：** `src/components/search/ArtistSearchModal.tsx`
 
@@ -437,9 +438,12 @@
 | list_position | 跨頁絕對位置（第 2 頁第 1 張 = 21）                   | listPosition       |
 | list_sort     | `composite` \| `newest` \| `eventCount` \| `distance` | -（不帶）          |
 
+搜尋 modal 的場地結果（search-venue-results）也送 `click_venue_detail`（不送 `view_venue_card`）：`placement: search_modal`、`event_page` 為開啟 modal 當下的頁面路徑、`content_id: venue_{venueId}`、`venue_region`、`list_position`（1–3，從 1 起算）、`entry_point`（同 `search_artist`）、`user_id`；不帶 `list_sort`、`card_tags`。
+
 **實作位置：**
 
-- `src/lib/analytics/venues.ts`（`trackViewVenueCard`、`trackClickVenueDetail`、`trackViewHomeVenueCard`、`trackClickHomeVenueDetail`）
+- `src/lib/analytics/venues.ts`（`trackViewVenueCard`、`trackClickVenueDetail`、`trackViewHomeVenueCard`、`trackClickHomeVenueDetail`、搜尋 modal 用的 `trackClickSearchVenueDetail`）
+- `src/components/search/ArtistSearchModal.tsx`（`handleVenueClick`）
 - `src/components/venues/VenueCard.tsx`（列表頁，`listSort` 來自 `VenuesClient` 目前生效的 `sort` state）
 - `src/components/HomePage/components/HomeVenueCard.tsx`（首頁隨機卡片，不傳 `listSort`）
 
@@ -466,14 +470,17 @@
 
 ### click_venue_list_cta
 
-首頁隨機場地區塊的「看全部場地」CTA。
+首頁隨機場地區塊的「看全部場地」CTA，以及搜尋 modal 場地區的「查看全部 N 個場地」。
 
-| 參數       | 值                |
-| ---------- | ----------------- |
-| event_page | `/`               |
-| placement  | `homepage_random` |
+| 參數       | 值（首頁）        | 值（搜尋 modal）          |
+| ---------- | ----------------- | ------------------------- |
+| event_page | `/`               | 開啟 modal 當下的頁面路徑 |
+| placement  | `homepage_random` | `search_modal`            |
 
-**實作位置：** `src/lib/analytics/venues.ts`（`trackClickVenueListCta`）
+**實作位置：**
+
+- `src/lib/analytics/venues.ts`（`trackClickVenueListCta`、`trackClickSearchVenueListCta`）
+- `src/components/search/ArtistSearchModal.tsx`（`handleViewAllClick`）
 
 ### filter_venues
 
