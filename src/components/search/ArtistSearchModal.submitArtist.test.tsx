@@ -1,11 +1,17 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ArtistSearchModal from './ArtistSearchModal';
 
 const push = vi.fn();
 const sendGAEvent = vi.fn();
 const searchResults: Array<Record<string, unknown>> = [];
+const getVenues = vi.fn();
+
+vi.mock('@/lib/api', () => ({
+  venueApi: { getVenues: (...args: unknown[]) => getVenues(...args) },
+}));
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push }),
@@ -49,14 +55,34 @@ const artistA = {
 };
 const artistB = { id: 'b2', stageName: 'BETA', realName: '乙', birthday: '2001-03-04' };
 
+const emptyVenues = { venues: [], pagination: { page: 1, limit: 3, total: 0, totalPages: 0 } };
+const lumiLab = { id: 'v1', name: 'LUMI LAB', region: '台北', transitStops: [] };
+
+function makeClient() {
+  return new QueryClient({ defaultOptions: { queries: { retry: false } } });
+}
+
+function withClient(
+  client: QueryClient,
+  entryPoint: 'submit_artist_page' | 'header',
+  onClose = vi.fn()
+) {
+  return (
+    <QueryClientProvider client={client}>
+      <ArtistSearchModal isOpen={true} onClose={onClose} entryPoint={entryPoint} />
+    </QueryClientProvider>
+  );
+}
+
 async function openAndSearch(entryPoint: 'submit_artist_page' | 'header', onClose = vi.fn()) {
   const user = userEvent.setup();
-  render(<ArtistSearchModal isOpen={true} onClose={onClose} entryPoint={entryPoint} />);
+  render(withClient(makeClient(), entryPoint, onClose));
   await user.type(screen.getByRole('textbox', { name: '搜尋藝人' }), 'x');
   return { user, onClose };
 }
 
 beforeEach(() => {
+  getVenues.mockResolvedValue(emptyVenues);
   searchResults.length = 0;
   searchResults.push(artistA, artistB);
 });
@@ -124,7 +150,7 @@ describe('ArtistSearchModal entryPoint=submit_artist_page', () => {
   });
 
   it('TC-019 開啟時送 search_artist，entry_point=submit_artist_page', () => {
-    render(<ArtistSearchModal isOpen={true} onClose={vi.fn()} entryPoint="submit_artist_page" />);
+    render(withClient(makeClient(), 'submit_artist_page'));
 
     expect(sendGAEvent).toHaveBeenCalledWith('event', 'search_artist', {
       event_page: '/submit-artist',
@@ -188,6 +214,37 @@ describe('ArtistSearchModal entryPoint=submit_artist_page', () => {
     await user.click(screen.getByRole('button', { name: '關閉搜尋' }));
 
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ArtistSearchModal submit_artist_page 不顯示場地 (R5)', () => {
+  it('TC-012 不發場地請求、沒有場地區與小標', async () => {
+    await openAndSearch('submit_artist_page');
+    await new Promise((r) => setTimeout(r, 30));
+
+    expect(getVenues).not.toHaveBeenCalled();
+    expect(screen.queryByRole('heading', { name: '場地' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: '藝人' })).toBeNull();
+  });
+
+  it('TC-013 同一個 QueryClient 已有其他入口的場地快取時，投稿入口仍不顯示場地區', async () => {
+    getVenues.mockResolvedValue({
+      venues: [lumiLab],
+      pagination: { page: 1, limit: 3, total: 1, totalPages: 1 },
+    });
+    const client = makeClient();
+    const user = userEvent.setup();
+    const { rerender } = render(withClient(client, 'header'));
+    await user.type(screen.getByRole('textbox', { name: '搜尋藝人' }), 'lumi lab');
+    expect(await screen.findByRole('link', { name: /LUMI LAB/ })).toBeTruthy();
+    expect(getVenues).toHaveBeenCalledTimes(1);
+
+    // Same mounted modal and input text; only the entry point changes, so the cached venue data is still readable
+    rerender(withClient(client, 'submit_artist_page'));
+
+    expect(screen.queryByRole('link', { name: /LUMI LAB/ })).toBeNull();
+    expect(screen.queryByRole('heading', { name: '場地' })).toBeNull();
+    expect(getVenues).toHaveBeenCalledTimes(1);
   });
 });
 
