@@ -1,12 +1,12 @@
 'use client';
 
-import { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronRightIcon, PhotoIcon } from '@heroicons/react/24/outline';
+import { ChevronRightIcon } from '@heroicons/react/24/outline';
 import { css } from '@/styled-system/css';
 import type { Venue } from '@/types';
 import { VENUE_SEARCH_LIMIT } from '@/hooks/useVenueSearch';
+import VenueCardCoverClient from '../venues/VenueCardCoverClient';
+import { getVenueCoverPhoto } from '../venues/venueCover';
 import { formatTransitHeader, getVenueHeaderTransit } from '@/utils/transitStops';
 
 export const sectionHeading = css({
@@ -41,21 +41,6 @@ const venueCard = css({
   textDecoration: 'none',
   '&:hover': { background: 'color.background.secondary' },
   '&:focus-visible': { outline: '2px solid', outlineColor: 'color.primary', outlineOffset: '2px' },
-});
-
-const cover = css({
-  position: 'relative',
-  width: '64px',
-  height: '64px',
-  flexShrink: 0,
-  borderRadius: 'radius.lg',
-  overflow: 'hidden',
-  background: 'gray.100',
-  color: 'gray.500',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  '& svg': { width: '24px', height: '24px' },
 });
 
 const info = css({
@@ -101,36 +86,9 @@ const viewAllLink = css({
   '&:focus-visible': { outline: '2px solid', outlineColor: 'color.primary', outlineOffset: '2px' },
 });
 
-// First non-empty photo, same rule as VenueCardContent
-const getCoverPhoto = (venue: Venue): string | null =>
-  [venue.coverPhoto, ...(venue.otherPhotos ?? [])].find(Boolean) ?? null;
-
 function getVenueMeta(venue: Venue): string {
   const transit = getVenueHeaderTransit(venue);
   return transit ? `${venue.region}・${formatTransitHeader(transit)}` : venue.region;
-}
-
-// Remounted per src so a failed image does not stick to the next venue
-function VenueCover({ src }: { src: string | null }) {
-  const [failed, setFailed] = useState(false);
-
-  return (
-    <div className={cover} aria-hidden="true">
-      {src && !failed ? (
-        <Image
-          src={src}
-          alt=""
-          fill
-          sizes="64px"
-          style={{ objectFit: 'cover' }}
-          unoptimized
-          onError={() => setFailed(true)}
-        />
-      ) : (
-        <PhotoIcon aria-hidden="true" />
-      )}
-    </div>
-  );
 }
 
 interface VenueSearchResultsProps {
@@ -165,7 +123,11 @@ export default function VenueSearchResults({
               className={venueCard}
               onClick={(event) => onVenueClick(event, venue, index + 1)}
             >
-              <VenueCover key={getCoverPhoto(venue) ?? ''} src={getCoverPhoto(venue)} />
+              <VenueCardCoverClient
+                key={getVenueCoverPhoto(venue) ?? ''}
+                src={getVenueCoverPhoto(venue)}
+                variant="thumb"
+              />
               <span className={info}>
                 <span
                   className={venueName}
