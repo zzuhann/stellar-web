@@ -178,6 +178,7 @@ const MobileMenu = ({ isOpen, closeMobileMenu }: MobileMenuProps) => {
 
           <Link
             href="/venues"
+            prefetch={false}
             className={mobileMenuButton}
             onClick={() => {
               sendGAEvent('event', 'nav_venues', {
@@ -192,6 +193,7 @@ const MobileMenu = ({ isOpen, closeMobileMenu }: MobileMenuProps) => {
           </Link>
           <Link
             href="/submit-event"
+            prefetch={false}
             className={mobileMenuButton}
             onClick={(e) => {
               sendGAEvent('event', 'nav_submit_event', {
@@ -210,6 +212,7 @@ const MobileMenu = ({ isOpen, closeMobileMenu }: MobileMenuProps) => {
           </Link>
           <Link
             href="/submit-artist"
+            prefetch={false}
             className={mobileMenuButton}
             onClick={(e) => {
               sendGAEvent('event', 'nav_submit_artist', {

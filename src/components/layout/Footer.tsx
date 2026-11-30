@@ -76,33 +76,33 @@ const Footer = () => {
         <div className={footerGrid}>
           <div className={footerCol}>
             <p className={colTitle}>關於 STELLAR</p>
-            <Link href="/about" className={footerLink}>
+            <Link href="/about" prefetch={false} className={footerLink}>
               關於我們
             </Link>
-            <Link href="/contact" className={footerLink}>
+            <Link href="/contact" prefetch={false} className={footerLink}>
               聯絡我們
             </Link>
           </div>
 
           <div className={footerCol}>
             <p className={colTitle}>使用指南</p>
-            <Link href="/guide?tab=submit-event" className={footerLink}>
+            <Link href="/guide?tab=submit-event" prefetch={false} className={footerLink}>
               投稿活動
             </Link>
-            <Link href="/guide?tab=submit-artist" className={footerLink}>
+            <Link href="/guide?tab=submit-artist" prefetch={false} className={footerLink}>
               投稿藝人
             </Link>
-            <Link href="/faq" className={footerLink}>
+            <Link href="/faq" prefetch={false} className={footerLink}>
               常見問與答
             </Link>
           </div>
 
           <div className={footerCol}>
             <p className={colTitle}>使用條款</p>
-            <Link href="/terms" className={footerLink}>
+            <Link href="/terms" prefetch={false} className={footerLink}>
               服務條款
             </Link>
-            <Link href="/privacy" className={footerLink}>
+            <Link href="/privacy" prefetch={false} className={footerLink}>
               隱私權政策
             </Link>
           </div>

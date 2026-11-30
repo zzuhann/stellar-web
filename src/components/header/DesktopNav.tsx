@@ -65,6 +65,7 @@ const DesktopNav = () => {
           <Link
             className={styledLink}
             href="/venues"
+            prefetch={false}
             onClick={() =>
               sendGAEvent('event', 'nav_venues', {
                 event_page: pathname,
@@ -78,6 +79,7 @@ const DesktopNav = () => {
           <Link
             className={styledLink}
             href="/submit-event"
+            prefetch={false}
             onClick={() =>
               sendGAEvent('event', 'nav_submit_event', {
                 event_page: pathname,
@@ -91,6 +93,7 @@ const DesktopNav = () => {
           <Link
             className={styledLink}
             href="/submit-artist"
+            prefetch={false}
             onClick={() =>
               sendGAEvent('event', 'nav_submit_artist', {
                 event_page: pathname,
@@ -114,6 +117,7 @@ const DesktopNav = () => {
           <Link
             className={styledLink}
             href="/venues"
+            prefetch={false}
             onClick={() =>
               sendGAEvent('event', 'nav_venues', {
                 event_page: pathname,
@@ -127,6 +131,7 @@ const DesktopNav = () => {
           <Link
             className={styledLink}
             href="/submit-event"
+            prefetch={false}
             onClick={(e) => {
               sendGAEvent('event', 'nav_submit_event', {
                 event_page: pathname,
@@ -142,6 +147,7 @@ const DesktopNav = () => {
           <Link
             className={styledLink}
             href="/submit-artist"
+            prefetch={false}
             onClick={(e) => {
               sendGAEvent('event', 'nav_submit_artist', {
                 event_page: pathname,

@@ -46,11 +46,11 @@ export default function SignInForm({ onSuccess }: SignInFormProps) {
   const termsNote = (
     <p className={termsText}>
       註冊/登入後即代表您同意我們的{' '}
-      <Link href="/terms" target="_blank">
+      <Link href="/terms" target="_blank" prefetch={false}>
         服務條款
       </Link>{' '}
       及{' '}
-      <Link href="/privacy" target="_blank">
+      <Link href="/privacy" target="_blank" prefetch={false}>
         隱私權政策
       </Link>
     </p>
