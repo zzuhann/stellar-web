@@ -128,6 +128,7 @@ const Header = () => {
           <MobileBackButton pathname={pathname} />
           <Link
             href="/"
+            prefetch={false}
             className={`${logoLink} ${showMobileBackButton ? hideLogoOnMobile : ''}`}
             aria-label="STELLAR 首頁"
           >
