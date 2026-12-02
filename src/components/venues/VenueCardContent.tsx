@@ -7,6 +7,7 @@ import type { VenueCardTagItem } from '@/utils/venueTags';
 import { CAPACITY_RANGE_LABEL } from './venueCapacity';
 import { VENUE_CARD_BODY_MIN_HEIGHT, VENUE_HOME_CARD_BODY_MIN_HEIGHT } from './venueCardLayout';
 import VenueCardCoverClient from './VenueCardCoverClient';
+import { getVenueCoverPhoto } from './venueCover';
 import MrtIcon from './MrtIcon';
 
 // The <a> shell shared by the list card and the homepage card
@@ -167,17 +168,13 @@ interface VenueCardContentProps {
   variant: 'list' | 'home';
 }
 
-// First non-empty photo (empty strings are skipped, same rule as the detail page)
-const getCoverPhoto = (venue: Venue): string | null =>
-  [venue.coverPhoto, ...(venue.otherPhotos ?? [])].find(Boolean) ?? null;
-
 export default function VenueCardContent({
   venue,
   tags,
   distanceText,
   variant,
 }: VenueCardContentProps) {
-  const coverPhoto = getCoverPhoto(venue);
+  const coverPhoto = getVenueCoverPhoto(venue);
   const transit = getVenueHeaderTransit(venue);
   const hasTransitRow = Boolean(transit || distanceText);
   const hasBottom = Boolean(venue.capacityRange || venue.eventCount > 0);
