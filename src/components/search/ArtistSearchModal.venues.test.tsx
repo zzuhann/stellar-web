@@ -860,17 +860,25 @@ describe('old term while the new one is still debouncing', () => {
     expect((searchEvents()[0][2] as Record<string, unknown>).search_term).toBe('bbb');
   });
 
-  it('TC-041 closing during the new term debounce does not flush the old term', async () => {
-    mockSlowOldTermWithRealDebounce();
-    renderModal();
-    typeTerm('aaa');
-    await waitFor(() => expect(venueRequests).toHaveLength(1), { timeout: 3000 });
-    await screen.findByText('A-ONE');
+  it.each([
+    ['the close button', () => userEvent.click(screen.getByRole('button', { name: '關閉搜尋' }))],
+    ['Escape', () => userEvent.keyboard('{Escape}')],
+  ])(
+    'TC-041 closing via %s during the new term debounce does not flush the old term',
+    async (_, close) => {
+      mockSlowOldTermWithRealDebounce();
+      const onClose = vi.fn();
+      renderModal({ onClose });
+      typeTerm('aaa');
+      await waitFor(() => expect(venueRequests).toHaveLength(1), { timeout: 3000 });
+      await screen.findByText('A-ONE');
 
-    typeTerm('bbb');
-    await userEvent.click(screen.getByRole('button', { name: '關閉搜尋' }));
-    expect(searchEvents()).toHaveLength(0);
-  });
+      typeTerm('bbb');
+      await close();
+      expect(onClose).toHaveBeenCalled();
+      expect(searchEvents()).toHaveLength(0);
+    }
+  );
 });
 
 describe('middle click', () => {

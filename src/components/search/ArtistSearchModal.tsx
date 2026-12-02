@@ -330,14 +330,14 @@ export default function ArtistSearchModal({
     if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        handleClose();
+        // Through the ref: a closure captured here would go stale as the input changes
+        latestSendSearchRef.current();
+        onClose();
       }
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-    // handleClose is recreated every render and reads the latest state
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, onClose, searchTerm, searchSettled, venueData]);
+  }, [isOpen, onClose]);
 
   // Cleanup runs both on unmount and before every pathname change, cancelling a pending handoff so AuthModal doesn't pop up after the user has already navigated away.
   useEffect(() => {
