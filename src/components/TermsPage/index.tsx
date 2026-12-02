@@ -258,8 +258,7 @@ export default function TermsPage() {
           <ol className={orderedList}>
             <li>
               如有任何人依據檢舉機制（包括但不限於私訊、寄信）向 STELLAR
-              檢舉您的用戶內容違反本協議、STELLAR
-              所發布之站規、各看板板規或符合刪文規則等規定，STELLAR 在收到前述檢舉後，得依據 STELLAR
+              檢舉您的用戶內容違反本協議或刪文規則等規定，STELLAR 在收到前述檢舉後，得依據 STELLAR
               之裁量進行審查，並於確定違反規定後，依相關規則之規定直接刪除您的用戶內容，或依情節暫時停權或永久停權。
             </li>
             <li>
@@ -268,11 +267,19 @@ export default function TermsPage() {
               始能回復您的用戶內容。
             </li>
             <li>
-              若您有著作權相關問題，建議您可以透過以下信箱與我們聯繫：
+              如您認為 STELLAR 上的內容（包括活動海報、圖片及說明文字）侵害您的著作權，請寄信至{' '}
               <a href="mailto:stellar.taiwan.2025@gmail.com" className={link}>
                 stellar.taiwan.2025@gmail.com
               </a>
-              。
+              ，並提供：（1）您的姓名及聯絡方式；（2）被侵害之著作，以及您為著作權人或經其授權之說明；（3）涉嫌侵權內容於
+              STELLAR 之網址；（4）聲明上述內容均屬真實。STELLAR
+              收到完整通知後，將先行移除該內容或使其無法被存取，並通知投稿者。
+            </li>
+            <li>
+              投稿者如認為內容係遭誤移除（例如已取得主辦方或繪師授權），得檢具說明及相關證明回覆
+              STELLAR，STELLAR
+              將轉知原通知人；原通知人未於轉知後十個工作日內提出已就該內容提起訴訟之證明者，STELLAR
+              得回復該內容。
             </li>
           </ol>
         </div>
@@ -405,9 +412,9 @@ export default function TermsPage() {
         </div>
 
         <p className={lastModified}>
-          最後修改日期：2026 年 7 月 21 日
+          最後修改日期：2026 年 12 月 2 日
           <br />
-          修訂摘要：新增場地資訊、場地投稿及外部聯絡服務相關說明。
+          修訂摘要：新增著作權侵害通知及回復流程。
         </p>
       </main>
     </div>
