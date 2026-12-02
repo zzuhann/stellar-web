@@ -83,6 +83,22 @@ const emailLink = css({
   _hover: { color: 'color.linkHover' },
 });
 
+const venueCard = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: '3',
+  padding: '6',
+  borderRadius: 'radius.lg',
+  background: 'color.background.secondary',
+});
+
+const sectionTitle = css({
+  textStyle: 'h4',
+  color: 'color.text.primary',
+  margin: '0',
+});
+
 const formStyles = css({
   display: 'flex',
   flexDirection: 'column',
@@ -251,14 +267,14 @@ export default function ContactPage() {
         <section aria-label="聯絡我們">
           <h1 className={pageTitle}>聯絡我們</h1>
           <p className={bodyText}>
-            若有任何問題或建議，請填寫下方表單，我們將盡快回覆。下列提供的聯絡資訊僅用於必要聯繫，不做其他用途。
+            若有任何問題、建議或商業合作邀約，歡迎填寫下方表單，我們將盡快回覆。你所提供的聯絡資訊僅用於必要聯繫，不作其他用途。
           </p>
           <p className={bodyText} style={{ marginTop: '12px' }}>
-            也可以直接透過 email 聯絡{' '}
+            你也可以透過 Email{' '}
             <a href="mailto:stellar.taiwan.2025@gmail.com" className={emailLink}>
               stellar.taiwan.2025@gmail.com
-            </a>
-            ，或是私訊 Threads{' '}
+            </a>{' '}
+            或 Threads{' '}
             <a
               href="https://www.threads.com/@_stellar.tw"
               target="_blank"
@@ -266,9 +282,30 @@ export default function ContactPage() {
               className={emailLink}
             >
               @_stellar.tw
-            </a>
-            。
+            </a>{' '}
+            直接與我們聯繫。
           </p>
+        </section>
+
+        <section
+          aria-labelledby="venue-submit-title"
+          className={venueCard}
+          style={{ marginTop: '32px' }}
+        >
+          <h2 id="venue-submit-title" className={sectionTitle}>
+            場地投稿
+          </h2>
+          <p className={bodyText}>
+            想讓更多主辦認識你的店家或場地嗎？填寫場地投稿表單，審核通過後就會上架到
+            STELLAR，讓主辦找場地時多一個可能！
+          </p>
+          <Link
+            href="/submit-venue"
+            className={submitButton}
+            style={{ display: 'inline-block', width: 'fit-content' }}
+          >
+            前往場地投稿 →
+          </Link>
         </section>
 
         <hr className={divider} style={{ marginTop: '32px', marginBottom: '32px' }} />
