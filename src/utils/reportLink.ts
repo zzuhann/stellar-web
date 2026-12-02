@@ -1,5 +1,5 @@
-// Only event/venue detail paths, so a crafted link can't prefill arbitrary text
-const REPORTABLE_PATH = /^\/(event|venues)\/[^\s/?#]+$/;
+// Single-segment event/venue paths only; no dot-segment, backslash or %-escape tricks
+const REPORTABLE_PATH = /^\/(event|venues)\/[^\s/?#\\%.][^\s/?#\\%]*$/;
 
 export const buildReportHref = (path: string) => `/contact?report=${encodeURIComponent(path)}`;
 

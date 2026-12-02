@@ -14,10 +14,19 @@ describe('reportLink', () => {
     expect(reportPrefill('/venues/abc')).toContain('/venues/abc');
   });
 
-  it.each([null, '', '/admin', 'https://evil.test/event/x', '/event/', '/event/a b', '/event/a/b'])(
-    'ignores %s',
-    (input) => {
-      expect(reportPrefill(input)).toBe('');
-    }
-  );
+  it.each([
+    null,
+    '',
+    '/admin',
+    'https://evil.test/event/x',
+    '/event/',
+    '/event/a b',
+    '/event/a/b',
+    '/event/..',
+    '/venues/%2e%2e',
+    '/event/a\\b',
+    '/event/.hidden',
+  ])('ignores %s', (input) => {
+    expect(reportPrefill(input)).toBe('');
+  });
 });
