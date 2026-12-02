@@ -25,6 +25,8 @@ import Breadcrumb from '@/components/ui/Breadcrumb';
 import MoreEventsCarousel from './MoreEventsCarousel';
 import EventLocationLink from './EventLocationLink';
 import ReservationReminderRow from './ReservationReminderRow';
+import Link from 'next/link';
+import { buildReportHref } from '@/utils/reportLink';
 
 const pageContainer = css({
   minHeight: '100vh',
@@ -174,6 +176,22 @@ const socialMediaNotice = css({
   display: 'flex',
   alignItems: 'flex-start',
   gap: '1',
+});
+
+const reportNote = css({
+  textStyle: 'caption',
+  color: 'color.text.secondary',
+  marginTop: '6',
+});
+
+const reportLink = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  minHeight: '44px',
+  marginY: 'calc((1lh - 44px) / 2)',
+  color: 'color.link',
+  textDecoration: 'underline',
+  textUnderlineOffset: '2px',
 });
 
 const buttonGroup = css({
@@ -462,6 +480,13 @@ const EventDetail = ({ event }: EventDetailProps) => {
           )}
 
           <BottomImagesGallery items={bannerItems} />
+
+          <p className={reportNote}>
+            資訊有誤？
+            <Link href={buildReportHref(`/event/${event.slug ?? event.id}`)} className={reportLink}>
+              回報給我們
+            </Link>
+          </p>
 
           {primaryArtist && (
             <MoreEventsCarousel

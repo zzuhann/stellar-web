@@ -1,10 +1,11 @@
 'use client';
 
 import { css } from '@/styled-system/css';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useContactMutation } from '@/hooks/useContact';
 import { handleApiError } from '@/lib/api';
+import { reportPrefill } from '@/utils/reportLink';
 
 // Mirrors stellar contactSchemas.submit
 const NAME_MAX = 100;
@@ -240,6 +241,13 @@ export default function ContactPage() {
     setErrors({});
     mutation.mutate(formData);
   };
+
+  // Read after mount so /contact stays static (useSearchParams would need a Suspense fallback)
+  useEffect(() => {
+    const prefill = reportPrefill(new URLSearchParams(window.location.search).get('report'));
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (prefill) setFormData((prev) => (prev.message ? prev : { ...prev, message: prefill }));
+  }, []);
 
   if (mutation.isSuccess) {
     return (

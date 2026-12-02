@@ -449,9 +449,11 @@ describe('店家說明收合（手機 4 行）', () => {
 });
 
 describe('資料有誤、想更新相關資訊', () => {
-  it('「聯絡表單」連到 /contact，「STELLAR IG」「Threads」外部連結開新分頁', () => {
+  it('「聯絡表單」連到 /contact 並帶入場地路徑，「STELLAR IG」「Threads」外部連結開新分頁', () => {
     renderView(makeVenue());
-    expect(screen.getByRole('link', { name: '聯絡表單' }).getAttribute('href')).toBe('/contact');
+    expect(screen.getByRole('link', { name: '聯絡表單' }).getAttribute('href')).toBe(
+      '/contact?report=%2Fvenues%2Fv1'
+    );
     const ig = screen.getByRole('link', { name: 'STELLAR IG（開新分頁）' });
     expect(ig.getAttribute('href')).toBe(STELLAR_INSTAGRAM_URL);
     expect(ig.getAttribute('target')).toBe('_blank');

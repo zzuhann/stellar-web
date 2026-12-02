@@ -329,7 +329,7 @@ export default function VenueDetailV2({
           </div>
 
           <div className={areaCorrection}>
-            <VenueCorrectionNote onClickLink={trackCorrection} />
+            <VenueCorrectionNote venueId={venue.id} onClickLink={trackCorrection} />
           </div>
         </div>
       </div>

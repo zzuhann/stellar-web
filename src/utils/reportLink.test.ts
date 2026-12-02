@@ -1,0 +1,23 @@
+import { describe, expect, it } from 'vitest';
+import { buildReportHref, reportPrefill } from './reportLink';
+
+describe('reportLink', () => {
+  it('round-trips an event path through the contact URL', () => {
+    const href = buildReportHref('/event/生咖-123');
+    const report = new URL(href, 'https://x.test').searchParams.get('report');
+    expect(reportPrefill(report)).toBe(
+      '回報資訊錯誤：https://www.stellar-zone.com/event/生咖-123\n哪裡有誤：'
+    );
+  });
+
+  it('accepts venue paths', () => {
+    expect(reportPrefill('/venues/abc')).toContain('/venues/abc');
+  });
+
+  it.each([null, '', '/admin', 'https://evil.test/event/x', '/event/', '/event/a b', '/event/a/b'])(
+    'ignores %s',
+    (input) => {
+      expect(reportPrefill(input)).toBe('');
+    }
+  );
+});
