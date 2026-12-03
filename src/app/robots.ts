@@ -28,6 +28,11 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
         disallow: ['/admin-new', '/settings', '/my-favorite', '/my-submissions'],
       },
+      // Meta AI crawlers: ~136k requests/month, pushing us past the Vercel CDN tier
+      {
+        userAgent: ['meta-webindexer', 'meta-externalagent'],
+        disallow: '/',
+      },
     ],
     sitemap: 'https://www.stellar-zone.com/sitemap.xml',
   };
