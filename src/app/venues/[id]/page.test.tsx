@@ -237,7 +237,7 @@ describe('TC-025 詳情頁事件參數（真的點按鈕）', () => {
     const ig = screen.getByRole('link', { name: 'STELLAR IG（開新分頁）' });
     const threads = screen.getByRole('link', { name: 'Threads（開新分頁）' });
     expect([form, ig, threads].map((a) => a.getAttribute('href'))).toEqual([
-      '/contact',
+      '/contact?report=%2Fvenues%2Fabc',
       STELLAR_INSTAGRAM_URL,
       STELLAR_THREADS_URL,
     ]);

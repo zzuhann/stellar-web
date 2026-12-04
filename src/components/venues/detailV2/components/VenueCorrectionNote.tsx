@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { css, cx } from '@/styled-system/css';
 import { STELLAR_INSTAGRAM_URL, STELLAR_THREADS_URL } from '@/constants/stellarSocial';
 import type { VenueCorrectionContactType } from '@/lib/analytics/venues';
+import { buildReportHref } from '@/utils/reportLink';
 import { inlineHitArea, textLink } from './styles';
 
 const note = css({
@@ -12,15 +13,17 @@ const note = css({
 });
 
 interface VenueCorrectionNoteProps {
+  venueId: string;
   onClickLink: (contactType: VenueCorrectionContactType) => void;
 }
 
-export default function VenueCorrectionNote({ onClickLink }: VenueCorrectionNoteProps) {
+export default function VenueCorrectionNote({ venueId, onClickLink }: VenueCorrectionNoteProps) {
   return (
     <p className={note}>
       資料有誤、想更新相關資訊，可填寫
       <Link
-        href="/contact"
+        href={buildReportHref(`/venues/${venueId}`)}
+        prefetch={false}
         className={cx(textLink, inlineHitArea)}
         onClick={() => onClickLink('form')}
       >

@@ -1,35 +1,17 @@
 'use client';
 
 import { css } from '@/styled-system/css';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useContactMutation } from '@/hooks/useContact';
 import { handleApiError } from '@/lib/api';
+import { reportPrefill } from '@/utils/reportLink';
+import { type FormData, type FormErrors, validate } from './validateContact';
 
 // Mirrors stellar contactSchemas.submit
 const NAME_MAX = 100;
 const EMAIL_MAX = 254;
 const MESSAGE_MAX = 5000;
-
-type FormData = {
-  name: string;
-  email: string;
-  message: string;
-};
-
-type FormErrors = Partial<Record<keyof FormData, string>>;
-
-function validate(data: FormData): FormErrors {
-  const errors: FormErrors = {};
-  if (!data.name.trim()) errors.name = '請輸入暱稱';
-  if (!data.email.trim()) {
-    errors.email = '請輸入 email';
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
-    errors.email = '請輸入正確的 email 格式';
-  }
-  if (!data.message.trim()) errors.message = '請輸入內容';
-  return errors;
-}
 
 function submitErrorText(error: unknown): string {
   const data = (error as { response?: { data?: { code?: string; field?: string } } })?.response
@@ -222,6 +204,7 @@ const successSection = css({
 export default function ContactPage() {
   const [formData, setFormData] = useState<FormData>({ name: '', email: '', message: '' });
   const [errors, setErrors] = useState<FormErrors>({});
+  const [prefill, setPrefill] = useState('');
   const mutation = useContactMutation();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -232,7 +215,7 @@ export default function ContactPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const validationErrors = validate(formData);
+    const validationErrors = validate(formData, prefill);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
@@ -240,6 +223,15 @@ export default function ContactPage() {
     setErrors({});
     mutation.mutate(formData);
   };
+
+  // Read after mount so /contact stays static (useSearchParams would need a Suspense fallback)
+  useEffect(() => {
+    const text = reportPrefill(new URLSearchParams(window.location.search).get('report'));
+    if (!text) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPrefill(text);
+    setFormData((prev) => (prev.message ? prev : { ...prev, message: text }));
+  }, []);
 
   if (mutation.isSuccess) {
     return (

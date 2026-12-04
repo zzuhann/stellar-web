@@ -1,4 +1,4 @@
-import { css } from '@/styled-system/css';
+import { css, cx } from '@/styled-system/css';
 import { parseSocialMediaHandles } from '@/utils/socialMedia';
 import {
   ArrowTopRightOnSquareIcon,
@@ -25,6 +25,9 @@ import Breadcrumb from '@/components/ui/Breadcrumb';
 import MoreEventsCarousel from './MoreEventsCarousel';
 import EventLocationLink from './EventLocationLink';
 import ReservationReminderRow from './ReservationReminderRow';
+import Link from 'next/link';
+import { buildReportHref } from '@/utils/reportLink';
+import { inlineHitArea, textLink } from '@/components/venues/detailV2/components/styles';
 
 const pageContainer = css({
   minHeight: '100vh',
@@ -174,6 +177,12 @@ const socialMediaNotice = css({
   display: 'flex',
   alignItems: 'flex-start',
   gap: '1',
+});
+
+const reportNote = css({
+  textStyle: 'caption',
+  color: 'color.text.secondary',
+  marginTop: '6',
 });
 
 const buttonGroup = css({
@@ -462,6 +471,17 @@ const EventDetail = ({ event }: EventDetailProps) => {
           )}
 
           <BottomImagesGallery items={bannerItems} />
+
+          <p className={reportNote}>
+            資訊有誤？
+            <Link
+              href={buildReportHref(`/event/${event.slug ?? event.id}`)}
+              prefetch={false}
+              className={cx(textLink, inlineHitArea)}
+            >
+              回報給我們
+            </Link>
+          </p>
 
           {primaryArtist && (
             <MoreEventsCarousel
