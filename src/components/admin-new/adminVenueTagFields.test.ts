@@ -109,3 +109,23 @@ describe('canSetTagLimit', () => {
     expect(canSetTagLimit(slug, initial)).toBe(expected);
   });
 });
+
+describe('ST-017 後台預覽跟前台同一套卡片規則', () => {
+  it('展覽＋多功能＋佈置 → 第一格店型格、共 3 格，佈置標題是辦生日應援', () => {
+    const preview = buildAdminVenuePreview(
+      formState({
+        tags: [
+          { slug: 'exhibition_space' },
+          { slug: 'multi_space' },
+          { slug: 'can_decorate' },
+          { slug: 'goods_distribution' },
+          { slug: 'free_venue' },
+        ],
+      }),
+      dictionary,
+      TODAY
+    );
+    expect(preview.cardTagLabels).toEqual(['展覽空間・多功能空間', '應援物代發', '免場地費']);
+    expect(preview.usageRows.find((row) => row.key === 'decorate')?.title).toBe('辦生日應援');
+  });
+});

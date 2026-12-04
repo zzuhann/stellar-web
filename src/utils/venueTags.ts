@@ -39,46 +39,66 @@ export const getVisibleVenueTags = (
   ) as VisibleVenueTag[];
 };
 
-// Card shows at most 3 tags by cardRank; tags without cardRank never reach the card
-export const pickCardTags = (
-  tags: readonly VisibleVenueTag[],
-  dictionary: VenueTagDictionary
-): VisibleVenueTag[] => {
-  const rankBySlug = new Map<string, number>();
-  for (const d of dictionary.tags) if (d.cardRank !== undefined) rankBySlug.set(d.slug, d.cardRank);
-  const rank = (tag: VisibleVenueTag) => rankBySlug.get(tag.slug) ?? Infinity;
-  return tags
-    .filter((tag) => rankBySlug.has(tag.slug))
-    .sort((a, b) => rank(a) - rank(b))
-    .slice(0, 3);
-};
-
 export interface VenueCardTagItem {
   slug: string;
   label: string;
+  // Store-type cell only: the space slugs merged into this one cell, in display order
+  slugs?: string[];
 }
 
-// What the card shows: expired tags out, top 3 by cardRank; deadlines stay on the detail page (an active tag is true today)
+// Display order of the store-type cell; differs from the dictionary order on purpose
+const STORE_TYPE_ORDER = ['cafe', 'bar', 'exhibition_space', 'multi_space', 'takeaway_shop'];
+const STORE_TYPE_CELL_SLUG = 'store_type';
+// Shown inside the store-type cell only, never as ordinary card tags
+const STORE_TYPE_ONLY_SLUGS = new Set(['exhibition_space', 'multi_space']);
+
+// Card shows at most 3 cells: an optional store-type cell first, then ordinary tags by cardRank.
+// A cafe-only venue (or none) gets no store-type cell, so the card stays as before
+export const pickCardTags = (
+  tags: readonly VisibleVenueTag[],
+  dictionary: VenueTagDictionary
+): VenueCardTagItem[] => {
+  const labelBySlug = new Map(dictionary.tags.map((d) => [d.slug, d.label]));
+  const owned = new Set(tags.map((tag) => tag.slug));
+  const storeSlugs = STORE_TYPE_ORDER.filter((slug) => owned.has(slug));
+  const hasStoreCell = storeSlugs.some((slug) => slug !== 'cafe');
+
+  const rankBySlug = new Map<string, number>();
+  for (const d of dictionary.tags) if (d.cardRank !== undefined) rankBySlug.set(d.slug, d.cardRank);
+  const rank = (tag: VisibleVenueTag) => rankBySlug.get(tag.slug) ?? Infinity;
+  const ordinary = tags
+    .filter((tag) => rankBySlug.has(tag.slug) && !STORE_TYPE_ONLY_SLUGS.has(tag.slug))
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, hasStoreCell ? 2 : 3)
+    .map((tag) => ({ slug: tag.slug, label: labelBySlug.get(tag.slug) ?? tag.slug }));
+
+  if (!hasStoreCell) return ordinary;
+  const storeCell: VenueCardTagItem = {
+    slug: STORE_TYPE_CELL_SLUG,
+    label: storeSlugs.map((slug) => labelBySlug.get(slug) ?? slug).join('・'),
+    slugs: storeSlugs,
+  };
+  return [storeCell, ...ordinary];
+};
+
+// What the card shows: expired tags out; deadlines stay on the detail page (an active tag is true today)
 export const getVenueCardTags = (
   tags: VenueTag[] | undefined,
   dictionary: VenueTagDictionary | null,
   today: string
 ): VenueCardTagItem[] => {
   if (!dictionary) return [];
-  const labelBySlug = new Map(dictionary.tags.map((d) => [d.slug, d.label]));
-  return pickCardTags(getVisibleVenueTags(tags, dictionary, today), dictionary).map((tag) => ({
-    slug: tag.slug,
-    label: labelBySlug.get(tag.slug) ?? tag.slug,
-  }));
+  return pickCardTags(getVisibleVenueTags(tags, dictionary, today), dictionary);
 };
 
 export const CARD_TAGS_DICT_ERROR = 'dict_error';
 
-// GA card_tags: shown slugs in order; '' = none; 'dict_error' keeps a failed dictionary apart from "no tags"
+// GA card_tags: shown slugs in order (the store-type cell expands to its slugs); '' = none; 'dict_error' keeps a failed dictionary apart from "no tags"
 export const toCardTagsParam = (
   items: readonly VenueCardTagItem[],
   dictionary: VenueTagDictionary | null
-): string => (dictionary ? items.map((item) => item.slug).join(',') : CARD_TAGS_DICT_ERROR);
+): string =>
+  dictionary ? items.flatMap((item) => item.slugs ?? [item.slug]).join(',') : CARD_TAGS_DICT_ERROR;
 
 const indexBySlug = (tags: readonly VisibleVenueTag[]) =>
   new Map(tags.map((tag) => [tag.slug, tag]));
@@ -158,9 +178,15 @@ export const buildVenueUsageRows = (
   }
   if (bySlug.has('can_decorate')) {
     const condition = buildVenueConditionText(tags, today);
+    const hasCafeOrBar = bySlug.has('cafe') || bySlug.has('bar');
+    const title = !hasCafeOrBar
+      ? '辦生日應援'
+      : bySlug.has('exhibition_space')
+        ? '辦生咖、展覽'
+        : '辦生咖';
     rows.push({
       key: 'decorate',
-      title: '辦生咖',
+      title,
       description: condition ?? NO_DECORATE_CONDITION_TEXT,
     });
   }
