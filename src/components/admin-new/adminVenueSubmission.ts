@@ -8,6 +8,7 @@ import type {
 } from '@/types';
 import { dateToTaipeiDateString } from '@/utils';
 import { formatTagDate } from '@/utils/venueTags';
+import { USE_OPTIONS } from '@/components/venueSubmit/venueSubmitModel';
 import type { TagEntry, TagFieldsSource } from './adminVenueTagFields';
 
 // Store-suggestion helpers for the admin edit page (venue-tags design-frontend §E, design-backend §3.4)
@@ -110,6 +111,14 @@ const VENUE_FEE_LABEL = { free: '不用場地費', paid: '要場地費', depends
 const YES_NO_GUARANTEE = { yes: '有', no: '沒有' } as const;
 const YES_NO_DEPOSIT = { yes: '要', no: '不用' } as const;
 const NO_ANSWER = '沒答';
+
+// Suggestion markers vanish after confirmation, so the store's raw pick stays readable here
+export function buildUseAnswerLine(answers: VenueConditionAnswers): string {
+  const labels = USE_OPTIONS.filter((opt) => answers.uses.options.includes(opt.value)).map(
+    (opt) => opt.label
+  );
+  return `可以在這裡：${labels.length > 0 ? labels.map((l) => `「${l}」`).join('') : '都沒勾'}`;
+}
 
 export function buildFeeAnswerLines(answers: VenueConditionAnswers): string[] {
   if (!answers.uses.options.includes('can_decorate')) {
