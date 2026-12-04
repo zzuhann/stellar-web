@@ -3,7 +3,11 @@
 import { useState } from 'react';
 import { css } from '@/styled-system/css';
 import type { VenueConditionAnswers } from '@/types';
-import { buildFeeAnswerLines, buildSubmissionSupplement } from './adminVenueSubmission';
+import {
+  buildFeeAnswerLines,
+  buildSubmissionSupplement,
+  buildUseAnswerLine,
+} from './adminVenueSubmission';
 
 // 「店家投稿時補充」and「店家投稿時的回答」(venue-tags §E). Before confirmation the supplement
 // sits on top and the answers are expanded; afterwards both fold into the answers.
@@ -87,7 +91,7 @@ export default function AdminVenueSubmissionNotes({
         <summary className={summary}>店家投稿時的回答</summary>
         {!pending && <Supplement answers={answers} />}
         <div className={answerList}>
-          {buildFeeAnswerLines(answers).map((text) => (
+          {[buildUseAnswerLine(answers), ...buildFeeAnswerLines(answers)].map((text) => (
             <p key={text} className={line}>
               {text}
             </p>

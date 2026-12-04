@@ -8,6 +8,7 @@ import {
   buildInitialTagFields,
   buildSubmissionSupplement,
   buildSuggestionSummary,
+  buildUseAnswerLine,
   getSourceMarker,
   isSubmissionPending,
   submittedOnTaipei,
@@ -134,5 +135,18 @@ describe('TC-140「店家投稿時的回答」', () => {
 
   it('b：沒有選佈置 → 一句說明', () => {
     expect(buildFeeAnswerLines(submission().answers)).toEqual(['沒有選佈置、辦生咖，不用答費用']);
+  });
+
+  it('用途：照投稿表單順序列出店家勾的項目，沒勾寫「都沒勾」', () => {
+    const answers = submission().answers;
+    expect(
+      buildUseAnswerLine({
+        ...answers,
+        uses: { options: ['private_booking', 'goods_distribution'] },
+      })
+    ).toBe('可以在這裡：發放應援物、包場');
+    expect(buildUseAnswerLine({ ...answers, uses: { options: [], discussable: true } })).toBe(
+      '可以在這裡：都沒勾'
+    );
   });
 });
