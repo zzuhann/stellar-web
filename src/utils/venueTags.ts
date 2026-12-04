@@ -1,4 +1,4 @@
-import type { VenueTag, VenueTagDictionary, VenueTagGroupKey } from '@/types';
+import type { VenueSpaceOption, VenueTag, VenueTagDictionary, VenueTagGroupKey } from '@/types';
 
 // Date helpers are string-only: new Date('YYYY-MM-DD') parses as UTC and shifts a day elsewhere.
 const parseYmd = (ymd: string) => {
@@ -47,10 +47,14 @@ export interface VenueCardTagItem {
 }
 
 // Display order of the store-type cell; differs from the dictionary order on purpose
-const STORE_TYPE_ORDER = ['cafe', 'bar', 'exhibition_space', 'multi_space', 'takeaway_shop'];
+const STORE_TYPE_ORDER: readonly string[] = [
+  'cafe',
+  'bar',
+  'exhibition_space',
+  'multi_space',
+  'takeaway_shop',
+] satisfies readonly VenueSpaceOption[];
 const STORE_TYPE_CELL_SLUG = 'store_type';
-// Shown inside the store-type cell only, never as ordinary card tags
-const STORE_TYPE_ONLY_SLUGS = new Set(['exhibition_space', 'multi_space']);
 
 // Card shows at most 3 cells: an optional store-type cell first, then ordinary tags by cardRank.
 // A cafe-only venue (or none) gets no store-type cell, so the card stays as before
@@ -67,7 +71,8 @@ export const pickCardTags = (
   for (const d of dictionary.tags) if (d.cardRank !== undefined) rankBySlug.set(d.slug, d.cardRank);
   const rank = (tag: VisibleVenueTag) => rankBySlug.get(tag.slug) ?? Infinity;
   const ordinary = tags
-    .filter((tag) => rankBySlug.has(tag.slug) && !STORE_TYPE_ONLY_SLUGS.has(tag.slug))
+    // Space types live in the store-type cell only, never as ordinary card tags
+    .filter((tag) => rankBySlug.has(tag.slug) && !STORE_TYPE_ORDER.includes(tag.slug))
     .sort((a, b) => rank(a) - rank(b))
     .slice(0, hasStoreCell ? 2 : 3)
     .map((tag) => ({ slug: tag.slug, label: labelBySlug.get(tag.slug) ?? tag.slug }));

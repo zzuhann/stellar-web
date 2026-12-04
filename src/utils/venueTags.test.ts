@@ -431,7 +431,7 @@ describe('TC-016 「價格、服務、交通與空間」分列 buildVenueFacilit
     expect(facilityRows(t('unknown_tag'))).toEqual([]);
   });
 
-  it('卡片上能出現的 10 個標籤，在用途行或這一區至少出現一次', () => {
+  it('卡片上能出現的一般標籤與店型格的 5 種空間類型，在用途行或這一區至少出現一次', () => {
     const tags = t(...allSlugs);
     const usageText = usageRows(tags)
       .map((r) => `${r.title} ${r.description ?? ''}`)
@@ -445,9 +445,12 @@ describe('TC-016 「價格、服務、交通與空間」分列 buildVenueFacilit
       no_min_guarantee: '沒有杯數門檻',
       private_booking: '包場',
     };
-    const cardSlugs = dictionary.tags.filter((d) => d.cardRank).map((d) => d.slug);
-    expect(cardSlugs).toHaveLength(10);
-    for (const slug of cardSlugs) {
+    const storeSlugs = ['cafe', 'bar', 'exhibition_space', 'multi_space', 'takeaway_shop'];
+    const cardSlugs = dictionary.tags
+      .filter((d) => d.cardRank && !storeSlugs.includes(d.slug))
+      .map((d) => d.slug);
+    expect(cardSlugs).toHaveLength(8);
+    for (const slug of [...cardSlugs, ...storeSlugs]) {
       const inUsage = usageCopy[slug] ? usageText.includes(usageCopy[slug]) : false;
       expect(inUsage || facilitySlugs.includes(slug), slug).toBe(true);
     }
