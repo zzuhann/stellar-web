@@ -287,17 +287,12 @@ export default function ContactPage() {
           <h2 id="venue-submit-title" className={sectionTitle}>
             場地投稿
           </h2>
+          <p className={bodyText}>想讓更多主辦認識你的店家或場地嗎？</p>
           <p className={bodyText}>
-            想讓更多主辦認識你的店家或場地嗎？填寫場地投稿表單，審核通過後就會上架到
-            STELLAR，讓主辦找場地時多一個可能！
+            如果你的空間可供舉辦生日應援活動，歡迎填寫下方聯絡表單，並於內容中附上場地的 Google
+            地圖連結及官方社群帳號，我們確認基本資訊後，將與你聯繫後續上架事宜。
           </p>
-          <Link
-            href="/submit-venue"
-            className={submitButton}
-            style={{ display: 'inline-block', width: 'fit-content' }}
-          >
-            前往場地投稿 →
-          </Link>
+          <p className={bodyText}>目前僅開放已在營運中的場地申請上架。</p>
         </section>
 
         <hr className={divider} style={{ marginTop: '32px', marginBottom: '32px' }} />
