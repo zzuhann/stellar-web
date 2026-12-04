@@ -1,5 +1,5 @@
-// Single-segment event/venue paths, at most 200 chars; no dot-segment, backslash or %-escape tricks
-const REPORTABLE_PATH = /^\/(event|venues)\/[^\s/?#\\%.][^\s/?#\\%]{0,199}$/;
+// Single-segment event/venue paths, at most 200 chars; no control chars, dot-segment, backslash or %-escape tricks
+const REPORTABLE_PATH = /^\/(event|venues)\/[^\s\p{Cc}/?#\\%.][^\s\p{Cc}/?#\\%]{0,199}$/u;
 
 export const buildReportHref = (path: string) => `/contact?report=${encodeURIComponent(path)}`;
 

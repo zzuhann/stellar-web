@@ -31,6 +31,8 @@ describe('reportLink', () => {
     '/event/a\\b',
     '/event/.hidden',
     `/event/${'a'.repeat(201)}`,
+    '/event/a\u0000',
+    '/event/\u007fa',
   ])('ignores %s', (input) => {
     expect(reportPrefill(input)).toBe('');
   });
