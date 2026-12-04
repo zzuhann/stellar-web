@@ -10,7 +10,7 @@ import type {
   VenueTagDefinition,
   VenueTagDictionary,
 } from '@/types';
-import { formatTagDate } from '@/utils/venueTags';
+import { USAGE_ROW_TAG_SLUG, formatTagDate } from '@/utils/venueTags';
 import {
   EQUIPMENT_NOTE_MAX,
   MAX_SOURCE_LINKS,
@@ -524,7 +524,26 @@ export default function AdminVenueTagSection({
     }));
   }
 
-  const groups = dictionary ? [...dictionary.groups].sort((a, b) => a.order - b.order) : [];
+  // Usage tags live in the service group but mirror the store form's first question, so they get their own group on top
+  const usageSlugs: string[] = Object.values(USAGE_ROW_TAG_SLUG);
+  const groups = dictionary
+    ? [
+        {
+          key: 'usage',
+          label: '可以在這裡',
+          tags: usageSlugs.flatMap((slug) => dictionary.tags.filter((def) => def.slug === slug)),
+        },
+        ...[...dictionary.groups]
+          .sort((a, b) => a.order - b.order)
+          .map((group) => ({
+            key: group.key,
+            label: group.label,
+            tags: dictionary.tags
+              .filter((def) => def.group === group.key && !usageSlugs.includes(def.slug))
+              .sort((a, b) => a.order - b.order),
+          })),
+      ]
+    : [];
 
   return (
     <>
@@ -560,30 +579,23 @@ export default function AdminVenueTagSection({
           groups.map((group) => (
             <fieldset key={group.key} className={groupBox}>
               <legend className={groupLegend}>{group.label}</legend>
-              {dictionary.tags
-                .filter((def) => def.group === group.key)
-                .sort((a, b) => a.order - b.order)
-                .map((def) => (
-                  <TagRow
-                    key={def.slug}
-                    def={def}
-                    entry={state.entries[def.slug]}
-                    showLimit={canSetTagLimit(def.slug, initialEntries[def.slug])}
-                    hint={hintFor(def.slug)}
-                    today={today}
-                    untilError={errors.until[def.slug]}
-                    marker={
-                      suggestedTags
-                        ? getSourceMarker(
-                            def.slug,
-                            !!state.entries[def.slug]?.checked,
-                            suggestedTags
-                          )
-                        : null
-                    }
-                    onChange={(entry) => setEntry(def.slug, entry)}
-                  />
-                ))}
+              {group.tags.map((def) => (
+                <TagRow
+                  key={def.slug}
+                  def={def}
+                  entry={state.entries[def.slug]}
+                  showLimit={canSetTagLimit(def.slug, initialEntries[def.slug])}
+                  hint={hintFor(def.slug)}
+                  today={today}
+                  untilError={errors.until[def.slug]}
+                  marker={
+                    suggestedTags
+                      ? getSourceMarker(def.slug, !!state.entries[def.slug]?.checked, suggestedTags)
+                      : null
+                  }
+                  onChange={(entry) => setEntry(def.slug, entry)}
+                />
+              ))}
             </fieldset>
           ))}
         {hostTags.length > 0 && (
