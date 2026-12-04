@@ -14,6 +14,10 @@ describe('reportLink', () => {
     expect(reportPrefill('/venues/abc')).toContain('/venues/abc');
   });
 
+  it('accepts a 200-char segment so the prefill stays under the message limit', () => {
+    expect(reportPrefill(`/event/${'a'.repeat(200)}`)).not.toBe('');
+  });
+
   it.each([
     null,
     '',
@@ -26,6 +30,7 @@ describe('reportLink', () => {
     '/venues/%2e%2e',
     '/event/a\\b',
     '/event/.hidden',
+    `/event/${'a'.repeat(201)}`,
   ])('ignores %s', (input) => {
     expect(reportPrefill(input)).toBe('');
   });

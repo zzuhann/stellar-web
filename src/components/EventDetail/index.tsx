@@ -1,4 +1,4 @@
-import { css } from '@/styled-system/css';
+import { css, cx } from '@/styled-system/css';
 import { parseSocialMediaHandles } from '@/utils/socialMedia';
 import {
   ArrowTopRightOnSquareIcon,
@@ -27,6 +27,7 @@ import EventLocationLink from './EventLocationLink';
 import ReservationReminderRow from './ReservationReminderRow';
 import Link from 'next/link';
 import { buildReportHref } from '@/utils/reportLink';
+import { inlineHitArea, textLink } from '@/components/venues/detailV2/components/styles';
 
 const pageContainer = css({
   minHeight: '100vh',
@@ -182,16 +183,6 @@ const reportNote = css({
   textStyle: 'caption',
   color: 'color.text.secondary',
   marginTop: '6',
-});
-
-const reportLink = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  minHeight: '44px',
-  marginY: 'calc((1lh - 44px) / 2)',
-  color: 'color.link',
-  textDecoration: 'underline',
-  textUnderlineOffset: '2px',
 });
 
 const buttonGroup = css({
@@ -483,7 +474,11 @@ const EventDetail = ({ event }: EventDetailProps) => {
 
           <p className={reportNote}>
             資訊有誤？
-            <Link href={buildReportHref(`/event/${event.slug ?? event.id}`)} className={reportLink}>
+            <Link
+              href={buildReportHref(`/event/${event.slug ?? event.id}`)}
+              prefetch={false}
+              className={cx(textLink, inlineHitArea)}
+            >
               回報給我們
             </Link>
           </p>

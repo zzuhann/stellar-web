@@ -23,6 +23,7 @@ export default function VenueCorrectionNote({ venueId, onClickLink }: VenueCorre
       資料有誤、想更新相關資訊，可填寫
       <Link
         href={buildReportHref(`/venues/${venueId}`)}
+        prefetch={false}
         className={cx(textLink, inlineHitArea)}
         onClick={() => onClickLink('form')}
       >
