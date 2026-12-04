@@ -117,7 +117,7 @@ export function buildUseAnswerLine(answers: VenueConditionAnswers): string {
   const labels = USE_OPTIONS.filter((opt) => answers.uses.options.includes(opt.value)).map(
     (opt) => opt.label
   );
-  return `可以在這裡：${labels.length > 0 ? labels.join('、') : '都沒勾'}`;
+  return `可以在這裡：${labels.length > 0 ? labels.map((l) => `「${l}」`).join('') : '都沒勾'}`;
 }
 
 export function buildFeeAnswerLines(answers: VenueConditionAnswers): string[] {

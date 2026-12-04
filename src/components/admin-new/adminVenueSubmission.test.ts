@@ -144,7 +144,7 @@ describe('TC-140「店家投稿時的回答」', () => {
         ...answers,
         uses: { options: ['private_booking', 'goods_distribution'] },
       })
-    ).toBe('可以在這裡：發放應援物、包場');
+    ).toBe('可以在這裡：「發放應援物」「包場」');
     expect(buildUseAnswerLine({ ...answers, uses: { options: [], discussable: true } })).toBe(
       '可以在這裡：都沒勾'
     );
