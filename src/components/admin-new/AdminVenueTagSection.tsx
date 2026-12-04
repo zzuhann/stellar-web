@@ -23,7 +23,9 @@ import {
   type TagLimitMode,
 } from './adminVenueTagFields';
 import { getSourceMarker, type SourceMarker } from './adminVenueSubmission';
-import AdminVenueSubmissionNotes from './AdminVenueSubmissionNotes';
+import AdminVenueSubmissionNotes, {
+  AdminVenueSubmissionSupplement,
+} from './AdminVenueSubmissionNotes';
 
 // ─── CSS ──────────────────────────────────────────────────────────────────────
 
@@ -655,6 +657,8 @@ export default function AdminVenueTagSection({
             最多 {MAX_SOURCE_LINKS} 個。前台詳情頁會顯示「店家原始說明」。
           </p>
         </div>
+
+        {submission && <AdminVenueSubmissionSupplement answers={submission.answers} />}
 
         <div className={fieldGroup}>
           <label htmlFor="venue-equipment-note" className={fieldLabel}>

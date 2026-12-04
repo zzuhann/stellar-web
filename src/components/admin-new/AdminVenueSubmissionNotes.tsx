@@ -9,8 +9,8 @@ import {
   buildUseAnswerLine,
 } from './adminVenueSubmission';
 
-// 「店家投稿時補充」and「店家投稿時的回答」(venue-tags §E). Before confirmation the supplement
-// sits on top and the answers are expanded; afterwards both fold into the answers.
+// 「店家投稿時補充」and「店家投稿時的回答」(venue-tags §E). The supplement sits right above the
+// equipment field it gets copied into; the answers are expanded until confirmation.
 
 const box = css({
   display: 'flex',
@@ -54,7 +54,7 @@ const summary = css({
 
 const answerList = css({ display: 'flex', flexDirection: 'column', gap: '1' });
 
-function Supplement({ answers }: { answers: VenueConditionAnswers }) {
+export function AdminVenueSubmissionSupplement({ answers }: { answers: VenueConditionAnswers }) {
   const supplement = buildSubmissionSupplement(answers);
   if (!supplement) return null;
   return (
@@ -85,19 +85,15 @@ export default function AdminVenueSubmissionNotes({
   const [open, setOpen] = useState(pending);
 
   return (
-    <>
-      {pending && <Supplement answers={answers} />}
-      <details className={details} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
-        <summary className={summary}>店家投稿時的回答</summary>
-        {!pending && <Supplement answers={answers} />}
-        <div className={answerList}>
-          {[buildUseAnswerLine(answers), ...buildFeeAnswerLines(answers)].map((text) => (
-            <p key={text} className={line}>
-              {text}
-            </p>
-          ))}
-        </div>
-      </details>
-    </>
+    <details className={details} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary className={summary}>店家投稿時的回答</summary>
+      <div className={answerList}>
+        {[buildUseAnswerLine(answers), ...buildFeeAnswerLines(answers)].map((text) => (
+          <p key={text} className={line}>
+            {text}
+          </p>
+        ))}
+      </div>
+    </details>
   );
 }
