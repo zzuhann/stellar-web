@@ -201,3 +201,11 @@ describe('卡片只帶小卡片欄位', () => {
     );
   });
 });
+
+describe('ST-020 展覽空間仍保有 cardRank，同標籤排照舊', () => {
+  it('兩間共同標籤是 exhibition_space 時，仍以它為準', () => {
+    const current = makeVenue('cur', '台北', ['exhibition_space']);
+    const { tag } = run(current, others('exhibition_space', 3));
+    expect(tag?.slug).toBe('exhibition_space');
+  });
+});

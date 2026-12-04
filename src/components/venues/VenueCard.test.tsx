@@ -587,3 +587,18 @@ describe('HomeVenueCard 點擊與曝光', () => {
     );
   });
 });
+
+describe.each(variants)('$name 店型格（venue-space-type）', ({ renderCard }) => {
+  it('ST-011 只有 takeaway_shop + can_decorate → 顯示「外帶為主」，不出現「不能內用」', () => {
+    renderCard({ ...BASE_VENUE, tags: [{ slug: 'takeaway_shop' }, { slug: 'can_decorate' }] });
+    expect(screen.getByTestId('tag-row').textContent).toBe('外帶為主');
+    expect(document.body.textContent).not.toContain('不能內用');
+  });
+
+  it('ST-015 字典失敗時，有展覽空間也沒有標籤列，其餘照常', () => {
+    renderCard({ ...BASE_VENUE, tags: [{ slug: 'exhibition_space' }] }, null);
+    expect(screen.queryByTestId('tag-row')).toBeNull();
+    expect(screen.getByText('測試場地')).toBeTruthy();
+    expect(screen.queryByText(/錯誤|失敗/)).toBeNull();
+  });
+});

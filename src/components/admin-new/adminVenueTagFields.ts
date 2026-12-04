@@ -254,11 +254,8 @@ export function buildAdminVenuePreview(
 ): AdminVenuePreview {
   const fields = normalize(state, dictionary);
   const visible = getVisibleVenueTags(fields.tags, dictionary, today);
-  const labelBySlug = new Map(dictionary.tags.map((d) => [d.slug, d.label]));
   return {
-    cardTagLabels: pickCardTags(visible, dictionary).map(
-      (tag) => labelBySlug.get(tag.slug) ?? tag.slug
-    ),
+    cardTagLabels: pickCardTags(visible, dictionary).map((tag) => tag.label),
     usageRows: buildVenueUsageRows(visible, today),
     sourceLinks: fields.sourceLinks.filter((link) => !getTagUrlError(link)),
     infoUpdatedOn: fields.infoUpdatedOn,

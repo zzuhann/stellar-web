@@ -713,7 +713,7 @@ describe('價格列與文案', () => {
   });
 
   it('TC-016 render：「可以在這裡」是「辦生咖」，整頁沒有「佈置、辦生咖」', () => {
-    renderView(makeVenue({ tags: t('can_decorate') }));
+    renderView(makeVenue({ tags: t('can_decorate', 'cafe') }));
     expect(within(getUsageRegion()).getByText('辦生咖')).toBeTruthy();
     expect(screen.queryByText('佈置、辦生咖')).toBeNull();
   });
@@ -726,7 +726,7 @@ describe('標籤點擊事件', () => {
   it('TC-020 用途列：整個 li 都算點擊範圍，載入與 rerender 不送', async () => {
     const venue = makeVenue({
       id: 'abc',
-      tags: t('goods_distribution', 'parcel_receiving', 'can_decorate', 'private_booking'),
+      tags: t('goods_distribution', 'parcel_receiving', 'can_decorate', 'private_booking', 'cafe'),
     });
     const { rerender } = renderView(venue);
     rerender(
@@ -849,5 +849,34 @@ describe('標籤點擊事件', () => {
       focusable.add(document.activeElement as Element);
     }
     for (const el of [...usageItems, ...tagEls]) expect(focusable.has(el)).toBe(false);
+  });
+});
+
+describe('venue-space-type 詳情頁', () => {
+  beforeEach(() => vi.mocked(sendGAEvent).mockClear());
+
+  it('ST-003 只有 exhibition_space + can_decorate → 「辦生日應援」，沒有「辦生咖」', () => {
+    renderView(makeVenue({ tags: t('exhibition_space', 'can_decorate') }));
+    expect(within(getUsageRegion()).getByText('辦生日應援')).toBeTruthy();
+    expect(within(getUsageRegion()).queryByText('辦生咖')).toBeNull();
+  });
+
+  it('ST-011 只有 takeaway_shop + can_decorate → 整頁沒有「不能內用」', () => {
+    renderView(makeVenue({ tags: t('takeaway_shop', 'can_decorate') }));
+    expect(document.body.textContent).not.toContain('不能內用');
+  });
+
+  it('ST-018 點佈置那一行 → click_venue_tag 送 can_decorate，不是標題文字', async () => {
+    renderView(makeVenue({ id: 'abc', tags: t('exhibition_space', 'can_decorate') }));
+    await userEvent.click(within(getUsageRegion()).getByText('辦生日應援'));
+    expect(gaCalls('click_venue_tag')).toEqual([
+      {
+        event_page: '/venues/[id]',
+        user_id: '',
+        content_id: 'venue_abc',
+        tag_slug: 'can_decorate',
+        placement: 'usage_summary',
+      },
+    ]);
   });
 });
