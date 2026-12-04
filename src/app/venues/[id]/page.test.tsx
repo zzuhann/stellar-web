@@ -129,6 +129,17 @@ describe('正式頁 /venues/[id] 換成新版', () => {
   });
 
   it.each([
+    [null, 'https://cdn.stellar-zone.com/images/og-image.png'],
+    ['', 'https://cdn.stellar-zone.com/images/og-image.png'],
+    ['https://cdn.stellar-zone.com/venue.jpg', 'https://cdn.stellar-zone.com/venue.jpg'],
+  ])('分享縮圖使用封面，缺少封面時使用預設圖：%s', async (coverPhoto, expected) => {
+    vi.mocked(venueApi.getVenueById).mockResolvedValue({ ...venue, coverPhoto });
+    const metadata = await pageModule.generateMetadata(params('abc'));
+    expect(metadata.openGraph?.images).toEqual([expected]);
+    expect(metadata.twitter?.images).toEqual([expected]);
+  });
+
+  it.each([
     [
       '捷運（transitStops 有捷運）→ 鄰近中山站',
       { transitStops: [{ type: 'mrt' as const, station: '中山', walkMinutes: 5 }] },

@@ -49,13 +49,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         title,
         description,
         url,
-        images: venue.coverPhoto ? [venue.coverPhoto] : [],
+        images: [venue.coverPhoto || 'https://cdn.stellar-zone.com/images/og-image.png'],
       },
       twitter: {
         card: 'summary_large_image',
         title,
         description,
-        images: venue.coverPhoto ? [venue.coverPhoto] : [],
+        images: [venue.coverPhoto || 'https://cdn.stellar-zone.com/images/og-image.png'],
       },
       alternates: { canonical: url },
     };

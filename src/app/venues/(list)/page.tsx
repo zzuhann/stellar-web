@@ -14,6 +14,7 @@ export const metadata = {
     title: '生咖、生日應援場地列表',
     description: '在 STELLAR 找到適合舉辦生咖、生日應援的空間！',
     url: 'https://www.stellar-zone.com/venues',
+    images: [{ url: 'https://cdn.stellar-zone.com/images/og-image.png' }],
   },
   alternates: {
     canonical: 'https://www.stellar-zone.com/venues',
