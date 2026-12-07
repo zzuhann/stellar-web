@@ -13,13 +13,12 @@ export function markAdminTraffic() {
   sendGAEvent('set', 'user_properties', { is_admin: 'true' });
 }
 
-// A non-admin signed in on a flagged browser (shared device, demoted admin): stop tagging it
+// A non-admin signed in (shared device, demoted admin): stop tagging, even if storage is blocked
 export function unmarkAdminTraffic() {
   try {
-    if (localStorage.getItem(GA_ADMIN_FLAG_KEY) !== '1') return;
     localStorage.removeItem(GA_ADMIN_FLAG_KEY);
   } catch {
-    return;
+    // storage blocked: still reset the GA property below
   }
   sendGAEvent('set', 'user_properties', { is_admin: 'false' });
 }

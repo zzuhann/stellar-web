@@ -23,8 +23,12 @@ describe('admin GA tagging', () => {
     expect(sendGAEvent).toHaveBeenCalledWith('set', 'user_properties', { is_admin: 'false' });
   });
 
-  it('一般使用者、瀏覽器沒有旗標：不送任何 GA 設定', () => {
+  it('localStorage 被封鎖：仍把 is_admin 設回 false（同頁先管理員後一般使用者登入）', () => {
+    const spy = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
     unmarkAdminTraffic();
-    expect(sendGAEvent).not.toHaveBeenCalled();
+    expect(sendGAEvent).toHaveBeenCalledWith('set', 'user_properties', { is_admin: 'false' });
+    spy.mockRestore();
   });
 });
