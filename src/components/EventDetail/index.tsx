@@ -278,7 +278,7 @@ const EventDetail = ({ event }: EventDetailProps) => {
               marginBottom: '4',
             })}
           >
-            <h2 className={eventTitle}>{event.title}</h2>
+            <h1 className={eventTitle}>{event.title}</h1>
             <DesktopFavoriteButton eventId={event.id} />
           </div>
 

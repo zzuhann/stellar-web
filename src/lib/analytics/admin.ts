@@ -12,3 +12,14 @@ export function markAdminTraffic() {
   }
   sendGAEvent('set', 'user_properties', { is_admin: 'true' });
 }
+
+// A non-admin signed in on a flagged browser (shared device, demoted admin): stop tagging it
+export function unmarkAdminTraffic() {
+  try {
+    if (localStorage.getItem(GA_ADMIN_FLAG_KEY) !== '1') return;
+    localStorage.removeItem(GA_ADMIN_FLAG_KEY);
+  } catch {
+    return;
+  }
+  sendGAEvent('set', 'user_properties', { is_admin: 'false' });
+}

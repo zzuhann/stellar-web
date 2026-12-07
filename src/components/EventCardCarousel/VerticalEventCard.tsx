@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Skeleton from '@/components/ui/Skeleton';
 import ReservationBadge from '@/components/ReservationBadge';
+import { isHomePath } from '@/utils';
 
 const verticalEventCardContainer = css({
   display: 'flex',
@@ -175,7 +176,7 @@ interface VerticalEventCardProps {
 
 const VerticalEventCard = ({ event, onClick, isFirst = false }: VerticalEventCardProps) => {
   const pathname = usePathname();
-  const isShowSubmissionInfo = pathname !== '/' && pathname !== '/my-favorite';
+  const isShowSubmissionInfo = !isHomePath(pathname) && pathname !== '/my-favorite';
 
   return (
     <>

@@ -12,7 +12,8 @@ import DesktopNav from './DesktopNav';
 import BurgerButton from './BurgerButton';
 import HeaderSearchButton from './HeaderSearchButton';
 import MobileMenu from './MobileMenu';
-import MobileBackButton, { isHomePath, shouldShowMobileBackButton } from './MobileBackButton';
+import MobileBackButton, { shouldShowMobileBackButton } from './MobileBackButton';
+import { isHomePath } from '@/utils';
 
 const headerContainer = css({
   height: '70px',

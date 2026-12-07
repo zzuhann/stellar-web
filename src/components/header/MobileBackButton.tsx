@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 import { css } from '@/styled-system/css';
+import { isHomePath } from '@/utils';
 
 const backButton = css({
   display: 'none',
@@ -25,11 +26,6 @@ const backButton = css({
 
 interface MobileBackButtonProps {
   pathname: string;
-}
-
-// ISR regeneration of the home page renders with pathname '/index'; treat it as '/' to avoid hydration mismatch (React #418)
-export function isHomePath(pathname: string) {
-  return pathname === '/' || pathname === '/index';
 }
 
 export function shouldShowMobileBackButton(pathname: string) {

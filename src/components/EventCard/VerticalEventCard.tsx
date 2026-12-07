@@ -1,6 +1,6 @@
 import { CoffeeEvent } from '@/types';
 import { css, cva } from '@/styled-system/css';
-import { firebaseTimestampToDate, formatEventDate } from '@/utils';
+import { firebaseTimestampToDate, formatEventDate, isHomePath } from '@/utils';
 import { FirebaseTimestamp } from '@/types';
 import { CalendarIcon, MapPinIcon } from '@heroicons/react/24/outline';
 import { usePathname } from 'next/navigation';
@@ -203,7 +203,7 @@ interface VerticalEventCardProps {
 
 const VerticalEventCard = ({ event, actionButtons }: VerticalEventCardProps) => {
   const pathname = usePathname();
-  const isShowSubmissionInfo = pathname !== '/' && pathname !== '/my-favorite';
+  const isShowSubmissionInfo = !isHomePath(pathname) && pathname !== '/my-favorite';
   const submissionTime = event.createdAt
     ? firebaseTimestampToDate(event.createdAt as FirebaseTimestamp).toLocaleDateString('zh-TW')
     : '';

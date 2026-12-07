@@ -41,6 +41,8 @@ const mainContainer = css({
   },
 });
 
+const pageHeading = css({ srOnly: true });
+
 const contentWrapper = css({
   display: 'flex',
   flexDirection: 'column',
@@ -130,6 +132,7 @@ function MySubmissions() {
     <div className={pageContainer}>
       <div className={mainContainer}>
         <div className={contentWrapper}>
+          <h1 className={pageHeading}>我的投稿</h1>
           <TabNav activeTab={activeTab} handleTabChange={handleTabChange} />
 
           {isLoading && <Loading description="載入中..." />}
