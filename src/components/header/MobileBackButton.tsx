@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 import { css } from '@/styled-system/css';
+import { isHomePath } from '@/utils';
 
 const backButton = css({
   display: 'none',
@@ -28,7 +29,7 @@ interface MobileBackButtonProps {
 }
 
 export function shouldShowMobileBackButton(pathname: string) {
-  return pathname !== '/' && pathname !== '/admin-new' && !pathname.startsWith('/admin-new/');
+  return !isHomePath(pathname) && pathname !== '/admin-new' && !pathname.startsWith('/admin-new/');
 }
 
 export default function MobileBackButton({ pathname }: MobileBackButtonProps) {

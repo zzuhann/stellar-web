@@ -13,6 +13,7 @@ import BurgerButton from './BurgerButton';
 import HeaderSearchButton from './HeaderSearchButton';
 import MobileMenu from './MobileMenu';
 import MobileBackButton, { shouldShowMobileBackButton } from './MobileBackButton';
+import { isHomePath } from '@/utils';
 
 const headerContainer = css({
   height: '70px',
@@ -123,7 +124,8 @@ const Header = () => {
     <>
       {/* hidden, not unmounted: MobileBackButton keeps its in-site depth across routes */}
       <header className={headerContainer} hidden={chromeHidden}>
-        <h1 className={srOnly}>STELLAR | 台灣生日應援地圖平台</h1>
+        {/* Other pages own their h1; a site-wide one here would duplicate it */}
+        {isHomePath(pathname) && <h1 className={srOnly}>STELLAR | 台灣生日應援地圖平台</h1>}
         <div className={leftSlot}>
           <MobileBackButton pathname={pathname} />
           <Link
@@ -145,7 +147,7 @@ const Header = () => {
         </div>
 
         {title && (
-          <div className={titleContainer}>
+          <h1 className={titleContainer}>
             {eyebrow ? (
               <>
                 <span className={titleEyebrow}>{eyebrow}</span>
@@ -154,7 +156,7 @@ const Header = () => {
             ) : (
               <span className={titleText}>{title}</span>
             )}
-          </div>
+          </h1>
         )}
 
         {/* Desktop Navigation */}

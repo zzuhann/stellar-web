@@ -44,7 +44,7 @@ const formHeader = css({
   paddingBottom: '6',
   borderBottom: '1px solid',
   borderBottomColor: 'color.border.light',
-  '& h2': {
+  '& h1': {
     textStyle: 'h2',
     color: 'color.text.primary',
     marginTop: '0',
@@ -537,7 +537,7 @@ export default function ArtistSubmissionForm({
   return (
     <div className={formContainer}>
       <div className={formHeader}>
-        <h2>{mode === 'edit' ? '編輯藝人' : '投稿藝人'}</h2>
+        <h1>{mode === 'edit' ? '編輯藝人' : '投稿藝人'}</h1>
         {mode !== 'edit' && (
           <p>藝人、團體、動漫或遊戲角色都可以投稿，審核通過後其他用戶就能為他們建立生日應援</p>
         )}

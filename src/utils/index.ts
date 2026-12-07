@@ -335,3 +335,6 @@ export const splitGroupNames = (value: string): string[] =>
     .split('、')
     .map((name) => name.trim())
     .filter(Boolean);
+
+// ISR regeneration of the home page renders with pathname '/index'; compare via this to avoid hydration mismatch (React #418)
+export const isHomePath = (pathname: string): boolean => pathname === '/' || pathname === '/index';

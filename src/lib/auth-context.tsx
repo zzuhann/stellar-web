@@ -7,6 +7,7 @@ import { auth } from './firebase';
 import { getUserData, createUserDocument } from './auth';
 import { bumpAuthGeneration, subscribeUnauthorized } from './auth-events';
 import { User as AppUser } from '@/types';
+import { markAdminTraffic, unmarkAdminTraffic } from './analytics/admin';
 
 interface AuthContextType {
   user: FirebaseUser | null;
@@ -89,6 +90,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return !prev;
     });
   }, []);
+
+  useEffect(() => {
+    if (userData?.role === 'admin') markAdminTraffic();
+    else if (userData?.role === 'user') unmarkAdminTraffic();
+  }, [userData?.role]);
 
   useEffect(() => {
     return subscribeUnauthorized(() => {

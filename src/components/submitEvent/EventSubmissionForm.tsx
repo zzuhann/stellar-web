@@ -46,7 +46,7 @@ const formHeader = css({
   paddingBottom: '6',
   borderBottom: '1px solid',
   borderBottomColor: 'color.border.light',
-  '& h2': {
+  '& h1': {
     textStyle: 'h2',
     color: 'color.text.primary',
     marginBottom: '2',
@@ -548,7 +548,7 @@ function EventSubmissionForm({
   return (
     <div className={formContainer}>
       <div className={formHeader}>
-        <h2>{mode === 'edit' ? '編輯' : mode === 'copy' ? '複製投稿' : '投稿'}</h2>
+        <h1>{mode === 'edit' ? '編輯' : mode === 'copy' ? '複製投稿' : '投稿'}</h1>
         {mode !== 'edit' && <p>審核通過之後其他使用者可以在地圖/列表上看到此生日應援!</p>}
         <p className={warningText} role="alert">
           注意：文案、圖片內容若使用中文呈現，<b>需 100% 為正體字</b>。若非正體字，審核將不會通過。
