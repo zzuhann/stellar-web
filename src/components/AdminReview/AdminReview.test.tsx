@@ -215,19 +215,24 @@ describe('AdminReview 分頁與歸類', () => {
   it('鍵盤 Tab + Enter／空白可切換分頁，aria-selected 只在目前分頁', async () => {
     const user = userEvent.setup();
     const { goto } = renderPage();
-    await screen.findByRole('tab', { name: '生咖・匯入，3 筆' });
+    const importTab = await screen.findByRole('tab', { name: '生咖・匯入，3 筆' });
+    const submissionTab = screen.getByRole('tab', { name: '生咖・使用者投稿，1 筆' });
     expect(selectedTab()).toHaveLength(1);
 
-    const importTab = screen.getByRole('tab', { name: '生咖・匯入，3 筆' });
-    importTab.focus();
+    // Reach the tab with real Tab presses so a tabIndex={-1} regression would fail
+    for (let i = 0; i < 10 && document.activeElement !== importTab; i++) await user.tab();
+    expect(document.activeElement).toBe(importTab);
     await user.keyboard('{Enter}');
     expect(replace).toHaveBeenLastCalledWith('?tab=events-import', { scroll: false });
     goto('tab=events-import');
     expect(selectedTab().map((tab) => tab.textContent)).toEqual(['生咖・匯入3']);
 
-    screen.getByRole('tab', { name: '生咖・使用者投稿，1 筆' }).focus();
+    await user.tab();
+    expect(document.activeElement).toBe(submissionTab);
     await user.keyboard(' ');
     expect(replace).toHaveBeenLastCalledWith('?tab=events-submission', { scroll: false });
+    goto('tab=events-submission');
+    expect(selectedTab().map((tab) => tab.textContent)).toEqual(['生咖・使用者投稿1']);
   });
 
   it('審核進行中分頁停用', async () => {
@@ -311,10 +316,11 @@ describe('AdminReview 分頁內審核', () => {
 describe('AdminReview 勾選', () => {
   // TC-045
   it.each([
-    ['點分頁按鈕', 'click'],
-    ['改網址', 'url'],
-    ['側欄連結', 'sidebar'],
-  ])('%s切換分頁會清空勾選，切回也無勾選', async (_name, how) => {
+    ['點分頁按鈕', 'click', 'tab=events-submission', '全選（0/1）'],
+    ['改網址', 'url', 'tab=events-submission', '全選（0/1）'],
+    // AdminSidebar「待審核」links to /admin-new/review with no tab, which lands on artists
+    ['側欄「待審核」連結', 'sidebar', '', '全選（0/2）'],
+  ])('%s切換分頁會清空勾選，切回也無勾選', async (_name, how, target, emptyLabel) => {
     const user = userEvent.setup();
     params = 'tab=events-import';
     const { goto } = renderPage();
@@ -326,8 +332,8 @@ describe('AdminReview 勾選', () => {
       await user.click(screen.getByRole('tab', { name: /生咖・使用者投稿/ }));
       expect(replace).toHaveBeenCalledWith('?tab=events-submission', { scroll: false });
     }
-    goto('tab=events-submission');
-    expect(await screen.findByText('全選（0/1）')).toBeTruthy();
+    goto(target);
+    expect(await screen.findByText(emptyLabel)).toBeTruthy();
     expect(screen.queryByRole('button', { name: '批次通過' })).toBeNull();
 
     goto('tab=events-import');
