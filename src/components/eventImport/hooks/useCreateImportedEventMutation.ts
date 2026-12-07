@@ -23,6 +23,7 @@ export function useCreateImportedEventMutation() {
       queryClient.invalidateQueries({ queryKey: ['events'] });
       queryClient.invalidateQueries({ queryKey: ['map-data'] });
       queryClient.invalidateQueries({ queryKey: ['admin-events'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-new', 'review', 'events'] });
       showToast.success('活動建立成功，已進入待審核');
       router.push('/admin-new/events');
     },

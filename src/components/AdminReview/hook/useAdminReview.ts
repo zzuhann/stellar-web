@@ -55,6 +55,8 @@ export default function useAdminReview() {
         reason?: string;
       }>
     ) => {
+      // Selection can shrink to nothing if another admin handled the items during a refetch
+      if (updates.length === 0) return;
       if (updates.length > 1) {
         await artistsApi.batchReview(updates);
         return;
@@ -95,6 +97,7 @@ export default function useAdminReview() {
     mutationFn: async (
       updates: Array<{ eventId: string; status: 'approved' | 'rejected'; reason?: string }>
     ) => {
+      if (updates.length === 0) return;
       if (updates.length > 1) {
         await eventsApi.admin.batchReview(updates);
         return;

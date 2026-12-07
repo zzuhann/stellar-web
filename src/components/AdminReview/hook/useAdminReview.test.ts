@@ -2,7 +2,7 @@ import { renderHook, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import useAdminReview, { parseReviewTab, splitEventsBySource } from './useAdminReview';
 import type { CoffeeEvent } from '@/types';
-import { artistsApi } from '@/lib/api';
+import { artistsApi, eventsApi } from '@/lib/api';
 import { revalidatePublicPages } from '@/lib/revalidate';
 import showToast from '@/lib/toast';
 
@@ -144,6 +144,22 @@ describe('useAdminReview artistMutation', () => {
 
     expect(batchReviewMock).toHaveBeenCalled();
     expect(revalidatePublicPages).toHaveBeenCalledTimes(1);
+  });
+
+  it('勾選在背景重新整理後變成空的：批次送出空陣列不呼叫 API、不顯示錯誤（藝人與生咖）', async () => {
+    const { result } = renderHook(() => useAdminReview());
+
+    await act(async () => {
+      result.current.artistMutation.mutate([]);
+      result.current.eventMutation.mutate([]);
+      await Promise.resolve();
+    });
+
+    expect(batchReviewMock).not.toHaveBeenCalled();
+    expect(rejectMock).not.toHaveBeenCalled();
+    expect(eventsApi.admin.batchReview).not.toHaveBeenCalled();
+    expect(eventsApi.admin.reject).not.toHaveBeenCalled();
+    expect(showToast.error).not.toHaveBeenCalled();
   });
 
   it('審核 API 失敗時顯示錯誤 toast，不清快取', async () => {
