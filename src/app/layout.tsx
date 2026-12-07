@@ -17,6 +17,7 @@ import ServiceWorkerRegistration from '@/components/pwa/ServiceWorkerRegistratio
 import { ShareProvider } from '@/context/ShareContext';
 import ClarityInit from '@/components/ClarityInit';
 import SoftNavigationPageView from '@/components/SoftNavigationPageView';
+import { GA_ADMIN_FLAG_KEY } from '@/lib/analytics/admin';
 import { STELLAR_INSTAGRAM_URL, STELLAR_THREADS_URL } from '@/constants/stellarSocial';
 
 const GA_ID = 'G-4HGC08K6JK';
@@ -115,7 +116,8 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://pub-1ea260dddf7f40e4b473626d08cc1689.r2.dev" />
         {/* Keep localhost, preview deploys, E2E and browser automation out of GA; must run before gtag config */}
         <Script id="ga-guard" strategy="beforeInteractive">
-          {`if (location.hostname !== 'www.stellar-zone.com' || navigator.webdriver) window['ga-disable-${GA_ID}'] = true;`}
+          {`if (location.hostname !== 'www.stellar-zone.com' || navigator.webdriver) window['ga-disable-${GA_ID}'] = true;
+try { if (localStorage.getItem('${GA_ADMIN_FLAG_KEY}') === '1') { window.dataLayer = window.dataLayer || []; window.dataLayer.push((function () { return arguments; })('set', 'user_properties', { is_admin: 'true' })); } } catch (e) {}`}
         </Script>
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
         <link rel="dns-prefetch" href="https://www.google-analytics.com" />
