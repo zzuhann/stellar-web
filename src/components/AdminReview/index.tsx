@@ -13,7 +13,7 @@ import ReviewDialog from './components/ReviewDialog';
 import BatchGroupNameDialog from './components/BatchGroupNameDialog';
 import ArtistEditDialog from './components/ArtistEditDialog';
 import { reviewButton } from './components/reviewButtonStyles';
-import useAdminReview from './hook/useAdminReview';
+import useAdminReview, { parseReviewTab, type ReviewTab } from './hook/useAdminReview';
 
 // Lazy-load: pulls in swiper, only needed once a preview is opened
 const EventPreviewModal = dynamic(() => import('@/components/events/EventPreviewModal'));
@@ -82,6 +82,9 @@ const pageDesc = css({
 const tabList = css({
   marginBottom: '6',
   display: 'inline-flex',
+  flexWrap: 'wrap',
+  maxWidth: '100%',
+  gap: '1',
   borderRadius: 'radius.xl',
   border: '1px solid',
   borderColor: 'color.border.light',
@@ -94,7 +97,7 @@ const tabButton = cva({
   base: {
     minHeight: '44px',
     borderRadius: 'radius.lg',
-    paddingX: '5',
+    paddingX: '4',
     fontSize: 'sm',
     fontWeight: 'semibold',
     transition: 'background 0.15s ease, color 0.15s ease',
@@ -112,6 +115,21 @@ const tabButton = cva({
     },
   },
 });
+
+const tabCount = css({
+  marginLeft: '1',
+  fontWeight: 'normal',
+});
+
+const TABS: Array<{ value: ReviewTab; label: string; emptyTitle: string }> = [
+  { value: 'artists', label: '待審藝人', emptyTitle: '沒有待審藝人' },
+  { value: 'events-import', label: '生咖・匯入', emptyTitle: '沒有待審的匯入生咖' },
+  {
+    value: 'events-submission',
+    label: '生咖・使用者投稿',
+    emptyTitle: '沒有待審的使用者投稿',
+  },
+];
 
 const bulkActionsBar = css({
   marginBottom: '5',
@@ -199,7 +217,7 @@ const emptyBox = css({
   textAlign: 'center',
 });
 
-const emptyTitle = css({
+const emptyTitleStyle = css({
   fontSize: 'lg',
   fontWeight: 'semibold',
   color: 'color.text.primary',
@@ -222,20 +240,46 @@ const itemsGrid = css({
 export default function AdminReview() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const tab = searchParams.get('tab') === 'events' ? 'events' : 'artists';
+  const tab = parseReviewTab(searchParams.get('tab'));
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [selectionTab, setSelectionTab] = useState(tab);
   const [dialog, setDialog] = useState<DialogState>(null);
-  const { artists, events, artistMutation, editArtistMutation, eventMutation } =
-    useAdminReview(tab);
-  const items = tab === 'artists' ? (artists.data ?? []) : (events.data ?? []);
-  const loading = tab === 'artists' ? artists.isLoading : events.isLoading;
-  const error = tab === 'artists' ? artists.isError : events.isError;
+  const {
+    artists,
+    events,
+    importEvents,
+    submissionEvents,
+    artistMutation,
+    editArtistMutation,
+    eventMutation,
+  } = useAdminReview();
+  // Any tab change (button, URL, sidebar link) drops the selection
+  if (selectionTab !== tab) {
+    setSelectionTab(tab);
+    setSelected(new Set());
+  }
+  const query = tab === 'artists' ? artists : events;
+  const items: Array<Artist | CoffeeEvent> =
+    tab === 'artists'
+      ? (artists.data ?? [])
+      : tab === 'events-import'
+        ? importEvents
+        : submissionEvents;
+  const loading = query.isLoading;
+  const error = query.isError;
   const busy = artistMutation.isPending || eventMutation.isPending;
   const batchBusy = busy;
   const rejectItem = dialog?.kind === 'reject' ? dialog.item : null;
+  // Only ids that are in the visible list may reach a batch request
+  const selectedIds = items.filter(({ id }) => selected.has(id)).map(({ id }) => id);
+  const tabCounts: Record<ReviewTab, number | undefined> = {
+    artists: artists.isSuccess ? (artists.data ?? []).length : undefined,
+    'events-import': events.isSuccess ? importEvents.length : undefined,
+    'events-submission': events.isSuccess ? submissionEvents.length : undefined,
+  };
+  const emptyTitle = TABS.find(({ value }) => value === tab)?.emptyTitle;
 
-  const changeTab = (next: 'artists' | 'events') => {
-    setSelected(new Set());
+  const changeTab = (next: ReviewTab) => {
     router.replace(`?tab=${next}`, { scroll: false });
   };
   const toggle = (id: string, checked: boolean) =>
@@ -271,18 +315,24 @@ export default function AdminReview() {
             <p className={pageDesc}>確認投稿內容後，通過或退回給投稿者。</p>
           </div>
           <div role="tablist" aria-label="審核類型" className={tabList}>
-            {(['artists', 'events'] as const).map((value) => (
-              <button
-                key={value}
-                role="tab"
-                aria-selected={tab === value}
-                disabled={busy}
-                onClick={() => changeTab(value)}
-                className={tabButton({ active: tab === value })}
-              >
-                {value === 'artists' ? '待審藝人' : '待審生咖'}
-              </button>
-            ))}
+            {TABS.map(({ value, label }) => {
+              const count = tabCounts[value];
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === value}
+                  aria-label={count === undefined ? undefined : `${label}，${count} 筆`}
+                  disabled={busy}
+                  onClick={() => changeTab(value)}
+                  className={tabButton({ active: tab === value })}
+                >
+                  {label}
+                  {count !== undefined && <span className={tabCount}>{count}</span>}
+                </button>
+              );
+            })}
           </div>
           {!loading && !error && items.length > 0 && (
             <div className={bulkActionsBar}>
@@ -290,7 +340,7 @@ export default function AdminReview() {
                 <input
                   type="checkbox"
                   disabled={busy}
-                  checked={selected.size === items.length}
+                  checked={selectedIds.length === items.length}
                   onChange={(event) =>
                     setSelected(
                       event.target.checked ? new Set(items.map(({ id }) => id)) : new Set()
@@ -298,9 +348,9 @@ export default function AdminReview() {
                   }
                   className={selectAllCheckbox}
                 />
-                全選（{selected.size}/{items.length}）
+                全選（{selectedIds.length}/{items.length}）
               </label>
-              {selected.size > 0 && (
+              {selectedIds.length > 0 && (
                 <div className={bulkButtonsRow}>
                   <button
                     type="button"
@@ -310,7 +360,7 @@ export default function AdminReview() {
                       tab === 'artists'
                         ? setDialog({ kind: 'batch-groups' })
                         : eventMutation.mutate(
-                            Array.from(selected).map((eventId) => ({
+                            selectedIds.map((eventId) => ({
                               eventId,
                               status: 'approved',
                             })),
@@ -327,7 +377,7 @@ export default function AdminReview() {
                       className={reviewButton({ kind: 'exists' })}
                       onClick={() =>
                         artistMutation.mutate(
-                          Array.from(selected).map((artistId) => ({
+                          selectedIds.map((artistId) => ({
                             artistId,
                             status: 'exists',
                             reason: '藝人已存在',
@@ -367,18 +417,14 @@ export default function AdminReview() {
           {error && (
             <div role="alert" className={errorBox}>
               <p className={errorTitle}>載入待審資料失敗</p>
-              <button
-                type="button"
-                onClick={() => (tab === 'artists' ? artists.refetch() : events.refetch())}
-                className={retryButton}
-              >
+              <button type="button" onClick={() => query.refetch()} className={retryButton}>
                 重試
               </button>
             </div>
           )}
           {!loading && !error && items.length === 0 && (
             <div className={emptyBox}>
-              <h2 className={emptyTitle}>沒有待審核{tab === 'artists' ? '藝人' : '生咖'}</h2>
+              <h2 className={emptyTitleStyle}>{emptyTitle}</h2>
               <p className={emptyDesc}>所有投稿都已處理完成。</p>
             </div>
           )}
@@ -422,23 +468,24 @@ export default function AdminReview() {
         open={dialog?.kind === 'reject'}
         kind="reject"
         title="拒絕投稿"
-        description={rejectItem === 'batch' ? `將拒絕選取的 ${selected.size} 筆投稿` : undefined}
+        description={
+          rejectItem === 'batch' ? `將拒絕選取的 ${selectedIds.length} 筆投稿` : undefined
+        }
         busy={busy}
         onClose={() => setDialog(null)}
         onConfirm={(reason) => {
           if (tab === 'artists')
             artistMutation.mutate(
-              (rejectItem === 'batch' ? Array.from(selected) : [(rejectItem as Artist).id]).map(
+              (rejectItem === 'batch' ? selectedIds : [(rejectItem as Artist).id]).map(
                 (artistId) => ({ artistId, status: 'rejected', reason: reason as string })
               ),
               { onSuccess: finish }
             );
           else
             eventMutation.mutate(
-              (rejectItem === 'batch'
-                ? Array.from(selected)
-                : [(rejectItem as CoffeeEvent).id]
-              ).map((eventId) => ({ eventId, status: 'rejected', reason: reason as string })),
+              (rejectItem === 'batch' ? selectedIds : [(rejectItem as CoffeeEvent).id]).map(
+                (eventId) => ({ eventId, status: 'rejected', reason: reason as string })
+              ),
               { onSuccess: finish }
             );
         }}
@@ -470,12 +517,12 @@ export default function AdminReview() {
       />
       {dialog?.kind === 'batch-groups' && (
         <BatchGroupNameDialog
-          artists={(artists.data ?? []).filter(({ id }) => selected.has(id))}
+          artists={(artists.data ?? []).filter(({ id }) => selectedIds.includes(id))}
           busy={batchBusy}
           onClose={() => setDialog(null)}
           onConfirm={(values) =>
             artistMutation.mutate(
-              Array.from(selected).map((artistId) => ({
+              selectedIds.map((artistId) => ({
                 artistId,
                 status: 'approved',
                 groupNames: (

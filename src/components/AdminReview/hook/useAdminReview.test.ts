@@ -1,6 +1,7 @@
 import { renderHook, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import useAdminReview from './useAdminReview';
+import useAdminReview, { parseReviewTab, splitEventsBySource } from './useAdminReview';
+import type { CoffeeEvent } from '@/types';
 import { artistsApi } from '@/lib/api';
 import { revalidatePublicPages } from '@/lib/revalidate';
 import showToast from '@/lib/toast';
@@ -67,7 +68,7 @@ describe('useAdminReview artistMutation', () => {
   it('核准單一藝人成功後，清全部公開頁快取', async () => {
     approveMock.mockResolvedValueOnce(undefined);
 
-    const { result } = renderHook(() => useAdminReview('artists'));
+    const { result } = renderHook(() => useAdminReview());
 
     await act(async () => {
       result.current.artistMutation.mutate([{ artistId: 'artist-1', status: 'approved' }]);
@@ -82,7 +83,7 @@ describe('useAdminReview artistMutation', () => {
   it('拒絕單一藝人成功後，也會清全部公開頁快取', async () => {
     rejectMock.mockResolvedValueOnce(undefined);
 
-    const { result } = renderHook(() => useAdminReview('artists'));
+    const { result } = renderHook(() => useAdminReview());
 
     await act(async () => {
       result.current.artistMutation.mutate([
@@ -100,7 +101,7 @@ describe('useAdminReview artistMutation', () => {
       undefined as unknown as Awaited<ReturnType<typeof artistsApi.review>>
     );
 
-    const { result } = renderHook(() => useAdminReview('artists'));
+    const { result } = renderHook(() => useAdminReview());
 
     await act(async () => {
       result.current.artistMutation.mutate([
@@ -118,7 +119,7 @@ describe('useAdminReview artistMutation', () => {
   it('單筆拒絕沒填原因時，不帶 fallback 原因', async () => {
     rejectMock.mockResolvedValueOnce(undefined);
 
-    const { result } = renderHook(() => useAdminReview('artists'));
+    const { result } = renderHook(() => useAdminReview());
 
     await act(async () => {
       result.current.artistMutation.mutate([{ artistId: 'artist-2', status: 'rejected' }]);
@@ -131,7 +132,7 @@ describe('useAdminReview artistMutation', () => {
   it('批次審核成功後，清全部公開頁快取', async () => {
     batchReviewMock.mockResolvedValueOnce([]);
 
-    const { result } = renderHook(() => useAdminReview('artists'));
+    const { result } = renderHook(() => useAdminReview());
 
     await act(async () => {
       result.current.artistMutation.mutate([
@@ -148,7 +149,7 @@ describe('useAdminReview artistMutation', () => {
   it('審核 API 失敗時顯示錯誤 toast，不清快取', async () => {
     approveMock.mockRejectedValueOnce(new Error('server error'));
 
-    const { result } = renderHook(() => useAdminReview('artists'));
+    const { result } = renderHook(() => useAdminReview());
 
     await act(async () => {
       result.current.artistMutation.mutate([{ artistId: 'artist-1', status: 'approved' }]);
@@ -168,7 +169,7 @@ describe('useAdminReview editArtistMutation', () => {
       undefined as unknown as Awaited<ReturnType<typeof artistsApi.update>>
     );
 
-    const { result } = renderHook(() => useAdminReview('artists'));
+    const { result } = renderHook(() => useAdminReview());
 
     await act(async () => {
       result.current.editArtistMutation.mutate({
@@ -186,7 +187,7 @@ describe('useAdminReview editArtistMutation', () => {
   it('編輯藝人失敗時不清快取', async () => {
     updateMock.mockRejectedValueOnce(new Error('server error'));
 
-    const { result } = renderHook(() => useAdminReview('artists'));
+    const { result } = renderHook(() => useAdminReview());
 
     await act(async () => {
       result.current.editArtistMutation.mutate({ artistId: 'artist-1', data: {} });
@@ -195,5 +196,43 @@ describe('useAdminReview editArtistMutation', () => {
 
     expect(showToast.error).toHaveBeenCalledWith('藝人資料更新失敗，請稍後再試');
     expect(revalidatePublicPages).not.toHaveBeenCalled();
+  });
+});
+
+describe('parseReviewTab', () => {
+  it.each([
+    ['artists', 'artists'],
+    ['events-import', 'events-import'],
+    ['events-submission', 'events-submission'],
+    [null, 'artists'],
+    ['', 'artists'],
+    ['foo', 'artists'],
+    ['events', 'events-submission'],
+  ])('?tab=%s -> %s', (value, expected) => {
+    expect(parseReviewTab(value)).toBe(expected);
+  });
+});
+
+describe('splitEventsBySource', () => {
+  const event = (id: string, source?: unknown) => ({ id, source }) as unknown as CoffeeEvent;
+
+  it('只有 source 為 import 才歸匯入，缺值、null、非法值都歸使用者投稿，且每筆只出現一次', () => {
+    const all = [
+      event('a', 'import'),
+      event('b', 'import'),
+      event('c', 'submission'),
+      event('d'),
+      event('e', 'foo'),
+      event('f', null),
+    ];
+    const { importEvents, submissionEvents } = splitEventsBySource(all);
+
+    expect(importEvents.map(({ id }) => id)).toEqual(['a', 'b']);
+    expect(submissionEvents.map(({ id }) => id)).toEqual(['c', 'd', 'e', 'f']);
+    expect(importEvents.length + submissionEvents.length).toBe(all.length);
+  });
+
+  it('尚未載入時回空陣列', () => {
+    expect(splitEventsBySource(undefined)).toEqual({ importEvents: [], submissionEvents: [] });
   });
 });
