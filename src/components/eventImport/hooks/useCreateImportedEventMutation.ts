@@ -17,7 +17,8 @@ export function useCreateImportedEventMutation() {
   const router = useRouter();
 
   return useMutation({
-    mutationFn: (eventData: CreateEventRequest) => eventsApi.create(eventData),
+    mutationFn: (eventData: CreateEventRequest) =>
+      eventsApi.create({ ...eventData, source: 'import' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['events'] });
       queryClient.invalidateQueries({ queryKey: ['map-data'] });
