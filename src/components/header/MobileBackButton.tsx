@@ -27,8 +27,13 @@ interface MobileBackButtonProps {
   pathname: string;
 }
 
+// ISR regeneration of the home page renders with pathname '/index'; treat it as '/' to avoid hydration mismatch (React #418)
+export function isHomePath(pathname: string) {
+  return pathname === '/' || pathname === '/index';
+}
+
 export function shouldShowMobileBackButton(pathname: string) {
-  return pathname !== '/' && pathname !== '/admin-new' && !pathname.startsWith('/admin-new/');
+  return !isHomePath(pathname) && pathname !== '/admin-new' && !pathname.startsWith('/admin-new/');
 }
 
 export default function MobileBackButton({ pathname }: MobileBackButtonProps) {

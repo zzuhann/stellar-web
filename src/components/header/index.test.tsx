@@ -125,8 +125,45 @@ describe('Header', () => {
       useHeaderTitleStore.getState().setTitle('生日應援地圖', 'Jeonghan 尹淨漢');
       render(<Header />);
 
-      const titleContainer = screen.getByText('生日應援地圖').closest('div');
+      const titleContainer = screen.getByText('生日應援地圖').closest('h1');
       expect(titleContainer?.textContent).toBe('Jeonghan 尹淨漢生日應援地圖');
+    });
+  });
+
+  describe('h1', () => {
+    afterEach(() => {
+      useHeaderTitleStore.getState().setTitle(null);
+    });
+
+    it('首頁渲染站名 h1', () => {
+      render(<Header />);
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+        'STELLAR | 台灣生日應援地圖平台'
+      );
+    });
+
+    it('非首頁不渲染站名 h1（頁面自己有 h1，避免重複）', () => {
+      mockPathname = '/about';
+      render(<Header />);
+      expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+    });
+
+    it('地圖頁的 header title 是唯一的 h1', () => {
+      mockPathname = '/map/jeonghan';
+      useHeaderTitleStore.getState().setTitle('生日應援地圖', 'Jeonghan 尹淨漢');
+      render(<Header />);
+      const headings = screen.getAllByRole('heading', { level: 1 });
+      expect(headings).toHaveLength(1);
+      expect(headings[0].textContent).toBe('Jeonghan 尹淨漢生日應援地圖');
+    });
+
+    it('ISR 重產首頁時 pathname 為 /index：視同首頁，有站名 h1、沒有返回鍵（避免 hydration mismatch）', () => {
+      mockPathname = '/index';
+      render(<Header />);
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+        'STELLAR | 台灣生日應援地圖平台'
+      );
+      expect(screen.queryByRole('button', { name: '返回上一頁' })).toBeNull();
     });
   });
 });
