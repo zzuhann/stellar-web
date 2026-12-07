@@ -76,7 +76,7 @@ describe('useCreateImportedEventMutation', () => {
       await Promise.resolve();
     });
 
-    expect(createMock).toHaveBeenCalledWith(buildEventData());
+    expect(createMock).toHaveBeenCalledWith({ ...buildEventData(), source: 'import' });
     expect(invalidateQueriesMock).toHaveBeenCalledWith({ queryKey: ['events'] });
     expect(invalidateQueriesMock).toHaveBeenCalledWith({ queryKey: ['map-data'] });
     expect(invalidateQueriesMock).toHaveBeenCalledWith({ queryKey: ['admin-events'] });

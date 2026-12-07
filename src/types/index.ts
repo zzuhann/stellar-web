@@ -21,6 +21,8 @@ export interface Artist {
   coffeeEventCount?: number; // 進行中的生咖活動數量
 }
 
+export type EventSource = 'import' | 'submission';
+
 export interface CoffeeEvent {
   id: string;
   slug?: string;
@@ -56,6 +58,7 @@ export interface CoffeeEvent {
   mainImage?: string; // 主要圖片 URL
   detailImage?: string[]; // 詳細圖片 URL
   status: 'pending' | 'approved' | 'rejected';
+  source?: EventSource; // 只有管理員 API 會回傳；舊後端或回填前可能缺值
   rejectedReason?: string; // 拒絕原因（只有當 status === 'rejected' 時才有）
   createdBy: string;
   createdAt: FirebaseTimestamp;
@@ -237,6 +240,7 @@ export interface CreateEventRequest {
     startAt?: FirebaseTimestamp;
   };
   untilGone?: boolean;
+  source?: EventSource; // 只有管理員匯入工具會帶 'import'
 }
 
 // 藝人編輯請求格式

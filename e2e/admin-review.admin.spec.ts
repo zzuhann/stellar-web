@@ -73,8 +73,11 @@ async function mockEvents(page: Page) {
   });
 }
 
+// The review page loads both pending lists on mount, so each test mocks both;
+// an unmocked call would hit a real backend, 401 and sign the admin out.
 test('待審藝人可編輯後設定團名並通過', async ({ page }) => {
   await mockArtists(page);
+  await mockEvents(page);
   await page.goto('/admin-new/review?tab=artists');
 
   await page.getByRole('button', { name: '編輯' }).click();
@@ -85,10 +88,11 @@ test('待審藝人可編輯後設定團名並通過', async ({ page }) => {
   await page.getByRole('button', { name: '通過' }).click();
   await page.getByLabel('團名 1').fill('GROUP');
   await page.getByRole('button', { name: '確認通過' }).click();
-  await expect(page.getByText('沒有待審核藝人')).toBeVisible();
+  await expect(page.getByText('沒有待審藝人')).toBeVisible();
 });
 
 test('待審生咖可預覽後通過', async ({ page }) => {
+  await mockArtists(page);
   await mockEvents(page);
   await page.goto('/admin-new/review?tab=events');
 
@@ -99,5 +103,5 @@ test('待審生咖可預覽後通過', async ({ page }) => {
   await dialog.getByRole('button', { name: '關閉預覽' }).click();
 
   await page.getByRole('button', { name: '通過' }).click();
-  await expect(page.getByText('沒有待審核生咖')).toBeVisible();
+  await expect(page.getByText('沒有待審的使用者投稿')).toBeVisible();
 });
