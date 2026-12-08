@@ -25,7 +25,6 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   IMAGE_FILE_MISSING: '請選擇要上傳的圖片',
   IMAGE_URL_MISSING: '圖片網址無效',
   IMAGE_URL_INVALID: '圖片網址無效',
-  IMAGE_DELETE_FAILED: '圖片刪除失敗，請稍後再試',
   INTERNAL_ERROR: '伺服器發生錯誤，請稍後再試',
   SERVICE_UNAVAILABLE: '服務暫時無法使用，請稍後再試',
   CONTACT_SUBMISSION_FAILED: '聯絡表單送出失敗，請稍後再試',
