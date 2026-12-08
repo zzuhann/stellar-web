@@ -16,11 +16,6 @@ export interface UploadResponse {
   error?: string;
 }
 
-export interface DeleteResponse {
-  success: boolean;
-  error?: string;
-}
-
 // 上傳圖片到後端 API
 // Callers that already ran compressImage with their own size/quality pass compress: false,
 // otherwise this second lossy pass shrinks their output back to 800px
@@ -55,29 +50,6 @@ export async function uploadImageToAPI(
     return {
       success: false,
       error: handleApiError(error, '上傳失敗'),
-    };
-  }
-}
-
-// 從後端 API 刪除圖片
-export async function deleteImageFromAPI(
-  imageUrl: string,
-  authToken: string
-): Promise<DeleteResponse> {
-  try {
-    const response = await api.delete('/images/delete', {
-      data: { imageUrl },
-      headers: {
-        Authorization: `Bearer ${authToken}`,
-        'Content-Type': 'application/json',
-      },
-    });
-
-    return response.data;
-  } catch (error) {
-    return {
-      success: false,
-      error: handleApiError(error, '刪除失敗'),
     };
   }
 }
