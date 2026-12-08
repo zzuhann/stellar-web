@@ -298,6 +298,21 @@ describe('VenuesClient 地區網址用 slug', () => {
     expect(vi.mocked(venueApi.getVenues).mock.calls.at(-1)?.[0]?.region).toEqual(['台北']);
   });
 
+  it('舊中文地區 + 不合法 sort 同時改寫，兩次改寫不互相蓋掉', async () => {
+    setMockSearchParams([
+      ['region', '台北'],
+      ['sort', 'foo'],
+    ]);
+    renderVenuesClient();
+
+    await waitFor(() => {
+      const lastUrl = historyReplaceSpy.mock.calls.at(-1)?.[2] as string | undefined;
+      const search = new URLSearchParams(lastUrl?.split('?')[1] ?? '');
+      expect(search.get('region')).toBe('taipei');
+      expect(search.has('sort')).toBe(false);
+    });
+  });
+
   it('不認得的地區 ?region=foo → 視為全部，網址移除 region', async () => {
     setMockSearchParams([['region', 'foo']]);
     renderVenuesClient();

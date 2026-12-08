@@ -121,6 +121,12 @@ describe('parseVenueRegion / regionToSlug', () => {
     expect(parseVenueRegion('台北')).toBe('台北');
   });
 
+  it('大小寫、臺／市縣寫法也認得', () => {
+    expect(parseVenueRegion('Taipei')).toBe('台北');
+    expect(parseVenueRegion('臺北')).toBe('台北');
+    expect(parseVenueRegion('台中市')).toBe('台中');
+  });
+
   it('不認得的值視為「全部」', () => {
     expect(parseVenueRegion('foo')).toBe('全部');
     expect(parseVenueRegion('全部')).toBe('全部');
@@ -128,6 +134,7 @@ describe('parseVenueRegion / regionToSlug', () => {
 
   it('地區轉 slug；「全部」和不在 REGIONS 的值回 null', () => {
     expect(regionToSlug('高雄')).toBe('kaohsiung');
+    expect(regionToSlug('臺北')).toBe('taipei');
     expect(regionToSlug('全部')).toBeNull();
     expect(regionToSlug('其他')).toBeNull();
   });
