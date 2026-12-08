@@ -39,6 +39,7 @@ import VenueCorrectionNote from './components/VenueCorrectionNote';
 import VenueContactCard from './components/VenueContactCard';
 import VenueContactBar from './components/VenueContactBar';
 import { tag } from './components/styles';
+import { regionToSlug } from '@/utils/venues';
 import {
   areaAside,
   areaCorrection,
@@ -169,6 +170,8 @@ export default function VenueDetailV2({
   const photos = [venue.coverPhoto, ...(venue.otherPhotos ?? [])].filter(Boolean) as string[];
 
   const region = venue.region?.trim() ?? '';
+  const regionSlug = regionToSlug(region);
+  const regionListHref = regionSlug ? `/venues?region=${regionSlug}` : '/venues';
   const headerTransit = getVenueHeaderTransit(venue);
   const mrtText = headerTransit ? formatTransitHeader(headerTransit) : null;
   const capacityText = venue.capacityRange
@@ -221,7 +224,7 @@ export default function VenueDetailV2({
                   { label: '生咖場地', href: '/venues' },
                   {
                     label: venue.region,
-                    href: `/venues?region=${encodeURIComponent(venue.region)}`,
+                    href: regionListHref,
                   },
                   { label: venue.name },
                 ]}
@@ -308,7 +311,7 @@ export default function VenueDetailV2({
               <RelatedVenuesStrip
                 title={`${venue.region}的其他場地`}
                 venues={relatedRegionVenues}
-                seeAllHref={`/venues?region=${encodeURIComponent(venue.region)}`}
+                seeAllHref={regionListHref}
                 onClickVenue={trackRelated('related_region', '')}
               />
             ) : (

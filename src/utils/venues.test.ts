@@ -3,9 +3,11 @@ import {
   deriveVenueRegions,
   parseVenueCapacity,
   parseVenuePage,
+  parseVenueRegion,
   parseVenueSort,
   regionFromCity,
   canPermanentlyDeleteVenue,
+  regionToSlug,
 } from './venues';
 
 describe('deriveVenueRegions', () => {
@@ -109,5 +111,33 @@ describe('canPermanentlyDeleteVenue', () => {
 
   it('沒列在可刪清單的狀態 → 不可刪', () => {
     expect(canPermanentlyDeleteVenue({ status: 'scheduled', eventCount: 0 })).toBe(false);
+  });
+});
+
+describe('parseVenueRegion / regionToSlug', () => {
+  it('slug 和舊的中文值都解析成中文地區', () => {
+    expect(parseVenueRegion('taipei')).toBe('台北');
+    expect(parseVenueRegion('new-taipei')).toBe('新北');
+    expect(parseVenueRegion('台北')).toBe('台北');
+  });
+
+  it('大小寫、臺／市縣寫法也認得', () => {
+    expect(parseVenueRegion('Taipei')).toBe('台北');
+    expect(parseVenueRegion('臺北')).toBe('台北');
+    expect(parseVenueRegion('台中市')).toBe('台中');
+  });
+
+  it('不認得的值視為「全部」', () => {
+    expect(parseVenueRegion('foo')).toBe('全部');
+    expect(parseVenueRegion('全部')).toBe('全部');
+    expect(parseVenueRegion('constructor')).toBe('全部');
+    expect(parseVenueRegion('__proto__')).toBe('全部');
+  });
+
+  it('地區轉 slug；「全部」和不在 REGIONS 的值回 null', () => {
+    expect(regionToSlug('高雄')).toBe('kaohsiung');
+    expect(regionToSlug('臺北')).toBe('taipei');
+    expect(regionToSlug('全部')).toBeNull();
+    expect(regionToSlug('其他')).toBeNull();
   });
 });

@@ -11,7 +11,13 @@ import { trackFilterVenues, trackSortVenues } from '@/lib/analytics/venues';
 import { showToast } from '@/lib/toast';
 import { useQueryState } from '@/hooks/useQueryState';
 import { useQueryStateContext } from '@/hooks/useQueryStateContext';
-import { parseVenueCapacity, parseVenuePage, parseVenueSort } from '@/utils/venues';
+import {
+  parseVenueCapacity,
+  parseVenuePage,
+  parseVenueRegion,
+  parseVenueSort,
+  regionToSlug,
+} from '@/utils/venues';
 import {
   useVenueDistanceSort,
   type VenueGeolocationSource,
@@ -78,8 +84,9 @@ export default function VenuesClient({ regions }: VenuesClientProps) {
   const { user } = useAuth();
   const { params: rawParams, mergeUpdates } = useQueryStateContext();
 
+  // URL holds the slug (?region=taipei); state stays the Chinese name the API and GA use
   const [region, setRegion] = useQueryState('region', {
-    parse: (value: string) => value,
+    parse: parseVenueRegion,
     defaultValue: '全部',
   });
   const [capacity, setCapacity] = useQueryState<CapacityFilter>('capacity', {
@@ -111,6 +118,14 @@ export default function VenuesClient({ regions }: VenuesClientProps) {
       setSort(null);
     }
   }, [rawParams.sort, setSort]);
+
+  // Legacy Chinese (?region=台北) or unknown values: rewrite to the slug, or drop the param
+  useEffect(() => {
+    const rawRegion = rawParams.region;
+    if (rawRegion === undefined) return;
+    const slug = regionToSlug(parseVenueRegion(rawRegion));
+    if (slug !== rawRegion) setRegion(slug);
+  }, [rawParams.region, setRegion]);
 
   // ─── venue-distance-sort：IAB 判斷與定位協調 ────────────────────────────
   const { isInAppBrowser, loading: isInAppBrowserLoading } = useIsInAppBrowser();
@@ -292,7 +307,7 @@ export default function VenuesClient({ regions }: VenuesClientProps) {
     shouldTrackFilterChange.current = true;
     window.scrollTo({ top: 0, behavior: 'smooth' });
     mergeUpdates(() => {
-      setRegion(nextRegion === '全部' ? null : nextRegion);
+      setRegion(regionToSlug(nextRegion));
       setPageNum(null);
     });
   };

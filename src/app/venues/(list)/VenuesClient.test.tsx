@@ -285,6 +285,47 @@ describe('VenuesClient URL 帶不合法 sort 值（Phase 2.8, 2026-09 裁定）'
   });
 });
 
+describe('VenuesClient 地區網址用 slug', () => {
+  it('舊的中文連結 ?region=台北 → 用台北查詢，網址改寫成 ?region=taipei（replace）', async () => {
+    setMockSearchParams([['region', '台北']]);
+    renderVenuesClient();
+
+    await waitFor(() => {
+      const lastUrl = historyReplaceSpy.mock.calls.at(-1)?.[2] as string | undefined;
+      expect(new URLSearchParams(lastUrl?.split('?')[1] ?? '').get('region')).toBe('taipei');
+    });
+    expect(historyPushSpy).not.toHaveBeenCalled();
+    expect(vi.mocked(venueApi.getVenues).mock.calls.at(-1)?.[0]?.region).toEqual(['台北']);
+  });
+
+  it('舊中文地區 + 不合法 sort 同時改寫，兩次改寫不互相蓋掉', async () => {
+    setMockSearchParams([
+      ['region', '台北'],
+      ['sort', 'foo'],
+    ]);
+    renderVenuesClient();
+
+    await waitFor(() => {
+      const lastUrl = historyReplaceSpy.mock.calls.at(-1)?.[2] as string | undefined;
+      const search = new URLSearchParams(lastUrl?.split('?')[1] ?? '');
+      expect(search.get('region')).toBe('taipei');
+      expect(search.has('sort')).toBe(false);
+    });
+  });
+
+  it('不認得的地區 ?region=foo → 視為全部，網址移除 region', async () => {
+    setMockSearchParams([['region', 'foo']]);
+    renderVenuesClient();
+
+    await waitFor(() => {
+      const lastUrl = historyReplaceSpy.mock.calls.at(-1)?.[2] as string | undefined;
+      expect(lastUrl).toBeDefined();
+      expect(new URLSearchParams(lastUrl?.split('?')[1] ?? '').has('region')).toBe(false);
+    });
+    expect(vi.mocked(venueApi.getVenues).mock.calls.at(-1)?.[0]?.region).toBeUndefined();
+  });
+});
+
 // ─── API 請求參數（2026-09 裁定：預設排序不送 sort）──────────────────────────
 
 describe('VenuesClient API 請求參數（Phase 2.8）', () => {
@@ -389,7 +430,7 @@ describe('VenuesClient 既有行為 regression（Phase 2.8）', () => {
 
   it('切換排序不影響 region/capacity/search 篩選狀態', async () => {
     setMockSearchParams([
-      ['region', '台北'],
+      ['region', 'taipei'],
       ['capacity', '20-40'],
       ['q', 'abc'],
     ]);
@@ -475,7 +516,7 @@ describe('VenuesClient 排序快速連續切換的 race condition（Phase 2.8）
 describe('VenuesClient sort_venues 事件（GA 埋點補做）', () => {
   it('切換排序時送出一次 sort_venues，sort_from 為切換前生效值（未帶 URL 參數時預設為 composite），帶當下 filter/search/result_count', async () => {
     setMockSearchParams([
-      ['region', '台北'],
+      ['region', 'taipei'],
       ['capacity', '20-40'],
       ['q', 'abc'],
     ]);
@@ -669,7 +710,7 @@ describe('venue-distance-sort — 進頁不觸發定位（qa.md 情境 27）', (
   it('未選取「距離最近」時，不論是否帶其他篩選參數，不會呼叫 getCurrentPosition', async () => {
     const getCurrentPosition = vi.fn();
     stubGeolocationApi(getCurrentPosition);
-    setMockSearchParams([['region', '台北']]);
+    setMockSearchParams([['region', 'taipei']]);
 
     renderVenuesClient();
     await waitFor(() => expect(venueApi.getVenues).toHaveBeenCalled());
@@ -1014,7 +1055,7 @@ describe('venue-distance-sort — IAB 開啟 ?sort=distance 連結（qa.md 情�
     setMockIabState({ isInAppBrowser: false, loading: true });
     setMockSearchParams([
       ['sort', 'distance'],
-      ['region', '台北'],
+      ['region', 'taipei'],
     ]);
     const getCurrentPosition = vi.fn();
     stubGeolocationApi(getCurrentPosition);
@@ -1031,7 +1072,7 @@ describe('venue-distance-sort — IAB 開啟 ?sort=distance 連結（qa.md 情�
       const lastUrl = historyReplaceSpy.mock.calls.at(-1)?.[2] as string;
       const search = new URLSearchParams(lastUrl.split('?')[1] ?? '');
       expect(search.has('sort')).toBe(false);
-      expect(search.get('region')).toBe('台北');
+      expect(search.get('region')).toBe('taipei');
     });
 
     expect(getCurrentPosition).not.toHaveBeenCalled();
@@ -1121,7 +1162,7 @@ describe('venue-distance-sort — 失敗時不還原篩選、卸載後不改網�
     fireEvent.click(screen.getByRole('button', { name: '台北' }));
     await waitFor(() => {
       const lastUrl = historyReplaceSpy.mock.calls.at(-1)?.[2] as string;
-      expect(new URLSearchParams(lastUrl.split('?')[1] ?? '').get('region')).toBe('台北');
+      expect(new URLSearchParams(lastUrl.split('?')[1] ?? '').get('region')).toBe('taipei');
     });
 
     // 定位才失敗
@@ -1137,7 +1178,7 @@ describe('venue-distance-sort — 失敗時不還原篩選、卸載後不改網�
     const search = new URLSearchParams(lastUrl.split('?')[1] ?? '');
     expect(search.has('sort')).toBe(false);
     // 關鍵斷言：地區篩選沒有被定位失敗的回調用舊的 mergeUpdates 閉包蓋回去。
-    expect(search.get('region')).toBe('台北');
+    expect(search.get('region')).toBe('taipei');
   });
 
   it('等待中卸載元件，之後定位失敗 → 不呼叫 router.replace、不跳 toast（GA 事件仍照常送出）', async () => {

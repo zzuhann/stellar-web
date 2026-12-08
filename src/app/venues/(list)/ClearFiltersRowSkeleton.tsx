@@ -2,7 +2,7 @@
 
 import { useSearchParams } from 'next/navigation';
 import Skeleton from '@/components/ui/Skeleton';
-import { parseVenueCapacity } from '@/utils/venues';
+import { parseVenueCapacity, parseVenueRegion } from '@/utils/venues';
 
 // loading.tsx 讀不到 searchParams，故用 client 元件搭配 useSearchParams 判斷是否保留高度；
 // 邏輯需與 VenueFilters.tsx 的 hasActiveFilters 完全一致，否則會造成 CLS。
@@ -18,7 +18,7 @@ export default function ClearFiltersRowSkeleton() {
   const q = searchParams.get('q');
 
   const hasActiveFilters =
-    (region !== null && region !== '全部') ||
+    (region !== null && parseVenueRegion(region) !== '全部') ||
     (capacity !== null && parseVenueCapacity(capacity) !== 'all') ||
     (q !== null && q !== '');
 

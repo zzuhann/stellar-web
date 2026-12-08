@@ -1,4 +1,4 @@
-import { REGIONS } from '@/constants';
+import { REGIONS, REGION_SLUGS, type Region } from '@/constants';
 import type { Venue } from '@/types';
 import { CAPACITY_OPTIONS, type CapacityFilter } from '@/components/venues/venueCapacity';
 import type { VenueSort } from '@/components/venues/VenueFilters';
@@ -22,6 +22,22 @@ export function regionFromCity(city: string): string | null {
     .replace(/臺/g, '台')
     .replace(/[市縣]$/, '');
   return (REGIONS as readonly string[]).includes(region) ? region : null;
+}
+
+// Map, not an object: ?region=constructor must not hit Object.prototype
+const SLUG_TO_REGION = new Map(
+  Object.entries(REGION_SLUGS).map(([region, slug]) => [slug, region])
+);
+
+/** `?region=` value → region; accepts slugs (any case) and legacy Chinese (臺北, 台北市), else '全部'. */
+export function parseVenueRegion(value: string): string {
+  return SLUG_TO_REGION.get(value.trim().toLowerCase()) ?? regionFromCity(value) ?? '全部';
+}
+
+/** Region → `?region=` value; null for '全部' or anything outside REGIONS so the param is dropped. */
+export function regionToSlug(region: string): string | null {
+  const normalized = regionFromCity(region);
+  return normalized ? REGION_SLUGS[normalized as Region] : null;
 }
 
 /** Anything not live and without linked events can be removed for good (pending test submissions included). */

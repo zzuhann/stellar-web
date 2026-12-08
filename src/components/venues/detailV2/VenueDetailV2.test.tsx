@@ -620,7 +620,7 @@ describe('同標籤推薦的畫面', () => {
     renderView(makeVenue(), { regionVenues });
     const section = screen.getByRole('region', { name: '台北的其他場地' });
     expect(within(section).getByRole('link', { name: '查看全部' }).getAttribute('href')).toBe(
-      '/venues?region=%E5%8F%B0%E5%8C%97'
+      '/venues?region=taipei'
     );
   });
 
