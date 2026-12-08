@@ -18,6 +18,7 @@ import {
   taipeiDateStringToLocalDate,
   getTaipeiToday,
   splitGroupNames,
+  toJsonLdHtml,
 } from './index';
 
 describe('formatEventDate', () => {
@@ -598,5 +599,14 @@ describe('formatters with untilGone', () => {
 
   it('untilGone 未傳時維持原本的日期範圍', () => {
     expect(formatEventDate(start, end)).toBe('2026/1/27 - 2026/2/3');
+  });
+});
+
+describe('toJsonLdHtml', () => {
+  it('跳脫 < 讓使用者文字無法關閉 script 標籤，且仍可還原原值', () => {
+    const data = { name: '</script><script>alert(1)</script>' };
+    const html = toJsonLdHtml(data);
+    expect(html).not.toContain('<');
+    expect(JSON.parse(html)).toEqual(data);
   });
 });

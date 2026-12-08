@@ -4,7 +4,8 @@ import { Metadata } from 'next';
 import { eventsApi } from '@/lib/api';
 import EventDetail from '@/components/EventDetail';
 import type { CoffeeEvent, FirebaseTimestamp } from '@/types';
-import { parseSocialMediaHandles } from '@/utils/socialMedia';
+import { toJsonLdHtml } from '@/utils';
+import { instagramUrl, parseSocialMediaHandles, threadsUrl } from '@/utils/socialMedia';
 
 export const revalidate = 7200; // ISR: 2 hours
 
@@ -43,22 +44,11 @@ function buildEventDescription(event: CoffeeEvent): string {
 
 // The event's organizer is the fan host, not STELLAR; IG first, Threads as fallback
 function buildOrganizers(event: CoffeeEvent) {
-  const { instagram, threads } = event.socialMedia;
-  if (instagram) {
-    return parseSocialMediaHandles(instagram).map((h) => ({
-      '@type': 'Organization',
-      name: `@${h}`,
-      url: `https://www.instagram.com/${h}`,
-    }));
-  }
-  if (threads) {
-    return parseSocialMediaHandles(threads).map((h) => ({
-      '@type': 'Organization',
-      name: `@${h}`,
-      url: `https://www.threads.com/@${h}`,
-    }));
-  }
-  return [];
+  const ig = parseSocialMediaHandles(event.socialMedia.instagram ?? '');
+  const [handles, toUrl] = ig.length
+    ? [ig, instagramUrl]
+    : [parseSocialMediaHandles(event.socialMedia.threads ?? ''), threadsUrl];
+  return handles.map((h) => ({ '@type': 'Organization', name: `@${h}`, url: toUrl(h) }));
 }
 
 function buildEventJsonLd(event: CoffeeEvent) {
@@ -86,8 +76,8 @@ function buildEventJsonLd(event: CoffeeEvent) {
         {
           '@type': 'ImageObject',
           url: event.mainImage,
+          // creditText only: hosts own the poster but may not have drawn it
           ...(organizers.length > 0 && {
-            creator: organizers,
             creditText: organizers.map((o) => o.name).join('、'),
           }),
         },
@@ -158,10 +148,7 @@ export default async function EventDetailPage({ params }: PageProps) {
       {event && (
         <script
           type="application/ld+json"
-          // Escape '<' so user-submitted text can't close the script tag
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(buildEventJsonLd(event)).replace(/</g, '\\u003c'),
-          }}
+          dangerouslySetInnerHTML={{ __html: toJsonLdHtml(buildEventJsonLd(event)) }}
         />
       )}
       <EventDetail event={event} />
