@@ -24,13 +24,14 @@ export function regionFromCity(city: string): string | null {
   return (REGIONS as readonly string[]).includes(region) ? region : null;
 }
 
-const SLUG_TO_REGION: Record<string, string> = Object.fromEntries(
+// Map, not an object: ?region=constructor must not hit Object.prototype
+const SLUG_TO_REGION = new Map(
   Object.entries(REGION_SLUGS).map(([region, slug]) => [slug, region])
 );
 
 /** `?region=` value → region; accepts slugs (any case) and legacy Chinese (臺北, 台北市), else '全部'. */
 export function parseVenueRegion(value: string): string {
-  return SLUG_TO_REGION[value.trim().toLowerCase()] ?? regionFromCity(value) ?? '全部';
+  return SLUG_TO_REGION.get(value.trim().toLowerCase()) ?? regionFromCity(value) ?? '全部';
 }
 
 /** Region → `?region=` value; null for '全部' or anything outside REGIONS so the param is dropped. */

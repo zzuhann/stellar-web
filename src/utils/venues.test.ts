@@ -130,6 +130,8 @@ describe('parseVenueRegion / regionToSlug', () => {
   it('不認得的值視為「全部」', () => {
     expect(parseVenueRegion('foo')).toBe('全部');
     expect(parseVenueRegion('全部')).toBe('全部');
+    expect(parseVenueRegion('constructor')).toBe('全部');
+    expect(parseVenueRegion('__proto__')).toBe('全部');
   });
 
   it('地區轉 slug；「全部」和不在 REGIONS 的值回 null', () => {
