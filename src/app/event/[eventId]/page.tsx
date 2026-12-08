@@ -158,7 +158,10 @@ export default async function EventDetailPage({ params }: PageProps) {
       {event && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(buildEventJsonLd(event)) }}
+          // Escape '<' so user-submitted text can't close the script tag
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(buildEventJsonLd(event)).replace(/</g, '\\u003c'),
+          }}
         />
       )}
       <EventDetail event={event} />
