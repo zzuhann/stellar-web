@@ -1,5 +1,6 @@
 import { css } from '@/styled-system/css';
 import Link from 'next/link';
+import { toJsonLdHtml } from '@/utils';
 
 const container = css({
   display: 'flex',
@@ -61,7 +62,7 @@ export default function Breadcrumb({ items }: BreadcrumbProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: toJsonLdHtml(jsonLd) }}
       />
       <nav aria-label="breadcrumb" className={container}>
         {items.map((crumb, index) => (

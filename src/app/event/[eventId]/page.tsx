@@ -4,6 +4,8 @@ import { Metadata } from 'next';
 import { eventsApi } from '@/lib/api';
 import EventDetail from '@/components/EventDetail';
 import type { CoffeeEvent, FirebaseTimestamp } from '@/types';
+import { toJsonLdHtml } from '@/utils';
+import { instagramUrl, parseSocialMediaHandles, threadsUrl } from '@/utils/socialMedia';
 
 export const revalidate = 7200; // ISR: 2 hours
 
@@ -40,7 +42,17 @@ function buildEventDescription(event: CoffeeEvent): string {
   return `${artistNames} 生日應援活動，於 ${startDate} 在 ${event.location.name}（${event.location.address}）舉辦。`;
 }
 
+// The event's organizer is the fan host, not STELLAR; IG first, Threads as fallback
+function buildOrganizers(event: CoffeeEvent) {
+  const ig = parseSocialMediaHandles(event.socialMedia.instagram ?? '');
+  const [handles, toUrl] = ig.length
+    ? [ig, instagramUrl]
+    : [parseSocialMediaHandles(event.socialMedia.threads ?? ''), threadsUrl];
+  return handles.map((h) => ({ '@type': 'Organization', name: `@${h}`, url: toUrl(h) }));
+}
+
 function buildEventJsonLd(event: CoffeeEvent) {
+  const organizers = buildOrganizers(event);
   return {
     '@context': 'https://schema.org',
     '@type': 'Event',
@@ -59,17 +71,24 @@ function buildEventJsonLd(event: CoffeeEvent) {
       },
     },
     eventStatus: 'https://schema.org/EventScheduled',
-    ...(event.mainImage && { image: [event.mainImage] }),
+    ...(event.mainImage && {
+      image: [
+        {
+          '@type': 'ImageObject',
+          url: event.mainImage,
+          // creditText only: hosts own the poster but may not have drawn it
+          ...(organizers.length > 0 && {
+            creditText: organizers.map((o) => o.name).join('、'),
+          }),
+        },
+      ],
+    }),
     performer: event.artists.map((a) => ({
       '@type': 'PerformingGroup',
       name: a.name,
     })),
     url: `https://www.stellar-zone.com/event/${event.slug ?? event.id}`,
-    organizer: {
-      '@type': 'Organization',
-      name: 'STELLAR',
-      url: 'https://www.stellar-zone.com',
-    },
+    ...(organizers.length > 0 && { organizer: organizers }),
   };
 }
 
@@ -129,7 +148,7 @@ export default async function EventDetailPage({ params }: PageProps) {
       {event && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(buildEventJsonLd(event)) }}
+          dangerouslySetInnerHTML={{ __html: toJsonLdHtml(buildEventJsonLd(event)) }}
         />
       )}
       <EventDetail event={event} />

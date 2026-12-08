@@ -16,3 +16,6 @@ export const parseSocialMediaHandles = (handles: string): string[] => {
     .map((handle) => cleanSocialMediaHandle(handle))
     .filter((handle) => handle.length > 0);
 };
+
+export const instagramUrl = (handle: string) => `https://www.instagram.com/${handle}`;
+export const threadsUrl = (handle: string) => `https://www.threads.com/@${handle}`;

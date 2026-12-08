@@ -1,5 +1,5 @@
 import type { VenueDetail } from '@/types';
-import { cleanSocialMediaHandle } from './socialMedia';
+import { cleanSocialMediaHandle, instagramUrl, threadsUrl } from './socialMedia';
 
 export type VenueContactSource = Pick<
   VenueDetail,
@@ -21,9 +21,6 @@ const CHANNEL_LABEL: Record<VenueContactChannel, string> = {
   threads: 'Threads',
   line: 'LINE',
 };
-
-const instagramUrl = (handle: string) => `https://www.instagram.com/${handle}`;
-const threadsUrl = (handle: string) => `https://www.threads.com/@${handle}`;
 
 // Contact button of the venue detail page (venue-tags design-frontend §B item 11)
 export const buildVenueContact = (venue: VenueContactSource): VenueContact | null => {

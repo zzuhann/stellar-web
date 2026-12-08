@@ -338,3 +338,7 @@ export const splitGroupNames = (value: string): string[] =>
 
 // ISR regeneration of the home page renders with pathname '/index'; compare via this to avoid hydration mismatch (React #418)
 export const isHomePath = (pathname: string): boolean => pathname === '/' || pathname === '/index';
+
+// JSON-LD goes into dangerouslySetInnerHTML; escape '<' so user text can't close the script tag
+export const toJsonLdHtml = (data: unknown): string =>
+  JSON.stringify(data).replace(/</g, '\\u003c');

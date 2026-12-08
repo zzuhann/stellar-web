@@ -5,6 +5,7 @@ import { Artist } from '@/types';
 import { artistsApi, eventsApi } from '@/lib/api';
 import MapPageClient from '@/components/map/MapPage';
 import queryKey from '@/hooks/queryKey';
+import { toJsonLdHtml } from '@/utils';
 
 export const revalidate = 86400; // ISR: 24 hours
 
@@ -128,7 +129,7 @@ export default async function MapPage({ params }: MapPageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: toJsonLdHtml(breadcrumbJsonLd) }}
       />
       <HydrationBoundary state={dehydrate(queryClient)}>
         <MapPageClient artistId={artistId} />
