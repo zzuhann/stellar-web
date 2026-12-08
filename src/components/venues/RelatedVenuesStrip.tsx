@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { MapPinIcon, StarIcon, UsersIcon } from '@heroicons/react/24/solid';
@@ -147,6 +148,8 @@ interface RelatedVenuesStripProps {
   // The tag strip mixes regions, so each card names its own
   showRegion?: boolean;
   onClickVenue: (venue: RelatedVenueCard, position: number) => void;
+  // Fires once per mount, when the strip is ≥ 40% in view
+  onView: () => void;
 }
 
 export default function RelatedVenuesStrip({
@@ -155,11 +158,38 @@ export default function RelatedVenuesStrip({
   seeAllHref,
   showRegion = false,
   onClickVenue,
+  onView,
 }: RelatedVenuesStripProps) {
-  if (venues.length === 0) return null;
+  const sectionRef = useRef<HTMLElement>(null);
+  // Latest callback without re-observing, so a re-render (e.g. auth resolving) cannot send twice
+  const onViewRef = useRef(onView);
+  const isEmpty = venues.length === 0;
+
+  useEffect(() => {
+    onViewRef.current = onView;
+  });
+
+  useEffect(() => {
+    const element = sectionRef.current;
+    if (!element) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        onViewRef.current();
+        observer.disconnect();
+      },
+      { threshold: 0.4 }
+    );
+
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [isEmpty]);
+
+  if (isEmpty) return null;
 
   return (
-    <section aria-label={title} className={section}>
+    <section ref={sectionRef} aria-label={title} className={section}>
       <div className={header}>
         <h2 className={sectionTitle}>{title}</h2>
         {seeAllHref && (
