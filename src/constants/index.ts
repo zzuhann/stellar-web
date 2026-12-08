@@ -71,3 +71,27 @@ export const REGIONS = [
 ] as const;
 
 export type Region = (typeof REGIONS)[number];
+
+// URL `?region=` values; Chinese query strings get percent-encoded and look garbled when shared
+export const REGION_SLUGS: Record<Region, string> = {
+  台北: 'taipei',
+  新北: 'new-taipei',
+  基隆: 'keelung',
+  桃園: 'taoyuan',
+  新竹: 'hsinchu',
+  苗栗: 'miaoli',
+  台中: 'taichung',
+  彰化: 'changhua',
+  南投: 'nantou',
+  雲林: 'yunlin',
+  嘉義: 'chiayi',
+  台南: 'tainan',
+  高雄: 'kaohsiung',
+  屏東: 'pingtung',
+  宜蘭: 'yilan',
+  花蓮: 'hualien',
+  台東: 'taitung',
+  澎湖: 'penghu',
+  金門: 'kinmen',
+  連江: 'lienchiang',
+};

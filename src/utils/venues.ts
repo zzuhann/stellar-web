@@ -1,4 +1,4 @@
-import { REGIONS } from '@/constants';
+import { REGIONS, REGION_SLUGS, type Region } from '@/constants';
 import type { Venue } from '@/types';
 import { CAPACITY_OPTIONS, type CapacityFilter } from '@/components/venues/venueCapacity';
 import type { VenueSort } from '@/components/venues/VenueFilters';
@@ -22,6 +22,19 @@ export function regionFromCity(city: string): string | null {
     .replace(/臺/g, '台')
     .replace(/[市縣]$/, '');
   return (REGIONS as readonly string[]).includes(region) ? region : null;
+}
+
+/** `?region=` value → region; accepts slugs and legacy Chinese links, anything else → '全部'. */
+export function parseVenueRegion(value: string): string {
+  const match = (Object.entries(REGION_SLUGS) as [Region, string][]).find(
+    ([region, slug]) => slug === value || region === value
+  );
+  return match ? match[0] : '全部';
+}
+
+/** Region → `?region=` value; null for '全部' so the param is dropped. */
+export function regionToSlug(region: string): string | null {
+  return REGION_SLUGS[region as Region] ?? null;
 }
 
 /** Anything not live and without linked events can be removed for good (pending test submissions included). */
