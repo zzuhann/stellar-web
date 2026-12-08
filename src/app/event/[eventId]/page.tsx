@@ -4,6 +4,7 @@ import { Metadata } from 'next';
 import { eventsApi } from '@/lib/api';
 import EventDetail from '@/components/EventDetail';
 import type { CoffeeEvent, FirebaseTimestamp } from '@/types';
+import { parseSocialMediaHandles } from '@/utils/socialMedia';
 
 export const revalidate = 7200; // ISR: 2 hours
 
@@ -40,7 +41,28 @@ function buildEventDescription(event: CoffeeEvent): string {
   return `${artistNames} 生日應援活動，於 ${startDate} 在 ${event.location.name}（${event.location.address}）舉辦。`;
 }
 
+// The event's organizer is the fan host, not STELLAR; IG first, Threads as fallback
+function buildOrganizers(event: CoffeeEvent) {
+  const { instagram, threads } = event.socialMedia;
+  if (instagram) {
+    return parseSocialMediaHandles(instagram).map((h) => ({
+      '@type': 'Organization',
+      name: `@${h}`,
+      url: `https://www.instagram.com/${h}`,
+    }));
+  }
+  if (threads) {
+    return parseSocialMediaHandles(threads).map((h) => ({
+      '@type': 'Organization',
+      name: `@${h}`,
+      url: `https://www.threads.com/@${h}`,
+    }));
+  }
+  return [];
+}
+
 function buildEventJsonLd(event: CoffeeEvent) {
+  const organizers = buildOrganizers(event);
   return {
     '@context': 'https://schema.org',
     '@type': 'Event',
@@ -59,17 +81,24 @@ function buildEventJsonLd(event: CoffeeEvent) {
       },
     },
     eventStatus: 'https://schema.org/EventScheduled',
-    ...(event.mainImage && { image: [event.mainImage] }),
+    ...(event.mainImage && {
+      image: [
+        {
+          '@type': 'ImageObject',
+          url: event.mainImage,
+          ...(organizers.length > 0 && {
+            creator: organizers,
+            creditText: organizers.map((o) => o.name).join('、'),
+          }),
+        },
+      ],
+    }),
     performer: event.artists.map((a) => ({
       '@type': 'PerformingGroup',
       name: a.name,
     })),
     url: `https://www.stellar-zone.com/event/${event.slug ?? event.id}`,
-    organizer: {
-      '@type': 'Organization',
-      name: 'STELLAR',
-      url: 'https://www.stellar-zone.com',
-    },
+    ...(organizers.length > 0 && { organizer: organizers }),
   };
 }
 
