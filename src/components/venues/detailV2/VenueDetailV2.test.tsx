@@ -35,11 +35,17 @@ class IntersectionObserverStub {
 const liveObservers = new Set<IntersectionObserverStub>();
 vi.stubGlobal('IntersectionObserver', IntersectionObserverStub);
 
-const setInView = (element: Element, isIntersecting: boolean) => {
+const setInView = (element: Element, intersectionRatio: number) => {
   for (const observer of [...liveObservers]) {
     if (!observer.elements.includes(element)) continue;
     observer.callback(
-      [{ isIntersecting, target: element } as unknown as IntersectionObserverEntry],
+      [
+        {
+          isIntersecting: intersectionRatio > 0,
+          intersectionRatio,
+          target: element,
+        } as unknown as IntersectionObserverEntry,
+      ],
       observer as unknown as IntersectionObserver
     );
   }
@@ -719,7 +725,7 @@ describe('推薦條曝光事件 view_related_venue_strip', () => {
     renderView(makeVenue({ id: 'abc' }), { regionVenues, tagStrip });
     expect(gaCalls('view_related_venue_strip')).toEqual([]);
 
-    setInView(regionSection(), true);
+    setInView(regionSection(), 1);
     expect(gaCalls('view_related_venue_strip')).toEqual([
       {
         event_page: '/venues/[id]',
@@ -731,7 +737,7 @@ describe('推薦條曝光事件 view_related_venue_strip', () => {
       },
     ]);
 
-    setInView(tagSection(), true);
+    setInView(tagSection(), 1);
     expect(gaCalls('view_related_venue_strip')[1]).toEqual({
       event_page: '/venues/[id]',
       user_id: '',
@@ -742,20 +748,22 @@ describe('推薦條曝光事件 view_related_venue_strip', () => {
     });
   });
 
-  it('沒有真的進入畫面不送；來回捲動每條只送一次', () => {
+  it('露出不到 40% 不送；來回捲動每條只送一次', () => {
     renderView(makeVenue(), { regionVenues, tagStrip });
-    setInView(tagSection(), false);
+    setInView(tagSection(), 0);
+    setInView(tagSection(), 0.05);
+    setInView(tagSection(), 0.39);
     expect(gaCalls('view_related_venue_strip')).toEqual([]);
 
-    setInView(tagSection(), true);
-    setInView(tagSection(), false);
-    setInView(tagSection(), true);
+    setInView(tagSection(), 1);
+    setInView(tagSection(), 0);
+    setInView(tagSection(), 1);
     expect(gaCalls('view_related_venue_strip')).toHaveLength(1);
   });
 
   it('只有其中一條 → 只送那條，related_strips 照實際顯示', () => {
     renderView(makeVenue(), { tagStrip });
-    setInView(tagSection(), true);
+    setInView(tagSection(), 1);
     expect(gaCalls('view_related_venue_strip')).toEqual([
       expect.objectContaining({ placement: 'related_tag', related_strips: 'tag_only' }),
     ]);
@@ -763,7 +771,7 @@ describe('推薦條曝光事件 view_related_venue_strip', () => {
     vi.mocked(sendGAEvent).mockClear();
 
     renderView(makeVenue(), { regionVenues });
-    setInView(regionSection(), true);
+    setInView(regionSection(), 1);
     expect(gaCalls('view_related_venue_strip')).toEqual([
       expect.objectContaining({ placement: 'related_region', related_strips: 'region_only' }),
     ]);

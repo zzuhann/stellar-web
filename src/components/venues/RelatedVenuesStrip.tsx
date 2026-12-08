@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react';
+'use client';
+
+import { useEffect, useEffectEvent, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { MapPinIcon, StarIcon, UsersIcon } from '@heroicons/react/24/solid';
@@ -140,6 +142,8 @@ const fadeRight = css({
   pointerEvents: 'none',
 });
 
+const VIEW_RATIO = 0.4;
+
 interface RelatedVenuesStripProps {
   title: string;
   venues: RelatedVenueCard[];
@@ -162,12 +166,8 @@ export default function RelatedVenuesStrip({
 }: RelatedVenuesStripProps) {
   const sectionRef = useRef<HTMLElement>(null);
   // Latest callback without re-observing, so a re-render (e.g. auth resolving) cannot send twice
-  const onViewRef = useRef(onView);
+  const fireView = useEffectEvent(onView);
   const isEmpty = venues.length === 0;
-
-  useEffect(() => {
-    onViewRef.current = onView;
-  });
 
   useEffect(() => {
     const element = sectionRef.current;
@@ -175,11 +175,13 @@ export default function RelatedVenuesStrip({
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        onViewRef.current();
+        // Entering the viewport at 1px also notifies with isIntersecting=true, so check the ratio
+        if (!entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= VIEW_RATIO))
+          return;
+        fireView();
         observer.disconnect();
       },
-      { threshold: 0.4 }
+      { threshold: VIEW_RATIO }
     );
 
     observer.observe(element);
