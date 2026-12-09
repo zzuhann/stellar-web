@@ -16,6 +16,41 @@ vi.mock('next/navigation', async (importOriginal) => ({
 }));
 vi.mock('@/lib/auth-context', () => ({ useAuth: () => ({ user: null }) }));
 
+// jsdom has no IntersectionObserver; nothing is in view until a test scrolls a strip in
+class IntersectionObserverStub {
+  callback: IntersectionObserverCallback;
+  elements: Element[] = [];
+  constructor(callback: IntersectionObserverCallback) {
+    this.callback = callback;
+  }
+  observe(element: Element) {
+    this.elements.push(element);
+    liveObservers.add(this);
+  }
+  unobserve() {}
+  disconnect() {
+    liveObservers.delete(this);
+  }
+}
+const liveObservers = new Set<IntersectionObserverStub>();
+vi.stubGlobal('IntersectionObserver', IntersectionObserverStub);
+
+const setInView = (element: Element, intersectionRatio: number) => {
+  for (const observer of [...liveObservers]) {
+    if (!observer.elements.includes(element)) continue;
+    observer.callback(
+      [
+        {
+          isIntersecting: intersectionRatio > 0,
+          intersectionRatio,
+          target: element,
+        } as unknown as IntersectionObserverEntry,
+      ],
+      observer as unknown as IntersectionObserver
+    );
+  }
+};
+
 afterEach(cleanup);
 
 const TODAY = '2026-10-15';
@@ -671,6 +706,74 @@ describe('同標籤推薦的畫面', () => {
         tag_slug: 'goods_distribution',
         related_strips: 'both',
       },
+    ]);
+  });
+});
+
+describe('推薦條曝光事件 view_related_venue_strip', () => {
+  beforeEach(() => vi.mocked(sendGAEvent).mockClear());
+  const tagStrip: RelatedTagStrip = {
+    slug: 'goods_distribution',
+    label: '應援物代發',
+    venues: [card('t1', '台中')],
+  };
+  const regionVenues = [card('r1', '台北')];
+  const regionSection = () => screen.getByRole('region', { name: '台北的其他場地' });
+  const tagSection = () => screen.getByRole('region', { name: '其他「應援物代發」的場地' });
+
+  it('載入時不送，捲到哪條才送哪條，參數帶這頁自己的 id', () => {
+    renderView(makeVenue({ id: 'abc' }), { regionVenues, tagStrip });
+    expect(gaCalls('view_related_venue_strip')).toEqual([]);
+
+    setInView(regionSection(), 1);
+    expect(gaCalls('view_related_venue_strip')).toEqual([
+      {
+        event_page: '/venues/[id]',
+        user_id: '',
+        content_id: 'venue_abc',
+        placement: 'related_region',
+        tag_slug: '',
+        related_strips: 'both',
+      },
+    ]);
+
+    setInView(tagSection(), 1);
+    expect(gaCalls('view_related_venue_strip')[1]).toEqual({
+      event_page: '/venues/[id]',
+      user_id: '',
+      content_id: 'venue_abc',
+      placement: 'related_tag',
+      tag_slug: 'goods_distribution',
+      related_strips: 'both',
+    });
+  });
+
+  it('露出不到 40% 不送；來回捲動每條只送一次', () => {
+    renderView(makeVenue(), { regionVenues, tagStrip });
+    setInView(tagSection(), 0);
+    setInView(tagSection(), 0.05);
+    setInView(tagSection(), 0.39);
+    expect(gaCalls('view_related_venue_strip')).toEqual([]);
+
+    setInView(tagSection(), 1);
+    setInView(tagSection(), 0);
+    setInView(tagSection(), 1);
+    expect(gaCalls('view_related_venue_strip')).toHaveLength(1);
+  });
+
+  it('只有其中一條 → 只送那條，related_strips 照實際顯示', () => {
+    renderView(makeVenue(), { tagStrip });
+    setInView(tagSection(), 1);
+    expect(gaCalls('view_related_venue_strip')).toEqual([
+      expect.objectContaining({ placement: 'related_tag', related_strips: 'tag_only' }),
+    ]);
+    cleanup();
+    vi.mocked(sendGAEvent).mockClear();
+
+    renderView(makeVenue(), { regionVenues });
+    setInView(regionSection(), 1);
+    expect(gaCalls('view_related_venue_strip')).toEqual([
+      expect.objectContaining({ placement: 'related_region', related_strips: 'region_only' }),
     ]);
   });
 });

@@ -81,6 +81,17 @@ const venue: VenueDetail = {
 
 const params = (id: string) => ({ params: Promise.resolve({ id }) });
 
+// jsdom has no IntersectionObserver; the related strips observe on mount. Never in view here,
+// view_related_venue_strip is covered in VenueDetailV2.test.tsx
+vi.stubGlobal(
+  'IntersectionObserver',
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+);
+
 beforeEach(() => {
   sessionStorage.clear();
   authState.user = null;

@@ -87,6 +87,15 @@ interface RelatedVenueClickEventParams extends VenueEventBaseParams {
   relatedStrips: RelatedStrips;
 }
 
+interface RelatedVenueStripViewEventParams extends VenueEventBaseParams {
+  // The page's own venue, unlike click_related_venue
+  venueId: string;
+  placement: RelatedVenuePlacement;
+  // '' for related_region
+  tagSlug: string;
+  relatedStrips: RelatedStrips;
+}
+
 export type VenueCorrectionContactType = 'form' | 'instagram' | 'threads';
 
 interface VenueCorrectionEventParams extends VenueEventBaseParams {
@@ -328,6 +337,23 @@ export function trackClickRelatedVenue({
     placement,
     list_position: listPosition,
     venue_region: venueRegion,
+    tag_slug: tagSlug,
+    related_strips: relatedStrips,
+  });
+}
+
+export function trackViewRelatedVenueStrip({
+  userId,
+  venueId,
+  placement,
+  tagSlug,
+  relatedStrips,
+}: RelatedVenueStripViewEventParams) {
+  trackVenueEvent('view_related_venue_strip', {
+    event_page: VENUE_DETAIL_EVENT_PAGE,
+    user_id: userId ?? '',
+    content_id: toVenueContentId(venueId),
+    placement,
     tag_slug: tagSlug,
     related_strips: relatedStrips,
   });

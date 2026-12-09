@@ -9,6 +9,7 @@ import {
   trackClickVenueContact,
   trackClickVenueCorrection,
   trackClickRelatedVenue,
+  trackViewRelatedVenueStrip,
   trackClickVenueSourceLink,
   trackClickVenueTag,
   type RelatedStrips,
@@ -211,6 +212,9 @@ export default function VenueDetailV2({
       });
     };
 
+  const trackRelatedView = (placement: RelatedVenuePlacement, tagSlug: string) => () =>
+    trackViewRelatedVenueStrip({ userId, venueId: venue.id, placement, tagSlug, relatedStrips });
+
   const hasSourceMeta = sourceLinks.length > 0 || Boolean(infoUpdatedOn);
 
   return (
@@ -313,6 +317,7 @@ export default function VenueDetailV2({
                 venues={relatedRegionVenues}
                 seeAllHref={regionListHref}
                 onClickVenue={trackRelated('related_region', '')}
+                onView={trackRelatedView('related_region', '')}
               />
             ) : (
               <div className={allVenuesWrap}>
@@ -327,6 +332,7 @@ export default function VenueDetailV2({
                 venues={relatedTagStrip.venues}
                 showRegion
                 onClickVenue={trackRelated('related_tag', relatedTagStrip.slug)}
+                onView={trackRelatedView('related_tag', relatedTagStrip.slug)}
               />
             )}
           </div>
