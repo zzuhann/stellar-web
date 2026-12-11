@@ -30,34 +30,35 @@ const labelStyle = css({
 });
 
 const StatCounter = ({ target, suffix = '', label, duration = 1500 }: StatCounterProps) => {
-  const [count, setCount] = useState(0);
+  // SSR renders the real number so crawlers and link previews never see "0+"
+  const [count, setCount] = useState(target);
   const [started, setStarted] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Only animate when offscreen on load, so the visible number never resets to 0
+    if (el.getBoundingClientRect().top < window.innerHeight) return;
+    setCount(0);
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !started) {
+        if (entry.isIntersecting) {
           setStarted(true);
           observer.disconnect();
         }
       },
       { threshold: 0.5 }
     );
-    if (ref.current) observer.observe(ref.current);
+    observer.observe(el);
     return () => observer.disconnect();
-  }, [started]);
+  }, []);
 
   useEffect(() => {
     if (!started) return;
 
     let raf: number;
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      raf = requestAnimationFrame(() => setCount(target));
-      return () => cancelAnimationFrame(raf);
-    }
-
     const startTime = performance.now();
 
     const animate = (now: number) => {
