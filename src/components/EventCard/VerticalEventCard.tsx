@@ -211,163 +211,96 @@ const VerticalEventCard = ({ event, actionButtons }: VerticalEventCardProps) => 
   // 如果同一天就只顯示一天
   const eventDateText = formatEventDate(event.datetime.start, event.datetime.end, event.untilGone);
 
-  return (
-    <>
-      {event.status === 'approved' && (
-        <div className={verticalEventCardContainer}>
-          <Link href={`/event/${event.slug ?? event.id}`}>
-            <div className={eventImageStyle}>
-              {event.mainImage && (
-                <Image
-                  src={event.mainImage}
-                  alt={event.title}
-                  fill
-                  sizes="(max-width: 600px) 45vw, 180px"
-                  style={{ objectFit: 'cover' }}
-                />
-              )}
-              {isShowSubmissionInfo && (
-                <span className={statusBadge({ status: event.status })}>
-                  {getStatusText(event.status)}
-                </span>
-              )}
-
-              <div className={imageOverlay({ isApproved: true })}>
-                <h3 className={eventTitle}>{event.title}</h3>
-
-                {event.artists && event.artists.length > 0 && (
-                  <div className={eventArtistSection}>
-                    {event.artists.map((artist, index) => (
-                      <div
-                        key={artist.id || index}
-                        style={{ display: 'flex', alignItems: 'center' }}
-                      >
-                        {index > 0 && <span className={eventArtistSeparator}>/</span>}
-                        <div className={eventArtistItem}>
-                          <div
-                            className={eventArtistAvatar}
-                            style={{ backgroundImage: `url(${artist.profileImage ?? ''})` }}
-                          />
-                          <span className={eventArtistName}>{artist.name || 'Unknown Artist'}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                <div className={eventDetails}>
-                  <div className={eventDetailItem}>
-                    <CalendarIcon
-                      aria-hidden="true"
-                      className={css({
-                        width: '16px',
-                        height: '16px',
-                        flexShrink: 0,
-                        marginTop: '1',
-                      })}
-                    />
-                    <span className={detailText}>{eventDateText}</span>
-                  </div>
-
-                  {event.location.name && (
-                    <div className={eventDetailItem}>
-                      <MapPinIcon
-                        aria-hidden="true"
-                        className={css({
-                          width: '16px',
-                          height: '16px',
-                          flexShrink: 0,
-                          marginTop: '1',
-                        })}
-                      />
-                      <span className={detailText}>{event.location.name}</span>
-                    </div>
-                  )}
-                </div>
-
-                {submissionTime && isShowSubmissionInfo && (
-                  <div className={styledSubmissionTime}>投稿時間：{submissionTime}</div>
-                )}
-              </div>
-            </div>
-          </Link>
-
-          {actionButtons && <div className={buttonContainer}>{actionButtons}</div>}
-        </div>
+  const isApproved = event.status === 'approved';
+  const cardContent = (
+    <div className={eventImageStyle}>
+      {event.mainImage && (
+        <Image
+          src={event.mainImage}
+          alt={event.title}
+          fill
+          sizes="(max-width: 600px) 45vw, 180px"
+          style={{ objectFit: 'cover' }}
+        />
       )}
-      {event.status !== 'approved' && (
-        <div className={verticalEventCardContainer}>
-          <div className={eventImageStyle}>
-            {event.mainImage && (
-              <Image
-                src={event.mainImage}
-                alt={event.title}
-                fill
-                sizes="(max-width: 600px) 45vw, 180px"
-                style={{ objectFit: 'cover' }}
+      {isShowSubmissionInfo && (
+        <span className={statusBadge({ status: event.status })}>{getStatusText(event.status)}</span>
+      )}
+
+      <div className={imageOverlay({ isApproved })}>
+        <h3 className={eventTitle}>{event.title}</h3>
+
+        {event.artists && event.artists.length > 0 && (
+          <div className={eventArtistSection}>
+            {event.artists.map((artist, index) => (
+              <div key={artist.id || index} style={{ display: 'flex', alignItems: 'center' }}>
+                {index > 0 && <span className={eventArtistSeparator}>/</span>}
+                <div className={eventArtistItem}>
+                  <div
+                    className={eventArtistAvatar}
+                    style={{ backgroundImage: `url(${artist.profileImage ?? ''})` }}
+                  />
+                  <span className={eventArtistName}>{artist.name || 'Unknown Artist'}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className={eventDetails}>
+          <div className={eventDetailItem}>
+            {isApproved ? (
+              <CalendarIcon
+                aria-hidden="true"
+                className={css({
+                  width: '16px',
+                  height: '16px',
+                  flexShrink: 0,
+                  marginTop: '1',
+                })}
+              />
+            ) : (
+              <CalendarIcon
+                aria-hidden="true"
+                style={{ width: '16px', height: '16px', flexShrink: 0 }}
               />
             )}
-            {isShowSubmissionInfo && (
-              <span className={statusBadge({ status: event.status })}>
-                {getStatusText(event.status)}
-              </span>
-            )}
-
-            <div className={imageOverlay({ isApproved: false })}>
-              <h3 className={eventTitle}>{event.title}</h3>
-
-              {event.artists && event.artists.length > 0 && (
-                <div className={eventArtistSection}>
-                  {event.artists.map((artist, index) => (
-                    <div key={artist.id || index} style={{ display: 'flex', alignItems: 'center' }}>
-                      {index > 0 && <span className={eventArtistSeparator}>/</span>}
-                      <div className={eventArtistItem}>
-                        <div
-                          className={eventArtistAvatar}
-                          style={{ backgroundImage: `url(${artist.profileImage ?? ''})` }}
-                        />
-                        <span className={eventArtistName}>{artist.name || 'Unknown Artist'}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <div className={eventDetails}>
-                <div className={eventDetailItem}>
-                  <CalendarIcon
-                    aria-hidden="true"
-                    style={{ width: '16px', height: '16px', flexShrink: 0 }}
-                  />
-                  <span className={detailText}>{eventDateText}</span>
-                </div>
-
-                {event.location.name && (
-                  <div className={eventDetailItem}>
-                    <MapPinIcon
-                      aria-hidden="true"
-                      className={css({
-                        width: '16px',
-                        height: '16px',
-                        flexShrink: 0,
-                        marginTop: '1',
-                      })}
-                    />
-                    <span className={detailText}>{event.location.name}</span>
-                  </div>
-                )}
-              </div>
-
-              {submissionTime && isShowSubmissionInfo && (
-                <div className={styledSubmissionTime}>投稿時間：{submissionTime}</div>
-              )}
-            </div>
+            <span className={detailText}>{eventDateText}</span>
           </div>
 
-          {actionButtons && <div className={buttonContainer}>{actionButtons}</div>}
+          {event.location.name && (
+            <div className={eventDetailItem}>
+              <MapPinIcon
+                aria-hidden="true"
+                className={css({
+                  width: '16px',
+                  height: '16px',
+                  flexShrink: 0,
+                  marginTop: '1',
+                })}
+              />
+              <span className={detailText}>{event.location.name}</span>
+            </div>
+          )}
         </div>
+
+        {submissionTime && isShowSubmissionInfo && (
+          <div className={styledSubmissionTime}>投稿時間：{submissionTime}</div>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    // Preserve the action controls' remount when crossing the approved boundary.
+    <div key={isApproved ? 'approved' : 'unapproved'} className={verticalEventCardContainer}>
+      {isApproved ? (
+        <Link href={`/event/${event.slug ?? event.id}`}>{cardContent}</Link>
+      ) : (
+        cardContent
       )}
-    </>
+      {actionButtons && <div className={buttonContainer}>{actionButtons}</div>}
+    </div>
   );
 };
 
