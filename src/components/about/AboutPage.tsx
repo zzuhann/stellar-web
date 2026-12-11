@@ -288,7 +288,7 @@ export default function AboutPage() {
         </section>
 
         <div className={css({ display: 'flex', flexDirection: 'column', gap: '6' })}>
-          <div className={statsRow} aria-label="平台統計">
+          <div className={statsRow} role="group" aria-label="平台統計">
             {stats.map((s) => (
               <div key={s.label} className={stat}>
                 <span className={statValue}>{s.value}</span>
