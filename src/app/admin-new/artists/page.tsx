@@ -3,7 +3,6 @@
 import { useState, Suspense } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
-import { css } from '@/styled-system/css';
 import { useQueryState, parseAsInt } from '@/hooks/useQueryState';
 import { QueryStateProvider, useQueryStateContextMergeUpdates } from '@/hooks/useQueryStateContext';
 import { adminApi } from '@/lib/api';
@@ -15,87 +14,16 @@ import SearchFieldDropdown, { type SearchField } from '@/components/admin-new/Se
 import DeleteArtistDialog from '@/components/admin-new/DeleteArtistDialog';
 import ArtistsTable from '@/components/admin-new/ArtistsTable';
 import type { Artist } from '@/types';
-
-// ─── Layout CSS ───────────────────────────────────────────────────────────────
-
-const pageWrapper = css({
-  display: 'flex',
-  minHeight: '100dvh',
-  paddingTop: '70px',
-  background: 'color.background.primary',
-});
-
-const mainContent = css({
-  flex: 1,
-  minWidth: 0,
-  display: 'flex',
-  flexDirection: 'column',
-});
-
-const topBar = css({
-  paddingX: '4',
-  paddingY: '4',
-  borderBottom: '1px solid',
-  borderBottomColor: 'color.border.light',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '3',
-  md: {
-    paddingX: '6',
-    paddingY: '5',
-  },
-});
-
-const pageTitle = css({
-  textStyle: 'h3',
-  color: 'color.text.primary',
-  margin: 0,
-});
-
-const controlRow = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  flexWrap: 'wrap',
-});
-
-const searchWrapper = css({
-  position: 'relative',
-  flex: 1,
-  minWidth: '160px',
-  maxWidth: '320px',
-});
-
-const searchIcon = css({
-  position: 'absolute',
-  left: '10px',
-  top: '50%',
-  transform: 'translateY(-50%)',
-  width: '16px',
-  height: '16px',
-  color: 'color.text.secondary',
-  pointerEvents: 'none',
-});
-
-const searchInputStyle = css({
-  width: '100%',
-  height: '36px',
-  paddingLeft: '32px',
-  paddingRight: '3',
-  border: '1px solid',
-  borderColor: 'color.border.light',
-  borderRadius: 'radius.md',
-  background: 'white',
-  color: 'color.text.primary',
-  textStyle: 'bodySmall',
-  '&::placeholder': {
-    color: 'color.text.disabled',
-  },
-  '&:focus-visible': {
-    outline: 'none',
-    borderColor: 'color.primary',
-  },
-});
+import {
+  pageWrapper,
+  mainContent,
+  topBar,
+  pageTitle,
+  controlRow,
+  searchWrapper,
+  searchIcon,
+  searchInputStyle,
+} from '@/components/admin-new/listPageStyles';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 

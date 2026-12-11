@@ -8,28 +8,31 @@ import Skeleton from '@/components/ui/Skeleton';
 import type { AdminPagination } from '@/lib/api';
 import type { Artist } from '@/types';
 import { formatBirthdayFull } from '@/utils/birthdayHelpers';
-
-// ─── Table CSS ────────────────────────────────────────────────────────────────
-
-const tableWrapper = css({
-  flex: 1,
-  overflowX: 'auto',
-  paddingX: '4',
-  paddingY: '3',
-  md: { paddingX: '6' },
-});
-
-const table = css({
-  width: '100%',
-  borderCollapse: 'collapse',
-  display: 'none',
-  md: { display: 'table' },
-});
-
-const thead = css({
-  borderBottom: '2px solid',
-  borderBottomColor: 'color.border.light',
-});
+import {
+  tableWrapper,
+  table,
+  thead,
+  tr,
+  td,
+  tdSlug,
+  tdDate,
+  tdActions,
+  actionBtn,
+  actionBtnText,
+  mobileList,
+  mobileRow,
+  mobileRowLine1,
+  mobileRowTitle,
+  mobileRowActions,
+  mobileRowLine2,
+  mobileRowSlug,
+  stateBox,
+  retryBtn,
+  paginationBar,
+  paginationInfo,
+  paginationBtns,
+  paginationBtn,
+} from './tableStyles';
 
 const th = css({
   paddingX: '3',
@@ -48,12 +51,6 @@ const thCheckbox = css({
   verticalAlign: 'middle',
 });
 
-const tr = css({
-  borderBottom: '1px solid',
-  borderBottomColor: 'color.border.light',
-  '&:hover': { background: 'gray.50' },
-});
-
 const trSelected = css({
   borderBottom: '1px solid',
   borderBottomColor: 'color.border.light',
@@ -61,48 +58,11 @@ const trSelected = css({
   '&:hover': { background: 'blue.100' },
 });
 
-const td = css({
-  paddingX: '3',
-  paddingY: '3',
-  textStyle: 'bodySmall',
-  color: 'color.text.primary',
-  verticalAlign: 'middle',
-});
-
 const tdCheckbox = css({
   paddingX: '3',
   paddingY: '3',
   width: '40px',
   verticalAlign: 'middle',
-});
-
-const tdSlug = css({
-  paddingX: '3',
-  paddingY: '3',
-  textStyle: 'bodySmall',
-  color: 'gray.600',
-  fontFamily: 'monospace',
-  verticalAlign: 'middle',
-  maxWidth: '260px',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-});
-
-const tdDate = css({
-  paddingX: '3',
-  paddingY: '3',
-  textStyle: 'bodySmall',
-  color: 'color.text.secondary',
-  verticalAlign: 'middle',
-  whiteSpace: 'nowrap',
-});
-
-const tdActions = css({
-  paddingX: '3',
-  paddingY: '3',
-  verticalAlign: 'middle',
-  whiteSpace: 'nowrap',
 });
 
 const tdName = css({
@@ -257,101 +217,6 @@ const STATUS_LABEL: Record<string, string> = {
   exists: '已存在',
 };
 
-// ─── Action buttons ───────────────────────────────────────────────────────────
-
-const actionBtn = cva({
-  base: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '32px',
-    height: '32px',
-    borderRadius: 'radius.md',
-    border: '1px solid',
-    cursor: 'pointer',
-    transition: 'background 0.15s ease, border-color 0.15s ease',
-    '& svg': { width: '15px', height: '15px' },
-  },
-  variants: {
-    variant: {
-      ghost: {
-        background: 'transparent',
-        borderColor: 'color.border.light',
-        color: 'color.text.secondary',
-        '&:hover': {
-          background: 'color.background.secondary',
-          borderColor: 'color.border.medium',
-          color: 'color.text.primary',
-        },
-      },
-      destructive: {
-        background: 'transparent',
-        borderColor: 'red.200',
-        color: 'red.600',
-        '&:hover': { background: 'red.50', borderColor: 'red.500' },
-        '&:disabled': { opacity: 0.5, cursor: 'not-allowed' },
-      },
-    },
-  },
-});
-
-const actionBtnText = cva({
-  base: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '1',
-    paddingX: '2.5',
-    paddingY: '1.5',
-    borderRadius: 'radius.md',
-    border: '1px solid',
-    cursor: 'pointer',
-    textStyle: 'caption',
-    fontWeight: 'semibold',
-    transition: 'background 0.15s ease, border-color 0.15s ease',
-    '& svg': { width: '13px', height: '13px' },
-  },
-  variants: {
-    variant: {
-      ghost: {
-        background: 'transparent',
-        borderColor: 'color.border.light',
-        color: 'color.text.secondary',
-        '&:hover': {
-          background: 'color.background.secondary',
-          borderColor: 'color.border.medium',
-          color: 'color.text.primary',
-        },
-      },
-      destructive: {
-        background: 'transparent',
-        borderColor: 'red.200',
-        color: 'red.600',
-        '&:hover': { background: 'red.50', borderColor: 'red.500' },
-        '&:disabled': { opacity: 0.5, cursor: 'not-allowed' },
-      },
-    },
-  },
-});
-
-// ─── Mobile list CSS ──────────────────────────────────────────────────────────
-
-const mobileList = css({
-  display: 'flex',
-  flexDirection: 'column',
-  md: { display: 'none' },
-});
-
-const mobileRow = css({
-  paddingX: '4',
-  paddingY: '3',
-  borderBottom: '1px solid',
-  borderBottomColor: 'color.border.light',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '1',
-  '&:hover': { background: 'gray.50' },
-});
-
 const mobileRowSelected = css({
   paddingX: '4',
   paddingY: '3',
@@ -362,112 +227,6 @@ const mobileRowSelected = css({
   gap: '1',
   background: 'blue.50',
   '&:hover': { background: 'blue.100' },
-});
-
-const mobileRowLine1 = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  minWidth: 0,
-});
-
-const mobileRowTitle = css({
-  flex: 1,
-  textStyle: 'bodySmall',
-  fontWeight: 'semibold',
-  color: 'color.text.primary',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-  minWidth: 0,
-});
-
-const mobileRowActions = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '1',
-  flexShrink: 0,
-});
-
-const mobileRowLine2 = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  textStyle: 'caption',
-  color: 'gray.600',
-  minWidth: 0,
-});
-
-const mobileRowSlug = css({
-  fontFamily: 'monospace',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-  maxWidth: '120px',
-});
-
-// ─── State / Pagination CSS ───────────────────────────────────────────────────
-
-const stateBox = css({
-  paddingX: '4',
-  paddingY: '10',
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  gap: '3',
-  textStyle: 'bodySmall',
-  color: 'color.text.secondary',
-});
-
-const retryBtn = css({
-  paddingX: '4',
-  paddingY: '2',
-  border: '1px solid',
-  borderColor: 'color.border.light',
-  borderRadius: 'radius.md',
-  background: 'white',
-  color: 'color.text.primary',
-  textStyle: 'bodySmall',
-  cursor: 'pointer',
-  '&:hover': { background: 'color.background.secondary' },
-});
-
-const paginationBar = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  paddingX: '4',
-  paddingY: '3',
-  borderTop: '1px solid',
-  borderTopColor: 'color.border.light',
-  md: { paddingX: '6' },
-});
-
-const paginationInfo = css({
-  textStyle: 'caption',
-  color: 'color.text.secondary',
-});
-
-const paginationBtns = css({
-  display: 'flex',
-  gap: '2',
-  alignItems: 'center',
-});
-
-const paginationBtn = cva({
-  base: {
-    paddingX: '3',
-    paddingY: '1.5',
-    border: '1px solid',
-    borderColor: 'color.border.light',
-    borderRadius: 'radius.md',
-    background: 'white',
-    color: 'color.text.primary',
-    textStyle: 'caption',
-    cursor: 'pointer',
-    '&:hover:not(:disabled)': { background: 'color.background.secondary' },
-    '&:disabled': { opacity: 0.4, cursor: 'not-allowed' },
-  },
 });
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

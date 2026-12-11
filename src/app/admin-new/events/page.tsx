@@ -15,42 +15,16 @@ import StatusDropdown from '@/components/admin-new/StatusDropdown';
 import SearchFieldDropdown, { type SearchField } from '@/components/admin-new/SearchFieldDropdown';
 import EventsTable from '@/components/admin-new/EventsTable';
 import type { CoffeeEvent } from '@/types';
-
-// ─── Layout CSS ───────────────────────────────────────────────────────────────
-
-const pageWrapper = css({
-  display: 'flex',
-  minHeight: '100dvh',
-  paddingTop: '70px',
-  background: 'color.background.primary',
-});
-
-const mainContent = css({
-  flex: 1,
-  minWidth: 0,
-  display: 'flex',
-  flexDirection: 'column',
-});
-
-const topBar = css({
-  paddingX: '4',
-  paddingY: '4',
-  borderBottom: '1px solid',
-  borderBottomColor: 'color.border.light',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '3',
-  md: {
-    paddingX: '6',
-    paddingY: '5',
-  },
-});
-
-const pageTitle = css({
-  textStyle: 'h3',
-  color: 'color.text.primary',
-  margin: 0,
-});
+import {
+  pageWrapper,
+  mainContent,
+  topBar,
+  pageTitle,
+  controlRow,
+  searchWrapper,
+  searchIcon,
+  searchInputStyle,
+} from '@/components/admin-new/listPageStyles';
 
 const titleRow = css({
   display: 'flex',
@@ -74,51 +48,6 @@ const importLinkButton = css({
   fontWeight: 'medium',
   textDecoration: 'none',
   '&:hover': { background: 'alpha.primary.10' },
-});
-
-const controlRow = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  flexWrap: 'wrap',
-});
-
-const searchWrapper = css({
-  position: 'relative',
-  flex: 1,
-  minWidth: '160px',
-  maxWidth: '320px',
-});
-
-const searchIcon = css({
-  position: 'absolute',
-  left: '10px',
-  top: '50%',
-  transform: 'translateY(-50%)',
-  width: '16px',
-  height: '16px',
-  color: 'color.text.secondary',
-  pointerEvents: 'none',
-});
-
-const searchInputStyle = css({
-  width: '100%',
-  height: '36px',
-  paddingLeft: '32px',
-  paddingRight: '3',
-  border: '1px solid',
-  borderColor: 'color.border.light',
-  borderRadius: 'radius.md',
-  background: 'white',
-  color: 'color.text.primary',
-  textStyle: 'bodySmall',
-  '&::placeholder': {
-    color: 'color.text.disabled',
-  },
-  '&:focus-visible': {
-    outline: 'none',
-    borderColor: 'color.primary',
-  },
 });
 
 // ─── Constants ────────────────────────────────────────────────────────────────
