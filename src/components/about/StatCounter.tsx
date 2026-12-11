@@ -75,7 +75,7 @@ const StatCounter = ({ target, suffix = '', label, duration = 1500 }: StatCounte
   return (
     <div ref={ref} className={wrapper}>
       <span className={numberStyle}>
-        {count}
+        {count.toLocaleString('en-US')}
         {suffix}
       </span>
       <span className={labelStyle}>{label}</span>
