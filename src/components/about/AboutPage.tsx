@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { css } from '@/styled-system/css';
 import ExternalLink from '@/components/ui/ExternalLink';
+import PhotoConstellation from './PhotoConstellation';
 
 const stats = [
   { value: '20,000+', label: '位粉絲來找過生咖' },
@@ -57,6 +58,25 @@ const heroHeadline = css({
   color: 'color.text.primary',
   margin: '0',
   textWrap: 'balance',
+});
+
+const underlined = css({
+  position: 'relative',
+  whiteSpace: 'nowrap',
+});
+
+const underlineMark = css({
+  position: 'absolute',
+  left: '-2px',
+  bottom: '-6px',
+  width: 'calc(100% + 4px)',
+  height: '12px',
+  overflow: 'visible',
+  pointerEvents: 'none',
+  fill: 'none',
+  stroke: 'color.primary',
+  strokeWidth: '1.6',
+  strokeLinecap: 'round',
 });
 
 const sectionTitle = css({
@@ -254,7 +274,25 @@ export default function AboutPage() {
       <div className={inner}>
         <section aria-label="關於 STELLAR" className={stack}>
           <h1 className={heroLabel}>STELLAR 台灣生咖、生日應援平台</h1>
-          <p className={heroHeadline}>本命生日那天，你走進了一間生咖。</p>
+          <p className={heroHeadline}>
+            本命生日那天，你
+            <span className={underlined}>
+              走進了一間生咖
+              <svg
+                className={underlineMark}
+                viewBox="0 0 190 12"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M2 7 C 30 3, 60 10, 92 6 S 150 2, 186 8"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
+            </span>
+            。
+          </p>
+          <PhotoConstellation />
           <p className={bodyText}>
             周圍的一切都是他，身邊是一群跟你一樣喜歡他的人，有的人拿著娃娃跟應援物拍照、有的人彼此聊天，分享自己為什麼喜歡他。大家都來到同一個空間為他過生日呢。
           </p>
