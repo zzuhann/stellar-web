@@ -253,21 +253,21 @@ export default function AboutPage() {
     <main id="main-content" className={pageContainer}>
       <div className={inner}>
         <section aria-label="關於 STELLAR" className={stack}>
-          <h1 className={heroLabel}>STELLAR 台灣生咖地圖</h1>
-          <p className={heroHeadline}>本命生日那天，走進一間為他佈置的咖啡廳。</p>
+          <h1 className={heroLabel}>STELLAR 台灣生咖、生日應援平台</h1>
+          <p className={heroHeadline}>本命生日那天，你走進了一間生咖。</p>
           <p className={bodyText}>
-            整個空間都是他，身邊是一群跟你一樣喜歡他的人，拍照、喝飲料、聊天，一起替他過生日。
+            周圍的一切都是他，身邊是一群跟你一樣喜歡他的人，有的人拿著娃娃跟應援物拍照、有的人彼此聊天，分享自己為什麼喜歡他。大家都來到同一個空間為他過生日呢。
           </p>
         </section>
 
         <section aria-labelledby="about-problem" className={stack}>
           <h2 id="about-problem" className={sectionTitle}>
-            可是生咖在哪裡，常常要看運氣、拼毅力
+            想找到想去的生咖，卻要看演算法臉色
           </h2>
           <p className={bodyText}>
-            生咖的消息散落在 Threads、IG 的各個角落，你會看到哪幾場，由演算法決定。
+            生咖的消息散落在 Threads、IG，如果不特別去找，就由演算法決定。
             <br />
-            即使搜尋了、發文問了，還是會想「真的沒人在我的城市辦他的生咖嗎？」
+            即使搜尋、甚至發文問了，還是會想「真的沒人在我的城市辦他的生咖嗎？」
           </p>
           <p className={punchline}>有時候其實有，只是你沒滑到。</p>
         </section>
@@ -307,7 +307,7 @@ export default function AboutPage() {
           className={css({ display: 'flex', flexDirection: 'column', gap: '2' })}
         >
           <h2 id="about-steps" className={sectionTitle}>
-            只要三個步驟，就能找到他的生咖
+            只要三個步驟，就能找到想去的生咖
           </h2>
           <ol className={stepList}>
             {steps.map((step, i) => (
@@ -332,7 +332,9 @@ export default function AboutPage() {
             STELLAR 做的事，就是讓這兩個人在那扇門口相遇。
           </p>
           <p className={bodyText}>
-            把生咖的宣傳貼文私訊給我們，我們會幫你放上平台；你也可以自己投稿。讓更多人看到你舉辦的生日應援！
+            把生咖的宣傳貼文私訊給我們，我們會幫你放上平台；你也可以自己投稿。
+            <br />
+            讓更多人看到你舉辦的生日應援吧！
           </p>
           <div className={hostActions}>
             <ExternalLink
@@ -352,7 +354,7 @@ export default function AboutPage() {
 
         <section aria-labelledby="about-cta" className={finalCta}>
           <h2 id="about-cta" className={sectionTitle}>
-            此時此刻，我的本命在哪裡有生咖？
+            此時此刻，我本命的生咖在哪裡？
           </h2>
           <Link href="/" className={primaryButton}>
             馬上搜尋
