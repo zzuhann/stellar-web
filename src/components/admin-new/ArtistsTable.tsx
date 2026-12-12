@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
-import { css, cva } from '@/styled-system/css';
+import { css } from '@/styled-system/css';
 import Skeleton from '@/components/ui/Skeleton';
 import type { Artist, Pagination } from '@/types';
 import { formatBirthdayFull } from '@/utils/birthdayHelpers';
@@ -25,13 +25,10 @@ import {
   mobileRowActions,
   mobileRowLine2,
   mobileRowSlug,
-  stateBox,
-  retryBtn,
-  paginationBar,
-  paginationInfo,
-  paginationBtns,
-  paginationBtn,
+  statusBadge,
 } from './tableStyles';
+import { AdminTableStates, AdminTablePagination } from './AdminTableFooter';
+import { formatAdminDate, REVIEW_STATUS_LABEL } from './adminTableHelpers';
 
 const th = css({
   paddingX: '3',
@@ -186,36 +183,6 @@ const confirmDeleteBtn = css({
   '&:disabled': { opacity: 0.5, cursor: 'not-allowed' },
 });
 
-// ─── Badge ────────────────────────────────────────────────────────────────────
-
-const badge = cva({
-  base: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    paddingX: '2',
-    paddingY: '0.5',
-    borderRadius: 'radius.sm',
-    textStyle: 'caption',
-    fontWeight: 'semibold',
-    whiteSpace: 'nowrap',
-  },
-  variants: {
-    status: {
-      pending: { background: 'amber.50', color: 'amber.600' },
-      approved: { background: 'green.50', color: 'green.700' },
-      rejected: { background: 'red.50', color: 'red.700' },
-      exists: { background: 'gray.100', color: 'gray.600' },
-    },
-  },
-});
-
-const STATUS_LABEL: Record<string, string> = {
-  pending: '待審核',
-  approved: '已通過',
-  rejected: '已拒絕',
-  exists: '已存在',
-};
-
 const mobileRowSelected = css({
   paddingX: '4',
   paddingY: '3',
@@ -229,18 +196,6 @@ const mobileRowSelected = css({
 });
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function formatDate(ts: { _seconds: number } | string | undefined): string {
-  if (!ts) return '—';
-  const date =
-    typeof ts === 'string' ? new Date(ts) : new Date((ts as { _seconds: number })._seconds * 1000);
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  const hh = String(date.getHours()).padStart(2, '0');
-  const mm = String(date.getMinutes()).padStart(2, '0');
-  return `${y}-${m}-${d} ${hh}:${mm}`;
-}
 
 // ─── Skeleton rows ────────────────────────────────────────────────────────────
 
@@ -489,14 +444,14 @@ export default function ArtistsTable({
                   <td className={tdSlug}>{artist.slug ?? '—'}</td>
                   <td className={td}>
                     <span
-                      className={badge({
+                      className={statusBadge({
                         status: artist.status as 'pending' | 'approved' | 'rejected' | 'exists',
                       })}
                     >
-                      {STATUS_LABEL[artist.status] ?? artist.status}
+                      {REVIEW_STATUS_LABEL[artist.status] ?? artist.status}
                     </span>
                   </td>
-                  <td className={tdDate}>{formatDate(artist.createdAt)}</td>
+                  <td className={tdDate}>{formatAdminDate(artist.createdAt)}</td>
                   <td className={tdActions}>
                     <div className={css({ display: 'flex', gap: '1', alignItems: 'center' })}>
                       <button
@@ -543,11 +498,11 @@ export default function ArtistsTable({
                     aria-label={`選取 ${artist.stageName}`}
                   />
                   <span
-                    className={badge({
+                    className={statusBadge({
                       status: artist.status as 'pending' | 'approved' | 'rejected' | 'exists',
                     })}
                   >
-                    {STATUS_LABEL[artist.status] ?? artist.status}
+                    {REVIEW_STATUS_LABEL[artist.status] ?? artist.status}
                   </span>
                   <span className={mobileRowTitle}>
                     {artist.stageName}
@@ -581,61 +536,29 @@ export default function ArtistsTable({
                     </>
                   )}
                   <span>·</span>
-                  <span>{formatDate(artist.createdAt)}</span>
+                  <span>{formatAdminDate(artist.createdAt)}</span>
                 </div>
               </div>
             ))}
         </div>
 
-        {/* Error state */}
-        {isError && (
-          <div className={stateBox} role="alert">
-            <span>載入資料失敗，請確認網路連線後重試</span>
-            <button className={retryBtn} onClick={() => refetch()} type="button">
-              重試
-            </button>
-          </div>
-        )}
-
-        {/* Empty state */}
-        {!isLoading && !isError && artists.length === 0 && (
-          <div className={stateBox}>
-            <span>{emptyMessage}</span>
-            {debouncedSearch && (
-              <button className={retryBtn} onClick={onClearSearch} type="button">
-                清除搜尋
-              </button>
-            )}
-          </div>
-        )}
+        <AdminTableStates
+          isLoading={isLoading}
+          isError={isError}
+          isEmpty={artists.length === 0}
+          emptyMessage={emptyMessage}
+          debouncedSearch={debouncedSearch}
+          onClearSearch={onClearSearch}
+          refetch={refetch}
+        />
       </div>
 
-      {/* Pagination */}
-      {!isLoading && !isError && pagination && pagination.totalPages > 1 && (
-        <div className={paginationBar}>
-          <span className={paginationInfo}>
-            第 {pagination.page} 頁，共 {pagination.totalPages} 頁・共 {pagination.total} 筆
-          </span>
-          <div className={paginationBtns}>
-            <button
-              className={paginationBtn()}
-              disabled={pagination.page <= 1}
-              onClick={() => onPageChange(pagination.page - 1)}
-              type="button"
-            >
-              上一頁
-            </button>
-            <button
-              className={paginationBtn()}
-              disabled={pagination.page >= pagination.totalPages}
-              onClick={() => onPageChange(pagination.page + 1)}
-              type="button"
-            >
-              下一頁
-            </button>
-          </div>
-        </div>
-      )}
+      <AdminTablePagination
+        isLoading={isLoading}
+        isError={isError}
+        pagination={pagination}
+        onPageChange={onPageChange}
+      />
     </>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { ChevronDownIcon, PlusIcon, XMarkIcon } from '@heroicons/react/24/outline';
-import { css, cva } from '@/styled-system/css';
+import { css, cva, cx } from '@/styled-system/css';
 import Skeleton from '@/components/ui/Skeleton';
 import type {
   VenueSubmissionRecord,
@@ -26,6 +26,7 @@ import { getSourceMarker, type SourceMarker } from './adminVenueSubmission';
 import AdminVenueSubmissionNotes, {
   AdminVenueSubmissionSupplement,
 } from './AdminVenueSubmissionNotes';
+import { inputFieldBase, chevronIcon } from './formStyles';
 
 // ─── CSS ──────────────────────────────────────────────────────────────────────
 
@@ -160,27 +161,13 @@ const dropdownOption = cva({
 });
 
 // Static style with a variant: css() inside render would rebuild the class every render
-const chevronIcon = cva({
-  base: { width: '14px', height: '14px', transition: 'transform 0.15s ease', flexShrink: 0 },
-  variants: { open: { true: { transform: 'rotate(180deg)' } } },
-});
-
-const inputStyle = css({
-  width: '100%',
-  minHeight: '44px',
-  paddingY: '2',
-  paddingX: '3',
-  border: '1px solid',
-  borderColor: 'color.border.light',
-  borderRadius: 'radius.md',
-  background: 'white',
-  color: 'color.text.primary',
-  textStyle: 'bodySmall',
-  '&::placeholder': { color: 'color.text.disabled' },
-  '&:focus-visible': { outline: 'none', borderColor: 'color.primary' },
-  '&[aria-invalid="true"]': { borderColor: 'red.400' },
-  '&:disabled': { background: 'gray.50', color: 'color.text.secondary', cursor: 'not-allowed' },
-});
+const inputStyle = cx(
+  inputFieldBase,
+  css({
+    minHeight: '44px',
+    paddingY: '2',
+  })
+);
 
 const textareaStyle = css({
   width: '100%',

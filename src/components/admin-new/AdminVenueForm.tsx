@@ -46,6 +46,7 @@ import {
   type TagFormState,
 } from './adminVenueTagFields';
 import { buildSuggestionSummary, isSubmissionPending } from './adminVenueSubmission';
+import { inputFieldBase, chevronIcon } from './formStyles';
 
 // Edit-only block; lazy so create mode (incl. public /submit-venue) never loads it
 const VenueReselectPlace = lazy(() => import('./VenueReselectPlace'));
@@ -108,21 +109,12 @@ const labelSub = css({
 
 const requiredMark = css({ color: 'red.500' });
 
-const inputStyle = css({
-  width: '100%',
-  paddingY: '2.5',
-  paddingX: '3',
-  border: '1px solid',
-  borderColor: 'color.border.light',
-  borderRadius: 'radius.md',
-  background: 'white',
-  color: 'color.text.primary',
-  textStyle: 'bodySmall',
-  '&::placeholder': { color: 'color.text.disabled' },
-  '&:focus-visible': { outline: 'none', borderColor: 'color.primary' },
-  '&[aria-invalid="true"]': { borderColor: 'red.400' },
-  '&:disabled': { background: 'gray.50', color: 'color.text.secondary', cursor: 'not-allowed' },
-});
+const inputStyle = cx(
+  inputFieldBase,
+  css({
+    paddingY: '2.5',
+  })
+);
 
 const textareaStyle = css({
   width: '100%',
@@ -203,11 +195,6 @@ const dropdownOption = cva({
 });
 
 // Static style with a variant: css() inside render would rebuild the class every render
-const chevronIcon = cva({
-  base: { width: '14px', height: '14px', transition: 'transform 0.15s ease', flexShrink: 0 },
-  variants: { open: { true: { transform: 'rotate(180deg)' } } },
-});
-
 const submitRow = css({ display: 'flex', gap: '3', marginTop: '2' });
 
 const submitBtn = css({

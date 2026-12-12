@@ -5,6 +5,7 @@ import { XMarkIcon } from '@heroicons/react/24/outline';
 import { css } from '@/styled-system/css';
 import ModalOverlay from '@/components/ui/ModalOverlay';
 import type { Artist, UpdateArtistRequest } from '@/types';
+import { dialogTitle, fieldLabel, cancelButton, dialogFooter } from './dialogStyles';
 
 interface ArtistEditDialogProps {
   artist: Artist;
@@ -34,12 +35,6 @@ const dialogHeader = css({
   background: 'white',
   paddingX: '6',
   paddingY: '5',
-});
-
-const dialogTitle = css({
-  fontSize: 'lg',
-  fontWeight: 'semibold',
-  color: 'color.text.primary',
 });
 
 const closeButton = css({
@@ -84,13 +79,6 @@ const imagePreview = css({
   background: 'gray.100',
 });
 
-const fieldLabel = css({
-  display: 'block',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'color.text.primary',
-});
-
 const inputField = css({
   marginTop: '2',
   height: '44px',
@@ -107,38 +95,6 @@ const inputField = css({
     boxShadow: '0 0 0 3px var(--colors-alpha-primary-10)',
   },
   '&:disabled': { background: 'gray.100' },
-});
-
-const dialogFooter = css({
-  position: 'sticky',
-  bottom: 0,
-  display: 'flex',
-  justifyContent: 'flex-end',
-  gap: '3',
-  borderTop: '1px solid',
-  borderTopColor: 'color.border.light',
-  background: 'white',
-  paddingX: '6',
-  paddingY: '4',
-});
-
-const cancelButton = css({
-  minHeight: '44px',
-  borderRadius: 'radius.xl',
-  paddingX: '4',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'color.text.primary',
-  background: 'none',
-  border: 'none',
-  cursor: 'pointer',
-  '&:hover': { background: 'gray.100' },
-  '&:focus-visible': {
-    outline: '2px solid',
-    outlineColor: 'color.primary',
-    outlineOffset: '2px',
-  },
-  '&:disabled': { cursor: 'not-allowed', opacity: 0.5 },
 });
 
 const saveButton = css({

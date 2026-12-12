@@ -279,3 +279,26 @@ export const thDate = css({
   whiteSpace: 'nowrap',
   width: '140px',
 });
+
+export const statusBadge = cva({
+  base: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    paddingX: '2',
+    paddingY: '0.5',
+    borderRadius: 'radius.sm',
+    textStyle: 'caption',
+    fontWeight: 'semibold',
+    whiteSpace: 'nowrap',
+  },
+  variants: {
+    status: {
+      pending: { background: 'amber.50', color: 'amber.600' },
+      approved: { background: 'green.50', color: 'green.700' },
+      rejected: { background: 'red.50', color: 'red.700' },
+      exists: { background: 'gray.100', color: 'gray.600' },
+      active: { background: 'green.50', color: 'green.700' },
+      inactive: { background: 'gray.100', color: 'gray.500' },
+    },
+  },
+});
