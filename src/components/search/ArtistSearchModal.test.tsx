@@ -8,6 +8,7 @@ const push = vi.fn();
 const toggleAuthModal = vi.fn();
 let mockPathname = '/';
 let mockUser: { uid: string } | null = { uid: 'user-1' };
+let mockAuthLoading = false;
 
 const sendGAEvent = vi.fn();
 const searchResults: Array<{ id: string; stageName: string }> = [];
@@ -27,7 +28,7 @@ vi.mock('@next/third-parties/google', () => ({
 }));
 
 vi.mock('@/lib/auth-context', () => ({
-  useAuth: () => ({ user: mockUser, toggleAuthModal }),
+  useAuth: () => ({ user: mockUser, loading: mockAuthLoading, toggleAuthModal }),
 }));
 
 vi.mock('@/hooks/useArtistSearch', () => ({
@@ -72,6 +73,7 @@ describe('ArtistSearchModal', () => {
   beforeEach(() => {
     mockPathname = '/';
     mockUser = { uid: 'user-1' };
+    mockAuthLoading = false;
     searchResults.length = 0;
     searchLoading = false;
     searchStatus = { isSuccess: true, fetchStatus: 'idle' };
@@ -208,18 +210,27 @@ describe('ArtistSearchModal', () => {
     ]);
   });
 
-  it('fires search_artist once per open even when auth resolves while it is open', () => {
+  it('waits for auth to resolve, then fires search_artist once with the real uid and keeps focus', () => {
     mockUser = null;
+    mockAuthLoading = true;
     const { rerender } = render(
       <ArtistSearchModal isOpen={true} onClose={vi.fn()} entryPoint="header" />
     );
+    expect(sendGAEvent).not.toHaveBeenCalled();
+
     const input = screen.getByRole('textbox', { name: '搜尋藝人' });
     input.blur();
     mockUser = { uid: 'user-1' };
+    mockAuthLoading = false;
+    rerender(<ArtistSearchModal isOpen={true} onClose={vi.fn()} entryPoint="header" />);
+    mockUser = { uid: 'user-2' };
     rerender(<ArtistSearchModal isOpen={true} onClose={vi.fn()} entryPoint="header" />);
 
-    const opens = sendGAEvent.mock.calls.filter((call) => call[1] === 'search_artist');
-    expect(opens).toHaveLength(1);
+    expect(sendGAEvent).toHaveBeenCalledExactlyOnceWith(
+      'event',
+      'search_artist',
+      expect.objectContaining({ user_id: 'user-1' })
+    );
     expect(document.activeElement).not.toBe(input);
   });
 
