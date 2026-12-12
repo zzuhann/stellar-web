@@ -1,18 +1,14 @@
 'use client';
 
 import { useCallback, useMemo } from 'react';
-import { useQueryStateContext, RouterMethod, SetQueryStateOptions } from './useQueryStateContext';
+import { useQueryStateContext } from './useQueryStateContext';
 
 interface Options<T> {
   parse?: (value: string) => T;
   defaultValue?: T;
-  defaultMethod?: RouterMethod;
 }
 
-type UseQueryStateReturn<T, D> = [
-  D extends undefined ? T | null : D,
-  (value: null | T, options?: SetQueryStateOptions) => void,
-];
+type UseQueryStateReturn<T, D> = [D extends undefined ? T | null : D, (value: null | T) => void];
 
 // Overloads for better TypeScript support
 export function useQueryState<T = string>(
@@ -27,7 +23,7 @@ export function useQueryState<T = string>(
 
 export function useQueryState<T = string>(
   name: string,
-  { parse = parseAsString as () => T, defaultValue, defaultMethod = 'replace' }: Options<T> = {}
+  { parse = parseAsString as () => T, defaultValue }: Options<T> = {}
 ): UseQueryStateReturn<T, typeof defaultValue> {
   const { setState, params } = useQueryStateContext();
   const rawValue = params[name] ?? null;
@@ -42,10 +38,10 @@ export function useQueryState<T = string>(
   }, [rawValue, defaultValue, parse]);
 
   const setValue: UseQueryStateReturn<T, typeof defaultValue>[1] = useCallback(
-    (value, options) => {
-      setState(name, value, { ...options, method: options?.method ?? defaultMethod });
+    (value) => {
+      setState(name, value);
     },
-    [defaultMethod, name, setState]
+    [name, setState]
   );
 
   return [value as UseQueryStateReturn<T, typeof defaultValue>[0], setValue];

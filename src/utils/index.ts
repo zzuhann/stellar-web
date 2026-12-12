@@ -46,28 +46,24 @@ export const isValidCalendarDateString = (dateStr: string): boolean => {
   return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
 };
 
+// 回傳 getter：依 Asia/Taipei（非瀏覽器所在時區）取出 Date 的各欄位字串，缺值為 ''
+const taipeiParts = (date: Date, options: Intl.DateTimeFormatOptions) => {
+  const parts = new Intl.DateTimeFormat('zh-TW', {
+    timeZone: 'Asia/Taipei',
+    ...options,
+  }).formatToParts(date);
+  return (type: Intl.DateTimeFormatPartTypes): string =>
+    parts.find((part) => part.type === type)?.value ?? '';
+};
+
 // 轉成 Asia/Taipei（非瀏覽器所在時區）的 YYYY-MM-DD；台灣無日光節約，固定 UTC+8
 export const dateToTaipeiDateString = (date: Date): string => {
-  const formatter = new Intl.DateTimeFormat('zh-TW', {
-    timeZone: 'Asia/Taipei',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  });
-  const parts = formatter.formatToParts(date);
-  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+  const get = taipeiParts(date, { year: 'numeric', month: '2-digit', day: '2-digit' });
   return `${get('year')}-${get('month')}-${get('day')}`;
 };
 
 export const dateToTaipeiTimeString = (date: Date): string => {
-  const formatter = new Intl.DateTimeFormat('zh-TW', {
-    timeZone: 'Asia/Taipei',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  });
-  const parts = formatter.formatToParts(date);
-  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+  const get = taipeiParts(date, { hour: '2-digit', minute: '2-digit', hour12: false });
   return `${get('hour')}:${get('minute')}`;
 };
 
@@ -90,14 +86,7 @@ export const parseTaipeiDateString = (
   const timestamp = taipeiDateTimeToTimestamp(dateStr, '00:00:00');
   const date = firebaseTimestampToDate(timestamp);
 
-  const formatter = new Intl.DateTimeFormat('zh-TW', {
-    timeZone: 'Asia/Taipei',
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-  });
-  const parts = formatter.formatToParts(date);
-  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '0';
+  const get = taipeiParts(date, { year: 'numeric', month: 'numeric', day: 'numeric' });
   return { year: Number(get('year')), month: Number(get('month')) - 1, day: Number(get('day')) };
 };
 
@@ -144,24 +133,8 @@ export const formatEventDate = (
   startDate: FirebaseTimestamp,
   endDate: FirebaseTimestamp,
   untilGone = false
-) => {
-  const start = firebaseTimestampToDate(startDate);
-  const end = firebaseTimestampToDate(endDate);
-
-  const formatter = new Intl.DateTimeFormat('zh-TW', {
-    timeZone: 'Asia/Taipei',
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-  });
-
-  const startStr = formatter.format(start);
-  if (untilGone) return untilGoneText(startStr);
-  const endStr = formatter.format(end);
-
-  // 如果同一天就只顯示一天
-  return startStr === endStr ? startStr : `${startStr} - ${endStr}`;
-};
+) =>
+  formatDateRange(firebaseTimestampToDate(startDate), firebaseTimestampToDate(endDate), untilGone);
 
 // 預約開始時間格式化，含星期，例如 2026/8/20（四）20:00；withYear=false 時為 8/20（四）20:00
 export const formatReservationDateTime = (
@@ -169,8 +142,7 @@ export const formatReservationDateTime = (
   { withYear = true }: { withYear?: boolean } = {}
 ): string => {
   const date = firebaseTimestampToDate(startAt);
-  const formatter = new Intl.DateTimeFormat('zh-TW', {
-    timeZone: 'Asia/Taipei',
+  const get = taipeiParts(date, {
     year: 'numeric',
     month: 'numeric',
     day: 'numeric',
@@ -181,8 +153,6 @@ export const formatReservationDateTime = (
     hourCycle: 'h23',
   });
 
-  const parts = formatter.formatToParts(date);
-  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
   const weekday = get('weekday').replace('週', '');
   const yearPrefix = withYear ? `${get('year')}/` : '';
 
@@ -201,16 +171,8 @@ export const formatEventDateShort = (
   const s = toDate(start);
   const e = toDate(end);
 
-  const formatter = new Intl.DateTimeFormat('zh-TW', {
-    timeZone: 'Asia/Taipei',
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-  });
-
   const getParts = (date: Date) => {
-    const parts = formatter.formatToParts(date);
-    const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+    const get = taipeiParts(date, { year: 'numeric', month: 'numeric', day: 'numeric' });
     return { year: get('year'), month: get('month'), day: get('day') };
   };
 
@@ -224,6 +186,33 @@ export const formatEventDateShort = (
     sParts.year === eParts.year && sParts.month === eParts.month && sParts.day === eParts.day;
 
   return isSameDay ? fmt(sParts) : `${fmt(sParts)} - ${fmt(eParts)}`;
+};
+
+const buildGoogleCalendarUrl = ({
+  title,
+  dates,
+  location,
+  eventSlugOrId,
+}: {
+  title: string;
+  dates: string;
+  location: string;
+  eventSlugOrId: string;
+}): string => {
+  const eventUrl = `https://www.stellar-zone.com/event/${eventSlugOrId}`;
+  const details = `活動名稱：${title}\n活動網址：${eventUrl}`;
+
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: title,
+    dates: dates,
+    location: location,
+    details: details,
+    sprop: 'name:STELLAR 台灣生咖地圖',
+  });
+
+  // 手動加上第二個 sprop（URLSearchParams 不支援重複 key）
+  return `https://calendar.google.com/calendar/render?${params.toString()}&sprop=website:https://www.stellar-zone.com/`;
 };
 
 // 生成 Google Calendar 加入行事曆 URL（All Day Event）
@@ -245,14 +234,7 @@ export const generateGoogleCalendarUrl = ({
 
   // 取出 Date 在 Asia/Taipei 下的年/月/日，不用 .getFullYear() 等受瀏覽器時區影響的方法
   const getTaipeiDateParts = (date: Date): { year: number; month: number; day: number } => {
-    const formatter = new Intl.DateTimeFormat('zh-TW', {
-      timeZone: 'Asia/Taipei',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    });
-    const parts = formatter.formatToParts(date);
-    const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '0';
+    const get = taipeiParts(date, { year: 'numeric', month: '2-digit', day: '2-digit' });
     return { year: Number(get('year')), month: Number(get('month')), day: Number(get('day')) };
   };
 
@@ -278,20 +260,7 @@ export const generateGoogleCalendarUrl = ({
   };
 
   const dates = `${formatAllDayDate(startParts)}/${formatAllDayDate(endPlusOneParts)}`;
-  const eventUrl = `https://www.stellar-zone.com/event/${eventSlugOrId}`;
-  const details = `活動名稱：${title}\n活動網址：${eventUrl}`;
-
-  const params = new URLSearchParams({
-    action: 'TEMPLATE',
-    text: title,
-    dates: dates,
-    location: location,
-    details: details,
-    sprop: 'name:STELLAR 台灣生咖地圖',
-  });
-
-  // 手動加上第二個 sprop（URLSearchParams 不支援重複 key）
-  return `https://calendar.google.com/calendar/render?${params.toString()}&sprop=website:https://www.stellar-zone.com/`;
+  return buildGoogleCalendarUrl({ title, dates, location, eventSlugOrId });
 };
 
 // 生成 Google Calendar 加入行事曆 URL（指定時間點的事件，固定 5 分鐘時長）
@@ -314,19 +283,7 @@ export const generateGoogleCalendarUrlAtTime = ({
     date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
 
   const dates = `${formatToDateTime(start)}/${formatToDateTime(end)}`;
-  const eventUrl = `https://www.stellar-zone.com/event/${eventSlugOrId}`;
-  const details = `活動名稱：${title}\n活動網址：${eventUrl}`;
-
-  const params = new URLSearchParams({
-    action: 'TEMPLATE',
-    text: title,
-    dates: dates,
-    location: location,
-    details: details,
-    sprop: 'name:STELLAR 台灣生咖地圖',
-  });
-
-  return `https://calendar.google.com/calendar/render?${params.toString()}&sprop=website:https://www.stellar-zone.com/`;
+  return buildGoogleCalendarUrl({ title, dates, location, eventSlugOrId });
 };
 
 // Admin forms take group names as one 、-separated string; the API expects an array

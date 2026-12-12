@@ -254,7 +254,6 @@ export default function VenuesClient({ regions }: VenuesClientProps) {
     queryFn: () => venueApi.getVenues(queryParams),
     // distance 排序沒有座標前不送出請求（送出會被後端 400）；其他排序一律照常。
     enabled: sort !== 'distance' || canFetchDistance,
-    staleTime: 5 * 60 * 1000,
   });
 
   const venues = data?.venues ?? [];

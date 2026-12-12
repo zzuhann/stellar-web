@@ -17,7 +17,6 @@ export const useArtistSearch = (query: string) => {
       return artistsApi.getAll(filter);
     },
     enabled: trimmedQuery.length > 0, // 只有當有搜尋關鍵字時才執行
-    staleTime: 1000 * 60 * 5, // 5 分鐘快取
     gcTime: 1000 * 60 * 15, // 15 分鐘保留
   });
 };
@@ -41,7 +40,6 @@ export const useMonthlyBirthdayArtists = ({
         birthdayStartDate: today,
         birthdayEndDate: endDate,
       }),
-    staleTime: 1000 * 60 * 5, // 5 分鐘快取
     gcTime: 1000 * 60 * 15, // 15 分鐘保留
     enabled,
   });

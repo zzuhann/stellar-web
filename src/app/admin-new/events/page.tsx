@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { css } from '@/styled-system/css';
 import { useQueryState, parseAsInt } from '@/hooks/useQueryState';
-import { QueryStateProvider, useQueryStateContextMergeUpdates } from '@/hooks/useQueryStateContext';
+import { QueryStateProvider, useQueryStateContext } from '@/hooks/useQueryStateContext';
 import { adminApi } from '@/lib/api';
 import queryKey from '@/hooks/queryKey';
 import AdminSidebar from '@/components/admin-new/AdminSidebar';
@@ -67,7 +67,7 @@ const EMPTY_MESSAGE_WITH_TERM: Record<SearchField, (term: string) => string> = {
 // ─── Inner page (needs QueryStateProvider) ────────────────────────────────────
 
 function AdminEventsInner() {
-  const { mergeUpdates } = useQueryStateContextMergeUpdates();
+  const { mergeUpdates } = useQueryStateContext();
 
   const [searchInput, setSearchInput] = useState('');
   const [committedSearch, setCommittedSearch] = useState('');
@@ -95,7 +95,6 @@ function AdminEventsInner() {
     queryKey: queryKey.adminEvents(params),
     queryFn: () => adminApi.getEvents(params).then((r) => r.data),
     staleTime: 10 * 60 * 1000,
-    refetchOnWindowFocus: false,
   });
 
   const events = data?.data ?? [];

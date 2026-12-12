@@ -12,16 +12,9 @@ import {
 } from 'react';
 import { useSearchParams, usePathname } from 'next/navigation';
 
-export type RouterMethod = 'replace' | 'push';
-
-export interface SetQueryStateOptions {
-  pathname?: string;
-  method?: RouterMethod;
-}
-
 export interface QueryStateContextValue {
-  setState: (key: string, value: unknown, options?: SetQueryStateOptions) => void;
-  mergeUpdates: (fn: () => void, method?: RouterMethod) => void;
+  setState: (key: string, value: unknown) => void;
+  mergeUpdates: (fn: () => void) => void;
   params: Record<string, string>;
 }
 
@@ -38,9 +31,6 @@ function stringifyValue(value: unknown): string {
     const month = String(value.getMonth() + 1).padStart(2, '0');
     const day = String(value.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
-  }
-  if (typeof value === 'object') {
-    return JSON.stringify(value);
   }
   return String(value);
 }
@@ -86,52 +76,12 @@ export function QueryStateProvider({ children }: { children: ReactNode }) {
     latestParams.current = params;
   }, [params]);
 
-  const setState: QueryStateContextValue['setState'] = useCallback(
-    (key, value, { pathname: optionPathname, method = 'replace' } = {}) => {
-      if (shouldMerge.current) {
-        paramsToMerge.current[key] = value;
-        return;
-      }
-
+  // Writes to latestParams (the last params written to the URL) rather than reading searchParams:
+  // the router's searchParams lag behind the URL, so a second write before it catches up would
+  // wipe fields the first write already put there.
+  const writeParams = useCallback(
+    (updates: Record<string, unknown>) => {
       // 立即更新 pendingOverrides，確保 in-app browser 也能正常 re-render
-      setPendingOverrides((prev) => {
-        const next = { ...prev };
-        next[key] = isNonNullable(value) ? stringifyValue(value) : null;
-        return next;
-      });
-
-      // 以 latestParams（最後寫入 URL 的值）為底，而非直接讀
-      // searchParams —— router 的 searchParams 是非同步跟上 URL 的，若在它跟上前
-      // （例如 mergeUpdates 剛寫完 URL）又呼叫一次獨立的 setState，直接讀
-      // searchParams 會讀到舊值，把前一次已經寫入的欄位從 URL 洗掉。
-      const current = new URLSearchParams(latestParams.current);
-
-      if (isNonNullable(value)) {
-        current.set(key, stringifyValue(value));
-      } else {
-        current.delete(key);
-      }
-
-      const search = current.toString();
-      const newUrl = search
-        ? `${optionPathname ?? pathname}?${search}`
-        : (optionPathname ?? pathname);
-      latestParams.current = Object.fromEntries(current);
-      window.history[method === 'push' ? 'pushState' : 'replaceState'](null, '', newUrl);
-    },
-    [pathname]
-  );
-
-  const mergeUpdates: QueryStateContextValue['mergeUpdates'] = useCallback(
-    (fn, method = 'replace') => {
-      shouldMerge.current = true;
-      paramsToMerge.current = {};
-
-      fn(); // Execute all the setState calls
-
-      const updates = { ...paramsToMerge.current };
-
-      // 批次更新 pendingOverrides
       setPendingOverrides((prev) => {
         const next = { ...prev };
         Object.entries(updates).forEach(([key, value]) => {
@@ -140,11 +90,7 @@ export function QueryStateProvider({ children }: { children: ReactNode }) {
         return next;
       });
 
-      // 同上：以 latestParams 為底，而非直接讀 searchParams，避免蓋掉前一次呼叫
-      // （setState 或另一次 mergeUpdates）已寫入、但 router 尚未同步回來的欄位。
       const current = new URLSearchParams(latestParams.current);
-
-      // Apply all merged updates
       Object.entries(updates).forEach(([key, value]) => {
         if (isNonNullable(value)) {
           current.set(key, stringifyValue(value));
@@ -156,11 +102,34 @@ export function QueryStateProvider({ children }: { children: ReactNode }) {
       const search = current.toString();
       const newUrl = search ? `${pathname}?${search}` : pathname;
       latestParams.current = Object.fromEntries(current);
-      window.history[method === 'push' ? 'pushState' : 'replaceState'](null, '', newUrl);
+      window.history.replaceState(null, '', newUrl);
+    },
+    [pathname]
+  );
+
+  const setState: QueryStateContextValue['setState'] = useCallback(
+    (key, value) => {
+      if (shouldMerge.current) {
+        paramsToMerge.current[key] = value;
+        return;
+      }
+      writeParams({ [key]: value });
+    },
+    [writeParams]
+  );
+
+  const mergeUpdates: QueryStateContextValue['mergeUpdates'] = useCallback(
+    (fn) => {
+      shouldMerge.current = true;
+      paramsToMerge.current = {};
+
+      fn(); // Execute all the setState calls
+
+      writeParams({ ...paramsToMerge.current });
 
       shouldMerge.current = false;
     },
-    [pathname]
+    [writeParams]
   );
 
   const value = useMemo(
@@ -181,9 +150,4 @@ export function useQueryStateContext() {
     throw new Error('useQueryState must be used within a QueryStateProvider');
   }
   return context;
-}
-
-export function useQueryStateContextMergeUpdates() {
-  const { mergeUpdates } = useQueryStateContext();
-  return { mergeUpdates };
 }

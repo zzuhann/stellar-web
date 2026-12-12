@@ -9,7 +9,7 @@ import { css } from '@/styled-system/css';
 import FilterBar from './components/FilterBar';
 import FavoritesList from './components/FavoritesList';
 import { useFavorites } from './hooks/useFavorites';
-import { QueryStateProvider, useQueryStateContextMergeUpdates } from '@/hooks/useQueryStateContext';
+import { QueryStateProvider, useQueryStateContext } from '@/hooks/useQueryStateContext';
 import { useSortBy, useArtistId, useShowOnlyActive } from './queryState';
 import { buildFavoriteList } from '@/utils/favoriteList';
 
@@ -35,7 +35,7 @@ const retryButton = css({
 function MyFavoritesContent() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
-  const { mergeUpdates } = useQueryStateContextMergeUpdates();
+  const { mergeUpdates } = useQueryStateContext();
   const [showOnlyActive, setShowOnlyActive] = useShowOnlyActive();
   const [sortBy, setSortBy] = useSortBy();
   const [artistId, setArtistId] = useArtistId();

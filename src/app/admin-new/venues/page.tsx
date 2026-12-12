@@ -6,7 +6,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { MagnifyingGlassIcon, PlusIcon } from '@heroicons/react/24/outline';
 import { css } from '@/styled-system/css';
 import { useQueryState, parseAsInt } from '@/hooks/useQueryState';
-import { QueryStateProvider, useQueryStateContextMergeUpdates } from '@/hooks/useQueryStateContext';
+import { QueryStateProvider, useQueryStateContext } from '@/hooks/useQueryStateContext';
 import { adminApi, venueApi, handleApiError } from '@/lib/api';
 import { revalidatePublicPages } from '@/lib/revalidate';
 import queryKey from '@/hooks/queryKey';
@@ -95,7 +95,7 @@ const VENUE_STATUS_OPTIONS = [
 // ─── Inner page ───────────────────────────────────────────────────────────────
 
 function AdminVenuesInner() {
-  const { mergeUpdates } = useQueryStateContextMergeUpdates();
+  const { mergeUpdates } = useQueryStateContext();
   const queryClient = useQueryClient();
 
   const [searchInput, setSearchInput] = useState('');
@@ -120,7 +120,6 @@ function AdminVenuesInner() {
     queryKey: queryKey.adminVenues(params),
     queryFn: () => adminApi.getVenues(params).then((r) => r.data),
     staleTime: 10 * 60 * 1000,
-    refetchOnWindowFocus: false,
   });
 
   const venues = data?.data ?? [];

@@ -31,7 +31,6 @@ vi.mock('next/navigation', () => ({
 }));
 
 let historyReplaceSpy: ReturnType<typeof vi.spyOn>;
-let historyPushSpy: ReturnType<typeof vi.spyOn>;
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -48,7 +47,6 @@ describe('QueryStateProvider', () => {
     setMockSearchParams([]);
     vi.clearAllMocks();
     historyReplaceSpy = vi.spyOn(window.history, 'replaceState').mockImplementation(() => {});
-    historyPushSpy = vi.spyOn(window.history, 'pushState').mockImplementation(() => {});
   });
 
   describe('初始化', () => {
@@ -143,19 +141,6 @@ describe('QueryStateProvider', () => {
       });
 
       expect(result.current.params.week).toBe('2026-04-28');
-    });
-
-    it('method 為 push 時應呼叫 router.push', () => {
-      const { result } = renderHook(() => useQueryStateContext(), {
-        wrapper: createWrapper(),
-      });
-
-      act(() => {
-        result.current.setState('tab', 'events', { method: 'push' });
-      });
-
-      expect(historyPushSpy).toHaveBeenCalled();
-      expect(historyReplaceSpy).not.toHaveBeenCalled();
     });
   });
 

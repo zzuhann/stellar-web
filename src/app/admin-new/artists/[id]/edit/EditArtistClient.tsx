@@ -38,7 +38,6 @@ export default function EditArtistClient({ id }: { id: string }) {
     queryKey: ['admin-artist-edit', id],
     queryFn: () => adminApi.getArtists({ id }).then((r) => r.data.data[0] ?? null),
     staleTime: 10 * 60 * 1000,
-    refetchOnWindowFocus: false,
   });
 
   const backToList = () => {
