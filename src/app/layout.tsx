@@ -136,7 +136,6 @@ try { if (localStorage.getItem('${GA_ADMIN_FLAG_KEY}') === '1') { window.dataLay
               name: 'STELLAR',
               url: 'https://www.stellar-zone.com',
               logo: 'https://cdn.stellar-zone.com/images/og-image.png',
-              email: 'contact@stellar-zone.com',
               sameAs: [STELLAR_INSTAGRAM_URL, STELLAR_THREADS_URL],
             }),
           }}

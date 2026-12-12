@@ -263,8 +263,8 @@ export default function ContactPage() {
           </p>
           <p className={bodyText} style={{ marginTop: '12px' }}>
             你也可以透過 Email{' '}
-            <a href="mailto:contact@stellar-zone.com" className={emailLink}>
-              contact@stellar-zone.com
+            <a href="mailto:stellar.taiwan.2025@gmail.com" className={emailLink}>
+              stellar.taiwan.2025@gmail.com
             </a>{' '}
             或 Threads{' '}
             <a
