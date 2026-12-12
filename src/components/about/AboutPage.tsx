@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { css } from '@/styled-system/css';
 import ExternalLink from '@/components/ui/ExternalLink';
 import PhotoConstellation from './PhotoConstellation';
+import AboutSearchButton from './AboutSearchButton';
 
 const stats = [
   { value: '20,000+', label: '位粉絲來找過生咖' },
@@ -263,7 +264,9 @@ const primaryButton = css({
   alignItems: 'center',
   minHeight: '48px',
   paddingX: '7',
+  border: 'none',
   borderRadius: 'radius.md',
+  cursor: 'pointer',
   background: 'color.primary',
   color: 'white',
   textStyle: 'button',
@@ -398,9 +401,7 @@ export default function AboutPage() {
           <h2 id="about-cta" className={sectionTitle}>
             此時此刻，我本命的生咖在哪呢？
           </h2>
-          <Link href="/" className={primaryButton}>
-            馬上搜尋
-          </Link>
+          <AboutSearchButton className={primaryButton} />
         </section>
       </div>
     </main>
