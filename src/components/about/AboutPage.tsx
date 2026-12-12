@@ -10,10 +10,10 @@ const stats = [
 ];
 
 const steps = [
-  { title: '搜尋藝人', description: '在搜尋框輸入他的名字' },
+  { title: '搜尋藝人', description: '在搜尋框輸入名字' },
   {
     title: '在地圖上看他的生咖',
-    description: '他的生咖分布標在台灣的地圖上，一眼就可以知道哪一場就在你附近',
+    description: '透過地圖查看生咖位置，一眼就可以知道附近有沒有生咖',
   },
   {
     title: '進入生咖的詳情頁',
@@ -275,7 +275,7 @@ export default function AboutPage() {
         <section aria-label="關於 STELLAR" className={stack}>
           <h1 className={heroLabel}>STELLAR 台灣生咖、生日應援平台</h1>
           <p className={heroHeadline}>
-            本命生日那天，你
+            <span className={css({ whiteSpace: 'nowrap' })}>本命生日那天，</span>
             <span className={underlined}>
               走進了一間生咖
               <svg
@@ -312,7 +312,7 @@ export default function AboutPage() {
 
         <section aria-labelledby="about-origin" className={stack}>
           <h2 id="about-origin" className={sectionTitle}>
-            我們也是這樣找的
+            我們也是這樣過來的
           </h2>
           <p className={bodyText}>
             開始追星之後，每到喜歡的成員生日，就會想去他的生咖。
@@ -392,7 +392,7 @@ export default function AboutPage() {
 
         <section aria-labelledby="about-cta" className={finalCta}>
           <h2 id="about-cta" className={sectionTitle}>
-            此時此刻，我本命的生咖在哪裡？
+            此時此刻，我本命的生咖在哪呢？
           </h2>
           <Link href="/" className={primaryButton}>
             馬上搜尋
