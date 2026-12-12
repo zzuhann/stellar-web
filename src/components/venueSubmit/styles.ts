@@ -2,17 +2,7 @@ import { css, cva } from '@/styled-system/css';
 
 // Shared styles of the 3-step store form (venue-tags design-frontend §D)
 
-export const srOnly = css({
-  position: 'absolute',
-  width: '1px',
-  height: '1px',
-  padding: 0,
-  margin: '-1px',
-  overflow: 'hidden',
-  clip: 'rect(0, 0, 0, 0)',
-  whiteSpace: 'nowrap',
-  border: 0,
-});
+export const srOnly = css({ srOnly: true });
 
 export const stepBody = css({ display: 'flex', flexDirection: 'column', gap: '6' });
 

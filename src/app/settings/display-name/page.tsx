@@ -12,6 +12,9 @@ import { showToast } from '@/lib/toast';
 import { css } from '@/styled-system/css';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 import Loading from '@/components/Loading';
+import { pageContainer } from '@/components/pageShellStyles';
+import { mainContainer } from '@/components/pageShellStyles';
+import { contentWrapper } from '@/components/pageShellStyles';
 
 const displayNameSchema = z.object({
   displayName: z
@@ -25,29 +28,6 @@ const displayNameSchema = z.object({
 });
 
 type DisplayNameFormData = z.infer<typeof displayNameSchema>;
-
-const pageContainer = css({
-  minHeight: '100vh',
-  background: 'color.background.primary',
-});
-
-const mainContainer = css({
-  maxWidth: '600px',
-  margin: '0 auto',
-  paddingTop: '25',
-  paddingX: '4',
-  paddingBottom: '10',
-  '@media (min-width: 768px)': {
-    paddingX: '6',
-    paddingBottom: '15',
-  },
-});
-
-const contentWrapper = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '6',
-});
 
 const pageHeader = css({
   display: 'flex',

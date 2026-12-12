@@ -7,6 +7,13 @@ import { useMutation } from '@tanstack/react-query';
 import { contactApi, handleApiError, type ContactRequest } from '@/lib/api';
 import { reportPrefill } from '@/utils/reportLink';
 import { type FormData, type FormErrors, validate } from './validateContact';
+import {
+  divider,
+  pageContainer,
+  staticBodyText as bodyText,
+  emailLink,
+} from '@/components/staticPageStyles';
+import { inner } from '@/components/staticPageStyles';
 
 // Mirrors stellar contactSchemas.submit
 const NAME_MAX = 100;
@@ -21,48 +28,11 @@ function submitErrorText(error: unknown): string {
   return handleApiError(error, '送出失敗，請稍後再試');
 }
 
-const pageContainer = css({
-  minHeight: '100vh',
-  background: 'color.background.primary',
-});
-
-const inner = css({
-  maxWidth: '600px',
-  margin: '0 auto',
-  paddingTop: '25',
-  paddingX: '8',
-  paddingBottom: '16',
-  '@media (min-width: 768px)': {
-    paddingX: '6',
-  },
-});
-
-const divider = css({
-  border: 'none',
-  borderTop: '1px solid',
-  borderTopColor: 'color.border.light',
-  margin: '0',
-});
-
 const pageTitle = css({
   textStyle: 'h2',
   color: 'color.text.primary',
   letterSpacing: '-0.01em',
   margin: '0 0 16px 0',
-});
-
-const bodyText = css({
-  textStyle: 'bodySmall',
-  color: 'color.text.secondary',
-  margin: '0',
-  lineHeight: '1.8',
-});
-
-const emailLink = css({
-  color: 'color.link',
-  textDecoration: 'underline',
-  textUnderlineOffset: '2px',
-  _hover: { color: 'color.linkHover' },
 });
 
 const venueCard = css({

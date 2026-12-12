@@ -47,6 +47,7 @@ import {
 } from './adminVenueTagFields';
 import { buildSuggestionSummary, isSubmissionPending } from './adminVenueSubmission';
 import { inputFieldBase, chevronIcon } from './formStyles';
+import { whiteSpinner14 as spinner } from '@/components/ui/spinnerStyles';
 
 // Edit-only block; lazy so create mode (incl. public /submit-venue) never loads it
 const VenueReselectPlace = lazy(() => import('./VenueReselectPlace'));
@@ -245,16 +246,6 @@ const formErrorBanner = css({
   borderColor: 'red.200',
   textStyle: 'bodySmall',
   color: 'red.700',
-});
-
-const spinner = css({
-  width: '14px',
-  height: '14px',
-  border: '2px solid transparent',
-  borderTopColor: 'white',
-  borderRadius: 'radius.circle',
-  animation: 'spin 1s linear infinite',
-  flexShrink: 0,
 });
 
 const divider = css({

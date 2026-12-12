@@ -7,6 +7,9 @@ import { css } from '@/styled-system/css';
 import { UserIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { useEffect } from 'react';
 import Loading from '@/components/Loading';
+import { pageContainer } from '@/components/pageShellStyles';
+import { mainContainer } from '@/components/pageShellStyles';
+import { contentWrapper } from '@/components/pageShellStyles';
 
 interface SettingItem {
   id: string;
@@ -17,29 +20,6 @@ interface SettingItem {
   isVerified?: boolean;
   onClick: () => void;
 }
-
-const pageContainer = css({
-  minHeight: '100vh',
-  background: 'color.background.primary',
-});
-
-const mainContainer = css({
-  maxWidth: '600px',
-  margin: '0 auto',
-  paddingTop: '25',
-  paddingX: '4',
-  paddingBottom: '10',
-  '@media (min-width: 768px)': {
-    paddingX: '6',
-    paddingBottom: '15',
-  },
-});
-
-const contentWrapper = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '6',
-});
 
 const pageHeader = css({
   textAlign: 'center',

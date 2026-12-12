@@ -23,23 +23,8 @@ import { useQueryStateContext } from '@/hooks/useQueryStateContext';
 import { useMySubmittedArtists, useMySubmittedEvents } from './hooks/useUserSubmissions';
 import useDeleteEventMutation from './hooks/useDeleteEventMutation';
 import { handleApiError } from '@/lib/api';
-
-const pageContainer = css({
-  minHeight: '100vh',
-  background: 'color.background.primary',
-});
-
-const mainContainer = css({
-  maxWidth: '600px',
-  margin: '0 auto',
-  paddingTop: '25',
-  paddingX: '4',
-  paddingBottom: '10',
-  '@media (min-width: 768px)': {
-    paddingX: '6',
-    paddingBottom: '15',
-  },
-});
+import { pageContainer } from '@/components/pageShellStyles';
+import { mainContainer } from '@/components/pageShellStyles';
 
 const pageHeading = css({ srOnly: true });
 

@@ -7,6 +7,7 @@ import { css } from '@/styled-system/css';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useIsInAppBrowser } from '@/hooks/useIsInAppBrowser';
 import { CAPACITY_OPTIONS, type CapacityFilter } from './venueCapacity';
+import { filterDivider, searchRow } from '@/components/venues/venueFiltersStyles';
 
 export type { CapacityFilter };
 
@@ -38,18 +39,6 @@ const filterBar = css({
 
 // flex-basis 200px is the shrunk size: the controls only wrap to the next line once the search
 // box cannot get any smaller; it then grows back up to 360px
-const searchRow = css({
-  paddingX: '4',
-  marginBottom: '2.5',
-  order: 1,
-  '@media (min-width: 768px)': {
-    flex: '1 1 200px',
-    maxWidth: '360px',
-    paddingX: '0',
-    marginBottom: '0',
-  },
-});
-
 const searchFieldWrap = css({
   position: 'relative',
 });
@@ -255,14 +244,6 @@ const dropdownOption = css({
   color: 'color.text.primary',
   textAlign: 'left',
   '&:hover': { background: 'gray.50' },
-});
-
-const filterDivider = css({
-  width: '1px',
-  alignSelf: 'stretch',
-  background: 'color.border.light',
-  flexShrink: 0,
-  marginX: '1',
 });
 
 const sortChevron = css({

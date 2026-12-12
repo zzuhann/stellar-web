@@ -9,6 +9,7 @@ import { MapEvent } from '@/types';
 import { CalendarIcon, MapPinIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { useAuth } from '@/lib/auth-context';
 import { formatDateRange } from '@/utils';
+import { mapCardSpinner as spinner } from '@/components/ui/spinnerStyles';
 
 const wrapper = css({
   position: 'fixed',
@@ -68,15 +69,6 @@ const navigatingOverlay = css({
   justifyContent: 'center',
   borderRadius: 'inherit',
   zIndex: '2',
-});
-
-const spinner = css({
-  width: '24px',
-  height: '24px',
-  border: '2px solid rgba(0,0,0,0.15)',
-  borderTopColor: 'rgba(0,0,0,0.5)',
-  borderRadius: '50%',
-  animation: 'spin 0.6s linear infinite',
 });
 
 const infoArea = css({

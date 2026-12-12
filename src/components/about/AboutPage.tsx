@@ -1,6 +1,8 @@
 import { css } from '@/styled-system/css';
 import StatCounter from './StatCounter';
 import FadeIn from '@/components/ui/FadeIn';
+import { divider, pageContainer, staticBodyText as heroDesc } from '@/components/staticPageStyles';
+import { inner } from '@/components/staticPageStyles';
 
 const features = [
   {
@@ -29,41 +31,11 @@ const features = [
   },
 ];
 
-const pageContainer = css({
-  minHeight: '100vh',
-  background: 'color.background.primary',
-});
-
-const inner = css({
-  maxWidth: '600px',
-  margin: '0 auto',
-  paddingTop: '25',
-  paddingX: '8',
-  paddingBottom: '16',
-  '@media (min-width: 768px)': {
-    paddingX: '6',
-  },
-});
-
-const divider = css({
-  border: 'none',
-  borderTop: '1px solid',
-  borderTopColor: 'color.border.light',
-  margin: '0',
-});
-
 const heroTitle = css({
   textStyle: 'h2',
   color: 'color.text.primary',
   letterSpacing: '-0.01em',
   margin: '0 0 20px 0',
-});
-
-const heroDesc = css({
-  textStyle: 'bodySmall',
-  color: 'color.text.secondary',
-  margin: '0',
-  lineHeight: '1.8',
 });
 
 const statsRow = css({

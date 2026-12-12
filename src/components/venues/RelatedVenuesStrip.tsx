@@ -8,12 +8,7 @@ import { css } from '@/styled-system/css';
 import type { RelatedVenueCard } from '@/utils/venueRelated';
 import MrtIcon from './MrtIcon';
 import { CAPACITY_RANGE_LABEL } from './venueCapacity';
-
-const section = css({
-  paddingTop: '5',
-  paddingX: '0',
-  paddingBottom: '2',
-});
+import { cardItem, fadeRight, section, sectionTitle, track } from '@/components/venues/stripStyles';
 
 const header = css({
   paddingTop: '0',
@@ -23,13 +18,6 @@ const header = css({
   alignItems: 'baseline',
   justifyContent: 'space-between',
   gap: '2.5',
-});
-
-const sectionTitle = css({
-  margin: 0,
-  textStyle: 'bodySmall',
-  fontWeight: 'bold',
-  color: 'color.text.primary',
 });
 
 const seeAllLink = css({
@@ -47,31 +35,7 @@ const trackWrap = css({
   position: 'relative',
 });
 
-const track = css({
-  display: 'flex',
-  gap: '2.5',
-  paddingTop: '0',
-  paddingX: '4',
-  paddingBottom: '3',
-  overflowX: 'auto',
-  overflowY: 'hidden',
-  scrollSnapType: 'x mandatory',
-  scrollPaddingLeft: '16px',
-  WebkitOverflowScrolling: 'touch',
-  scrollbarWidth: 'none',
-  '&::-webkit-scrollbar': {
-    display: 'none',
-  },
-});
-
 // Wrapper carries the list role so the link keeps its own role for screen readers
-const cardItem = css({
-  flex: '0 0 auto',
-  // Flex so the link stretches to the row height like the cards did before
-  display: 'flex',
-  scrollSnapAlign: 'start',
-});
-
 const card = css({
   width: '180px',
   textDecoration: 'none',
@@ -130,16 +94,6 @@ const cardMeta = css({
   alignItems: 'center',
   gap: '1',
   whiteSpace: 'normal',
-});
-
-const fadeRight = css({
-  position: 'absolute',
-  top: 0,
-  bottom: '3',
-  right: 0,
-  width: '40px',
-  background: 'linear-gradient(to left, rgba(255,255,255,1) 10%, rgba(255,255,255,0))',
-  pointerEvents: 'none',
 });
 
 const VIEW_RATIO = 0.4;

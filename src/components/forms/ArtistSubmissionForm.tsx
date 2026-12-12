@@ -21,21 +21,16 @@ import { uploadImageToAPI } from '@/lib/r2-upload';
 import { CDN_DOMAIN } from '@/constants';
 import { splitGroupNames } from '@/utils';
 import { sendGAEvent } from '@next/third-parties/google';
-
-const formContainer = css({
-  width: '100%',
-  maxWidth: '800px',
-  margin: '0 auto',
-  background: 'color.background.primary',
-  border: '1px solid',
-  borderColor: 'color.border.light',
-  borderRadius: 'radius.lg',
-  boxShadow: 'shadow.md',
-  padding: '8',
-  '@media (min-width: 768px)': {
-    padding: '10',
-  },
-});
+import {
+  emailSection,
+  emailSectionDesc,
+  emailSectionTitle,
+  formContainer,
+  formGroup,
+  helperText,
+  label,
+} from '@/components/submitEvent/styles';
+import { whiteSpinner16 as loadingSpinner } from '@/components/ui/spinnerStyles';
 
 const formHeader = css({
   textAlign: 'center',
@@ -64,26 +59,6 @@ const form = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '6',
-});
-
-const formGroup = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '2',
-});
-
-const label = css({
-  textStyle: 'bodySmall',
-  fontWeight: 'bold',
-  color: 'color.text.primary',
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  '& svg': {
-    width: '18px',
-    height: '18px',
-    color: 'color.text.secondary',
-  },
 });
 
 const input = css({
@@ -115,45 +90,12 @@ const input = css({
   },
 });
 
-const helperText = css({
-  textStyle: 'caption',
-  color: 'color.text.secondary',
-  margin: '0',
-});
-
 const errorText = css({
   textStyle: 'caption',
   color: 'red.600',
   marginTop: '1',
   marginX: '0',
   marginBottom: '0',
-});
-
-const emailSection = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '2',
-  padding: '5',
-  background: 'color.background.secondary',
-  borderRadius: 'radius.lg',
-  border: '1px solid',
-  borderColor: 'color.border.light',
-});
-
-const emailSectionTitle = css({
-  textStyle: 'bodySmall',
-  fontWeight: 'medium',
-  color: 'color.text.primary',
-  margin: '0',
-  '@media (min-width: 768px)': {
-    textStyle: 'body',
-  },
-});
-
-const emailSectionDesc = css({
-  textStyle: 'caption',
-  color: 'color.text.secondary',
-  margin: '0',
 });
 
 const infoBox = css({
@@ -282,15 +224,6 @@ const button = cva({
       },
     },
   },
-});
-
-const loadingSpinner = css({
-  width: '16px',
-  height: '16px',
-  border: '2px solid transparent',
-  borderTop: '2px solid white',
-  borderRadius: 'radius.circle',
-  animation: 'spin 1s linear infinite',
 });
 
 interface ArtistSubmissionFormProps {

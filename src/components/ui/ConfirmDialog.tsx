@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Description, Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { XMarkIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import { css, cva } from '@/styled-system/css';
+import { whiteSpinner14 as spinner } from '@/components/ui/spinnerStyles';
 
 // ─── CSS ──────────────────────────────────────────────────────────────────────
 
@@ -155,16 +156,6 @@ const dialogBtn = cva({
       },
     },
   },
-});
-
-const spinner = css({
-  width: '14px',
-  height: '14px',
-  border: '2px solid transparent',
-  borderTopColor: 'white',
-  borderRadius: 'radius.circle',
-  animation: 'spin 1s linear infinite',
-  flexShrink: 0,
 });
 
 // ─── Interface ────────────────────────────────────────────────────────────────
