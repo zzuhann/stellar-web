@@ -15,7 +15,8 @@ export default function AboutSearchButton({ className }: { className: string }) 
       href="/"
       className={className}
       aria-haspopup="dialog"
-      onClick={(e) => {
+      // onNavigate (not onClick) leaves Cmd/Ctrl+click opening / in a new tab
+      onNavigate={(e) => {
         e.preventDefault();
         open('about_page', linkRef);
       }}
