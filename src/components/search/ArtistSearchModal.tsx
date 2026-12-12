@@ -263,10 +263,13 @@ export default function ArtistSearchModal({
 
   // Per modal session: focus once and reset dedupe, never on uid changes while open
   useEffect(() => {
-    if (!isOpen) return;
+    // Reset on close, not on open: StrictMode re-runs the open effect and would re-arm the event
+    if (!isOpen) {
+      sentOpenEventRef.current = false;
+      return;
+    }
     searchInputRef.current?.focus();
     sentSearchTermsRef.current.clear();
-    sentOpenEventRef.current = false;
   }, [isOpen]);
 
   // One search_artist per open, sent once auth has resolved so a logged-in user isn't recorded as anonymous

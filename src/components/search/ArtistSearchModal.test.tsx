@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createRef, useState } from 'react';
+import { StrictMode, createRef, useState } from 'react';
 import ArtistSearchModal from './ArtistSearchModal';
 
 const push = vi.fn();
@@ -208,6 +208,21 @@ describe('ArtistSearchModal', () => {
     expect(searchEvents()).toEqual([
       ['event', 'search', expect.objectContaining({ search_term: 'winter', result_count: 2 })],
     ]);
+  });
+
+  it('fires search_artist once under StrictMode, and again after a reopen', () => {
+    const modal = (isOpen: boolean) => (
+      <StrictMode>
+        <ArtistSearchModal isOpen={isOpen} onClose={vi.fn()} entryPoint="header" />
+      </StrictMode>
+    );
+    const opens = () => sendGAEvent.mock.calls.filter((call) => call[1] === 'search_artist');
+    const { rerender } = render(modal(true));
+    expect(opens()).toHaveLength(1);
+
+    rerender(modal(false));
+    rerender(modal(true));
+    expect(opens()).toHaveLength(2);
   });
 
   it('waits for auth to resolve, then fires search_artist once with the real uid and keeps focus', () => {
