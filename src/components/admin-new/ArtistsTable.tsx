@@ -5,8 +5,7 @@ import { useRouter } from 'next/navigation';
 import { PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { css, cva } from '@/styled-system/css';
 import Skeleton from '@/components/ui/Skeleton';
-import type { AdminPagination } from '@/lib/api';
-import type { Artist } from '@/types';
+import type { Artist, Pagination } from '@/types';
 import { formatBirthdayFull } from '@/utils/birthdayHelpers';
 import {
   tableWrapper,
@@ -315,7 +314,7 @@ interface ArtistsTableProps {
   onDelete: (artist: Artist) => void;
   onBatchDelete: (ids: string[]) => Promise<void>;
   refetch: () => void;
-  pagination: AdminPagination | undefined;
+  pagination: Pagination | undefined;
   onPageChange: (page: number) => void;
 }
 

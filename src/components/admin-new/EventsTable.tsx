@@ -4,8 +4,7 @@ import { useRouter } from 'next/navigation';
 import { PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { css, cva } from '@/styled-system/css';
 import Skeleton from '@/components/ui/Skeleton';
-import type { AdminPagination } from '@/lib/api';
-import type { CoffeeEvent } from '@/types';
+import type { CoffeeEvent, Pagination } from '@/types';
 import {
   tableWrapper,
   table,
@@ -179,7 +178,7 @@ interface EventsTableProps {
   onClearSearch: () => void;
   onDelete: (event: CoffeeEvent) => void;
   refetch: () => void;
-  pagination: AdminPagination | undefined;
+  pagination: Pagination | undefined;
   onPageChange: (page: number) => void;
 }
 

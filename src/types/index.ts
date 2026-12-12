@@ -50,11 +50,7 @@ export interface CoffeeEvent {
     start: FirebaseTimestamp;
     end: FirebaseTimestamp;
   };
-  socialMedia: {
-    instagram?: string;
-    x?: string; // X (前 Twitter)
-    threads?: string;
-  };
+  socialMedia: EventSocialMedia;
   mainImage?: string; // 主要圖片 URL
   detailImage?: string[]; // 詳細圖片 URL
   status: 'pending' | 'approved' | 'rejected';
@@ -108,12 +104,17 @@ export interface UpdateUserRequest {
   displayName?: string;
 }
 
-// API 回應型別
-export interface ApiResponse<T = unknown> {
-  success: boolean;
-  data?: T;
-  message?: string;
-  error?: string;
+export interface EventSocialMedia {
+  instagram?: string;
+  x?: string; // X (前 Twitter)
+  threads?: string;
+}
+
+export interface Pagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
 }
 
 // GET /events 回傳的活動項目：datetime 已改為 ISO 8601 字串（跟 /events/map-data 一致）。
@@ -129,12 +130,7 @@ export type EventListItem = Omit<CoffeeEvent, 'datetime'> & {
 // Events API 回應格式
 export interface EventsResponse {
   events: EventListItem[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
+  pagination: Pagination;
   filters: {
     search?: string;
     artistId?: string;
@@ -204,12 +200,7 @@ export interface CreateEventRequest {
     start: FirebaseTimestamp;
     end: FirebaseTimestamp;
   };
-  socialMedia?: {
-    // 可選
-    instagram?: string;
-    x?: string;
-    threads?: string;
-  };
+  socialMedia?: EventSocialMedia;
   mainImage?: string; // 主要圖片 URL
   detailImage?: string[]; // 詳細圖片 URL
   submitterEmail?: string; // 匿名用戶可選填的 email
@@ -263,11 +254,7 @@ export interface UpdateEventRequest {
     start: FirebaseTimestamp;
     end: FirebaseTimestamp;
   };
-  socialMedia?: {
-    instagram?: string;
-    x?: string;
-    threads?: string;
-  };
+  socialMedia?: EventSocialMedia;
   mainImage?: string;
   detailImage?: string[];
   // null 代表清除整個預約資訊
@@ -302,12 +289,7 @@ export interface FavoritesResponse {
     favorite: UserFavorite;
     event: CoffeeEvent;
   }>;
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
+  pagination: Pagination;
 }
 
 // 檢查收藏狀態回應
@@ -322,23 +304,16 @@ export interface UserSubmissionResourceSummary {
   approved: number;
 }
 
-export interface UserSubmissionsPagination {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}
-
 export interface UserSubmissionsEventsResponse {
   events: CoffeeEvent[];
   summary: UserSubmissionResourceSummary;
-  pagination: UserSubmissionsPagination;
+  pagination: Pagination;
 }
 
 export interface UserSubmissionsArtistsResponse {
   artists: Artist[];
   summary: UserSubmissionResourceSummary;
-  pagination: UserSubmissionsPagination;
+  pagination: Pagination;
 }
 
 // Backend computes this in Taipei time after reading cache (venue-tags design-backend §5)
@@ -444,43 +419,27 @@ export interface VenueSubmissionRecord {
   confirmedAt: FirebaseTimestamp | string | null;
 }
 
-export interface VenueDetail {
-  id: string;
-  name: string;
-  address: string;
-  region: string;
-  lat: number;
-  lng: number;
+export interface VenueSocialMedia {
+  threads?: string;
+  instagram?: string;
+  line?: string;
+}
+
+export interface VenueDetail extends Venue {
   placeId: string;
-  nearestMrt: string | null;
-  mrtWalkMinutes: number | null;
-  capacityRange: CapacityRange | null;
-  eventCount: number;
-  coverPhoto: string | null;
   description: string;
   otherPhotos: string[];
   hostTags: string[];
-  status: 'active' | 'inactive' | 'pending' | 'rejected';
-  socialMedia?: {
-    threads?: string;
-    instagram?: string;
-    line?: string;
-  };
   preferredContact?: 'instagram' | 'threads' | 'line' | 'form' | 'other';
   contactUrl?: string;
   bookingFormUrl?: string | null;
-  // venue-tags fields; optional so pre-deploy responses and old fixtures still type-check
-  tags?: VenueTag[];
   sourceLinks?: string[];
   equipmentNote?: string;
   infoUpdatedOn?: string | null;
   // Admin detail only; never returned by public endpoints
   calendarUrl?: string | null;
-  // null = venue never saved transit stops yet; [] = cleared (design-backend §10.5)
-  transitStops?: TransitStop[] | null;
   // Admin detail only; absent for admin-created and legacy venues
   submission?: VenueSubmissionRecord;
-  updatedAt?: FirebaseTimestamp | string;
   events: VenueEventCard[];
 }
 
@@ -542,11 +501,7 @@ export interface Venue {
   // null = never saved (fall back to nearestMrt); [] = cleared (design-backend §10.5)
   transitStops?: TransitStop[] | null;
   status: 'active' | 'inactive' | 'pending' | 'rejected';
-  socialMedia?: {
-    threads?: string;
-    instagram?: string;
-    line?: string;
-  };
+  socialMedia?: VenueSocialMedia;
   createdAt?: FirebaseTimestamp | string;
   updatedAt?: FirebaseTimestamp | string;
 }
@@ -586,11 +541,7 @@ export interface UpdateVenueData {
   hostTags?: string[];
   coverPhoto?: string;
   status?: 'active' | 'inactive' | 'pending' | 'rejected';
-  socialMedia?: {
-    threads?: string;
-    instagram?: string;
-    line?: string;
-  };
+  socialMedia?: VenueSocialMedia;
   preferredContact?: 'instagram' | 'threads' | 'line' | 'form' | 'other';
   contactUrl?: string;
   bookingFormUrl?: string | null;
@@ -620,11 +571,7 @@ export interface CreateVenueData {
   lat?: number;
   lng?: number;
   placeId?: string;
-  socialMedia?: {
-    threads?: string;
-    instagram?: string;
-    line?: string;
-  };
+  socialMedia?: VenueSocialMedia;
   preferredContact?: 'instagram' | 'threads' | 'line' | 'form' | 'other';
   contactUrl?: string;
   bookingFormUrl?: string;
@@ -671,17 +618,10 @@ export interface VenueFilterParams {
   lng?: number;
 }
 
-export interface VenuesPagination {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}
-
 export interface VenuesResponse {
   venues: Venue[];
   // Absent for sort=random queries (backend does not paginate that mode).
-  pagination?: VenuesPagination;
+  pagination?: Pagination;
 }
 
 // ─── 活動貼文匯入（Phase A，admin-only） ──────────────────────────────────

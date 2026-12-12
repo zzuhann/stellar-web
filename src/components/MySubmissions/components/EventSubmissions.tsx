@@ -8,11 +8,7 @@ import { UseMutationResult } from '@tanstack/react-query';
 import { EyeIcon, PencilIcon, TrashIcon, DocumentDuplicateIcon } from '@heroicons/react/24/outline';
 import SubmissionsPagination from '@/components/ui/SubmissionsPagination';
 import type { DeleteEventVariables } from '../hooks/useDeleteEventMutation';
-import type {
-  CoffeeEvent,
-  UserSubmissionResourceSummary,
-  UserSubmissionsPagination,
-} from '@/types';
+import type { CoffeeEvent, UserSubmissionResourceSummary, Pagination } from '@/types';
 
 const ctaButton = css({
   paddingY: '3',
@@ -58,7 +54,7 @@ const previewableCard = css({
 type EventSubmissionsProps = {
   events: CoffeeEvent[];
   summary: UserSubmissionResourceSummary;
-  pagination: UserSubmissionsPagination;
+  pagination: Pagination;
   currentPage: number;
   onPageChange: (page: number) => void;
   deleteEventMutation: UseMutationResult<void, Error, DeleteEventVariables>;
