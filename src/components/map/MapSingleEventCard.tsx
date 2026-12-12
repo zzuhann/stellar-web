@@ -10,6 +10,7 @@ import { CalendarIcon, MapPinIcon, XMarkIcon } from '@heroicons/react/24/outline
 import { useAuth } from '@/lib/auth-context';
 import { formatDateRange } from '@/utils';
 import { mapCardSpinner as spinner } from '@/components/ui/spinnerStyles';
+import { navigatingOverlay, placeholderBg } from '@/components/map/mapCardStyles';
 
 const wrapper = css({
   position: 'fixed',
@@ -52,23 +53,6 @@ const imageArea = css({
 
 const imageCss = css({
   objectFit: 'cover',
-});
-
-const placeholderBg = css({
-  position: 'absolute',
-  inset: '0',
-  background: 'linear-gradient(135deg, {colors.stellarBlue.500} 0%, {colors.stellarBlue.200} 100%)',
-});
-
-const navigatingOverlay = css({
-  position: 'absolute',
-  inset: '0',
-  background: 'rgba(255,255,255,0.6)',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  borderRadius: 'inherit',
-  zIndex: '2',
 });
 
 const infoArea = css({

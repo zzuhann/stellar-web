@@ -3,12 +3,13 @@
 import { useState } from 'react';
 import { Popover } from '@headlessui/react';
 import { CalendarIcon } from '@heroicons/react/24/outline';
-import { css, cva } from '@/styled-system/css';
+import { css } from '@/styled-system/css';
 import CalendarView from './CalendarView';
 import { formatDisplayDate, isDisabled } from './utils';
 import YearView from './YearView';
 import MonthView from './MonthView';
 import { getTaipeiToday, taipeiDateStringToLocalDate } from '@/utils';
+import { pickerInput as dateInput, placeholderText } from '@/components/DatePicker/pickerStyles';
 
 interface DatePickerProps {
   value: string;
@@ -24,57 +25,8 @@ const datePickerContainer = css({
   width: '100%',
 });
 
-const dateInput = cva({
-  base: {
-    width: '100%',
-    paddingY: '3',
-    paddingX: '4',
-    border: '1px solid',
-    borderColor: 'color.border.light',
-    borderRadius: 'radius.lg',
-    background: 'color.background.primary',
-    color: 'color.text.primary',
-    textStyle: 'bodySmall',
-    transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    cursor: 'pointer',
-    opacity: '1',
-    '&:hover:not(:disabled)': {
-      borderColor: 'color.border.medium',
-    },
-    '&:focus-visible': {
-      outline: 'none',
-      borderColor: 'color.primary',
-      boxShadow: '0 0 0 3px var(--colors-alpha-primary-10)',
-    },
-    '@media (min-width: 768px)': {
-      padding: '14px 18px',
-      textStyle: 'body',
-    },
-  },
-  variants: {
-    error: {
-      true: {
-        borderColor: 'red.600',
-      },
-    },
-    disabled: {
-      true: {
-        cursor: 'not-allowed',
-        opacity: '0.6',
-      },
-    },
-  },
-});
-
 const dateDisplay = css({
   color: 'color.text.primary',
-});
-
-const placeholderText = css({
-  color: 'color.text.secondary',
 });
 
 const popoverPanel = css({
