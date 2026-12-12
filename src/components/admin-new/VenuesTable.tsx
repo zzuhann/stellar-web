@@ -24,7 +24,7 @@ import {
   statusBadge,
 } from './tableStyles';
 import { AdminTableStates, AdminTablePagination } from './AdminTableFooter';
-import { formatAdminDate } from './adminTableHelpers';
+import { formatAdminDate } from '@/utils/formatAdminDate';
 
 const thCheckbox = css({
   paddingX: '3',

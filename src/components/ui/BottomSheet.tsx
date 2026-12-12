@@ -1,19 +1,12 @@
 import type { ReactNode, Ref } from 'react';
-import { css, cva } from '@/styled-system/css';
+import { css } from '@/styled-system/css';
 
-const overlay = cva({
-  base: {
-    position: 'fixed',
-    inset: '0',
-    zIndex: '200',
-    transition: 'opacity 280ms ease-out',
-  },
-  variants: {
-    tone: {
-      token: { background: 'alpha.black.50' },
-      rgba: { background: 'rgba(0,0,0,0.5)' },
-    },
-  },
+const overlay = css({
+  position: 'fixed',
+  inset: '0',
+  zIndex: '200',
+  transition: 'opacity 280ms ease-out',
+  background: 'alpha.black.50',
 });
 
 const sheet = css({
@@ -46,7 +39,6 @@ interface BottomSheetProps {
   isOpen: boolean;
   onClose: () => void;
   ariaLabel: string;
-  overlayTone: 'token' | 'rgba';
   sheetRef?: Ref<HTMLDivElement>;
   maxHeight?: string;
   // aria-hidden does not stop Tab; inert does
@@ -58,7 +50,6 @@ export default function BottomSheet({
   isOpen,
   onClose,
   ariaLabel,
-  overlayTone,
   sheetRef,
   maxHeight,
   inertWhenClosed = false,
@@ -69,7 +60,7 @@ export default function BottomSheet({
   return (
     <>
       <div
-        className={overlay({ tone: overlayTone })}
+        className={overlay}
         style={{ opacity: isOpen ? 1 : 0, pointerEvents: isOpen ? 'auto' : 'none' }}
         onClick={onClose}
         aria-hidden="true"

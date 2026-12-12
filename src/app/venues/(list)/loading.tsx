@@ -67,8 +67,6 @@ const capacityRow = css({
   '@media (min-width: 768px)': { order: 2, paddingX: '0', marginTop: '0', marginLeft: 'auto' },
 });
 
-// 對齊真實 filterDivider（VenueFilters.tsx）：不設固定 height，改用 alignSelf:
-// 'stretch' 撐滿所在 flex row（capacityRow 裡由 44px 高的 dropdownTrigger 決定）。
 export default function VenuesLoading() {
   return (
     <main id="main-content" className={page}>

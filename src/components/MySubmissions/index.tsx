@@ -23,8 +23,7 @@ import { useQueryStateContext } from '@/hooks/useQueryStateContext';
 import { useMySubmittedArtists, useMySubmittedEvents } from './hooks/useUserSubmissions';
 import useDeleteEventMutation from './hooks/useDeleteEventMutation';
 import { handleApiError } from '@/lib/api';
-import { pageContainer } from '@/components/pageShellStyles';
-import { mainContainer } from '@/components/pageShellStyles';
+import { pageContainer, mainContainer } from '@/components/pageShellStyles';
 
 const pageHeading = css({ srOnly: true });
 

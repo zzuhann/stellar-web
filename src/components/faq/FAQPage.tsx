@@ -9,8 +9,8 @@ import {
   pageContainer,
   staticBodyText as pageDesc,
   emailLink as inlineLink,
+  inner,
 } from '@/components/staticPageStyles';
-import { inner } from '@/components/staticPageStyles';
 
 const pageTitle = css({
   textStyle: 'h2',

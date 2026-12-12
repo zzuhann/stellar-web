@@ -7,9 +7,7 @@ import { css } from '@/styled-system/css';
 import { UserIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { useEffect } from 'react';
 import Loading from '@/components/Loading';
-import { pageContainer } from '@/components/pageShellStyles';
-import { mainContainer } from '@/components/pageShellStyles';
-import { contentWrapper } from '@/components/pageShellStyles';
+import { pageContainer, mainContainer, contentWrapper } from '@/components/pageShellStyles';
 
 interface SettingItem {
   id: string;

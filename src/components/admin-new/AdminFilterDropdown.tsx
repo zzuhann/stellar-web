@@ -126,7 +126,9 @@ export default function AdminFilterDropdown({
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const selected = options.find((o) => o.value === value) ?? options[0];
+  // Only the status filter falls back to its first option
+  const selected =
+    options.find((o) => o.value === value) ?? (variant === 'status' ? options[0] : undefined);
 
   return (
     <div ref={ref} className={dropdownContainer({ variant })}>
@@ -137,7 +139,7 @@ export default function AdminFilterDropdown({
         aria-haspopup="listbox"
         aria-expanded={open}
       >
-        <span>{selected.label}</span>
+        <span>{selected?.label}</span>
         <ChevronDownIcon
           className={css({
             width: '12px',

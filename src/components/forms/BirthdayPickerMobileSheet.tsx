@@ -338,7 +338,6 @@ export default function BirthdayPickerMobileSheet({
       isOpen={isOpen}
       onClose={onClose}
       ariaLabel="選擇生日"
-      overlayTone="token"
       sheetRef={sheetRef}
       maxHeight="90dvh"
       inertWhenClosed

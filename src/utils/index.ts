@@ -46,12 +46,22 @@ export const isValidCalendarDateString = (dateStr: string): boolean => {
   return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
 };
 
-// 回傳 getter：依 Asia/Taipei（非瀏覽器所在時區）取出 Date 的各欄位字串，缺值為 ''
+const taipeiFormatters = new Map<string, Intl.DateTimeFormat>();
+
+// Cached per options so repeated formatting does not rebuild the (costly) Intl formatter
+const getTaipeiFormatter = (options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat => {
+  const key = JSON.stringify(options);
+  let formatter = taipeiFormatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', ...options });
+    taipeiFormatters.set(key, formatter);
+  }
+  return formatter;
+};
+
+// Returns a getter for Date fields in Asia/Taipei (not the browser zone); missing parts are ''
 const taipeiParts = (date: Date, options: Intl.DateTimeFormatOptions) => {
-  const parts = new Intl.DateTimeFormat('zh-TW', {
-    timeZone: 'Asia/Taipei',
-    ...options,
-  }).formatToParts(date);
+  const parts = getTaipeiFormatter(options).formatToParts(date);
   return (type: Intl.DateTimeFormatPartTypes): string =>
     parts.find((part) => part.type === type)?.value ?? '';
 };
@@ -114,13 +124,9 @@ export const formatDateRange = (
 ): string => {
   const formatSingleDate = (date: Date | string): string => {
     const dateObj = typeof date === 'string' ? new Date(date) : date;
-    const formatter = new Intl.DateTimeFormat('zh-TW', {
-      timeZone: 'Asia/Taipei',
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-    });
-    return formatter.format(dateObj);
+    return getTaipeiFormatter({ year: 'numeric', month: 'numeric', day: 'numeric' }).format(
+      dateObj
+    );
   };
 
   const startDateStr = formatSingleDate(startDate);
@@ -211,7 +217,7 @@ const buildGoogleCalendarUrl = ({
     sprop: 'name:STELLAR 台灣生咖地圖',
   });
 
-  // 手動加上第二個 sprop（URLSearchParams 不支援重複 key）
+  // URLSearchParams cannot repeat a key, so the second sprop is appended by hand
   return `https://calendar.google.com/calendar/render?${params.toString()}&sprop=website:https://www.stellar-zone.com/`;
 };
 

@@ -117,8 +117,7 @@ const CalendarView = ({
     month: 'long',
   });
 
-  // min 用 taipeiDateStringToLocalDate 解析成本地 Date 才能跟 lastDayOfPreviousMonth
-  // 比較；new Date(min) 會把 date-only 字串當 UTC 午夜解析，非 UTC+8 環境下可能位移一天
+  // Parse min locally: new Date(date-only) is UTC midnight and can shift a day outside UTC+8
   const lastDayOfPreviousMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 0);
   let isPreviousDisabled = false;
   if (min) {

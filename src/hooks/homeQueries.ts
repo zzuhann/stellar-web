@@ -2,9 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { artistsApi, eventsApi } from '@/lib/api';
 import queryKey from './queryKey';
 
-// Shared by the server prefetch in app/page.tsx and the client hooks in useHomePage; the key and
-// queryFn must stay identical or the dehydrated data is never picked up. gcTime stays client-only
-// because a finite gcTime on the per-request server QueryClient would leave timers behind.
+// Shared by the server prefetch and client hooks (key and queryFn must match); gcTime stays client-only to avoid server timers.
 export const birthdayArtistsQuery = (startDate: string, endDate: string) =>
   queryOptions({
     queryKey: queryKey.birthdayArtists(startDate, endDate),

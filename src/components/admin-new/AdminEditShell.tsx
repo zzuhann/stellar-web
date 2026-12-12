@@ -30,8 +30,7 @@ interface AdminEditShellProps<T> {
   listPath: string;
   notFoundText: string;
   fetchItem: () => Promise<T | null>;
-  // Remove (not invalidate) keeps a quick re-edit from seeding the form with stale data
-  // (artist group names get written back); invalidate keeps old data while refetching
+  // 'remove' drops the cached item so a quick re-edit cannot seed the form with stale data
   editQueryCleanup: 'invalidate' | 'remove';
   renderForm: (item: T, backToList: () => void) => ReactNode;
 }

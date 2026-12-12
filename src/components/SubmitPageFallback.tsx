@@ -32,15 +32,11 @@ const loadingText = css({
   margin: 0,
 });
 
-export default function SubmitPageFallback({
-  hideSpinnerFromAT = false,
-}: {
-  hideSpinnerFromAT?: boolean;
-}) {
+export default function SubmitPageFallback() {
   return (
     <div className={fallbackContainer}>
       <div className={fallbackContent}>
-        <div className={spinner} aria-hidden={hideSpinnerFromAT ? 'true' : undefined} />
+        <div className={spinner} aria-hidden="true" />
         <p className={loadingText}>載入中...</p>
       </div>
     </div>

@@ -1,8 +1,12 @@
 import { css } from '@/styled-system/css';
 import StatCounter from './StatCounter';
 import FadeIn from '@/components/ui/FadeIn';
-import { divider, pageContainer, staticBodyText as heroDesc } from '@/components/staticPageStyles';
-import { inner } from '@/components/staticPageStyles';
+import {
+  divider,
+  pageContainer,
+  staticBodyText as heroDesc,
+  inner,
+} from '@/components/staticPageStyles';
 
 const features = [
   {

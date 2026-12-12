@@ -12,8 +12,8 @@ import {
   pageContainer,
   staticBodyText as bodyText,
   emailLink,
+  inner,
 } from '@/components/staticPageStyles';
-import { inner } from '@/components/staticPageStyles';
 
 // Mirrors stellar contactSchemas.submit
 const NAME_MAX = 100;

@@ -1,7 +1,6 @@
-import { CoffeeEvent } from '@/types';
+import { CoffeeEvent, FirebaseTimestamp } from '@/types';
 import { css, cva } from '@/styled-system/css';
 import { firebaseTimestampToDate, formatEventDate, isHomePath } from '@/utils';
-import { FirebaseTimestamp } from '@/types';
 import { CalendarIcon, MapPinIcon } from '@heroicons/react/24/outline';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';

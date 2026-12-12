@@ -28,7 +28,8 @@ import {
   statusBadge,
 } from './tableStyles';
 import { AdminTableStates, AdminTablePagination } from './AdminTableFooter';
-import { formatAdminDate, REVIEW_STATUS_LABEL } from './adminTableHelpers';
+import { REVIEW_STATUS_LABEL } from './adminTableHelpers';
+import { formatAdminDate } from '@/utils/formatAdminDate';
 
 const th = css({
   paddingX: '3',

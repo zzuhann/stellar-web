@@ -13,7 +13,7 @@ import {
 import { css } from '@/styled-system/css';
 import SwiperBanner from '@/components/SwiperBanner';
 import ModalOverlay from '@/components/ui/ModalOverlay';
-import { InstagramIcon, ThreadsIcon } from '@/components/ui/SocialMediaIcons';
+import SocialHandleRows from '@/components/ui/SocialHandleRows';
 import { useScrollLock } from '@/hooks/useScrollLock';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 import type { CoffeeEvent } from '@/types';
@@ -24,17 +24,6 @@ import {
   isHttpUrl,
   isPastTimestamp,
 } from '@/utils';
-import { parseSocialMediaHandles } from '@/utils/socialMedia';
-
-const SOCIAL_PLATFORMS = [
-  {
-    key: 'instagram',
-    label: 'Instagram',
-    Icon: InstagramIcon,
-    baseUrl: 'https://www.instagram.com/',
-  },
-  { key: 'threads', label: 'Threads', Icon: ThreadsIcon, baseUrl: 'https://www.threads.com/@' },
-] as const;
 
 interface EventPreviewModalProps {
   event: CoffeeEvent;
@@ -336,36 +325,20 @@ export default function EventPreviewModal({ event, isOpen, onClose }: EventPrevi
 
           <h3 className={descriptionTitle}>主辦</h3>
           <div className={eventDetailsSection}>
-            {SOCIAL_PLATFORMS.map(({ key, label, Icon, baseUrl }) => {
-              const handlesValue = event.socialMedia[key];
-              return (
-                handlesValue && (
-                  <div key={key} className={detailItem}>
-                    <div className={detailIcon}>
-                      <Icon size={20} color="var(--color-text-secondary)" aria-hidden="true" />
-                      <span className="sr-only">{label}</span>
-                    </div>
-                    <div className={detailContent}>
-                      <div className={detailValue}>
-                        {parseSocialMediaHandles(handlesValue).map((handle, index, handles) => (
-                          <span key={handle}>
-                            <a
-                              href={`${baseUrl}${handle}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={link}
-                            >
-                              @{handle}
-                            </a>
-                            {index < handles.length - 1 && '、'}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )
-              );
-            })}
+            <SocialHandleRows
+              socialMedia={event.socialMedia}
+              classes={{
+                item: detailItem,
+                icon: detailIcon,
+                content: detailContent,
+                value: detailValue,
+              }}
+              renderLink={(handle, platform, href) => (
+                <a href={href} target="_blank" rel="noopener noreferrer" className={link}>
+                  @{handle}
+                </a>
+              )}
+            />
           </div>
 
           <div className={descriptionSection}>

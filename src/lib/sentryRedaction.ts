@@ -1,4 +1,4 @@
-// Redacts coords (venue distance sort puts lat/lng in request URLs), bodies, credential/IP/location headers and emails from Sentry events; mirror of the backend's sentryRedaction.ts.
+// Strips coords, bodies, credential/IP/location headers and emails from Sentry events; mirrors the backend's sentryRedaction.ts.
 import type { Breadcrumb, Event } from '@sentry/nextjs';
 import { redactCoordsFromQueryString, redactCoordsFromUrl } from './privacyRedaction';
 
@@ -13,7 +13,7 @@ function redactRequestEventData(request: Event['request']): void {
   }
 }
 
-// Span/trace data fields that can carry the request URL or query (checked against the Sentry browser SDK sources, which also set a bare `url`); http.fragment is left out because it never holds app data.
+// Span data keys that can carry the request URL or query (the SDK also sets a bare `url`); http.fragment never holds app data.
 const URL_LIKE_DATA_KEYS = ['url', 'url.full', 'http.url', 'http.target'] as const;
 const QUERY_STRING_DATA_KEYS = ['url.query', 'http.query'] as const;
 
@@ -199,7 +199,7 @@ export function redactSentryEvent<T extends Event>(event: T): T {
   return event;
 }
 
-// xhr/fetch breadcrumbs keep the URL in data.url and history breadcrumbs in data.from/to; all are redacted without assuming they are coord-free.
+// xhr/fetch breadcrumbs use data.url, history ones data.from/to; redact all of them.
 const BREADCRUMB_URL_KEYS = ['url', 'from', 'to'] as const;
 
 /**

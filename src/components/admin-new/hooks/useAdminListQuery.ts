@@ -21,7 +21,7 @@ interface UseAdminListQueryOptions<TItem> {
   fetchPage: (params: AdminListParams) => Promise<{ data: TItem[]; pagination: Pagination }>;
 }
 
-// Shared by the admin list pages: URL-synced status/page/field, a committed (Enter) search term, and the list query
+// Shared admin list state: URL-synced status/page/field plus a search term committed on Enter
 export function useAdminListQuery<TItem>({
   searchFields,
   getQueryKey,

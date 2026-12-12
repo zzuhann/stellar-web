@@ -118,7 +118,7 @@ export default function LoginPromptSheet({
   }, [isOpen, onClose]);
 
   return (
-    <BottomSheet isOpen={isOpen} onClose={onClose} ariaLabel="加入我想去" overlayTone="rgba">
+    <BottomSheet isOpen={isOpen} onClose={onClose} ariaLabel="加入我想去">
       <h2 className={title}>想去這個活動？</h2>
       <p className={description}>登入後可以加入「我想去」，或直接分享給朋友</p>
       <button ref={loginButtonRef} className={primaryButton} onClick={onLoginToFavorite}>

@@ -1,4 +1,4 @@
-// Coords must not reach Sentry; keys are parsed by hand because URLSearchParams decodes malformed percent-encoding leniently, so an undecodable key drops the whole query.
+// Coords must not reach Sentry; keys are parsed by hand because URLSearchParams decodes bad percent-encoding leniently.
 
 const COORD_QUERY_KEYS = new Set(['lat', 'lng']);
 

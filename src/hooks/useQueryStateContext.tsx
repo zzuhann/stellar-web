@@ -76,9 +76,7 @@ export function QueryStateProvider({ children }: { children: ReactNode }) {
     latestParams.current = params;
   }, [params]);
 
-  // Writes to latestParams (the last params written to the URL) rather than reading searchParams:
-  // the router's searchParams lag behind the URL, so a second write before it catches up would
-  // wipe fields the first write already put there.
+  // Builds from latestParams, not searchParams, which lags the URL and would drop fields just written.
   const writeParams = useCallback(
     (updates: Record<string, unknown>) => {
       // 立即更新 pendingOverrides，確保 in-app browser 也能正常 re-render
@@ -123,11 +121,12 @@ export function QueryStateProvider({ children }: { children: ReactNode }) {
       shouldMerge.current = true;
       paramsToMerge.current = {};
 
-      fn(); // Execute all the setState calls
-
-      writeParams({ ...paramsToMerge.current });
-
-      shouldMerge.current = false;
+      try {
+        fn(); // Execute all the setState calls
+        writeParams({ ...paramsToMerge.current });
+      } finally {
+        shouldMerge.current = false;
+      }
     },
     [writeParams]
   );

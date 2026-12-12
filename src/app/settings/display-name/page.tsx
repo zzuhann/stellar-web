@@ -12,9 +12,7 @@ import { showToast } from '@/lib/toast';
 import { css } from '@/styled-system/css';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 import Loading from '@/components/Loading';
-import { pageContainer } from '@/components/pageShellStyles';
-import { mainContainer } from '@/components/pageShellStyles';
-import { contentWrapper } from '@/components/pageShellStyles';
+import { pageContainer, mainContainer, contentWrapper } from '@/components/pageShellStyles';
 
 const displayNameSchema = z.object({
   displayName: z

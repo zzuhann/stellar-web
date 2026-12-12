@@ -12,7 +12,7 @@ const SubmitArtistClient = dynamicImport(() => import('./SubmitArtistClient'), {
 export default function SubmitArtistPage() {
   return (
     <div className={pageContainer}>
-      <Suspense fallback={<SubmitPageFallback hideSpinnerFromAT />}>
+      <Suspense fallback={<SubmitPageFallback />}>
         <SubmitArtistClient />
       </Suspense>
     </div>
