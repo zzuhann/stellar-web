@@ -10,7 +10,7 @@ const ArtistSearchModal = dynamic(() => import('./ArtistSearchModal'), {
   loading: () => null,
 });
 
-// Mounted once at layout level so header/TopArtistsSection/SearchSection share this single modal instance instead of each owning their own.
+// Mounted once at layout level so every entry point shares this single modal instance instead of each owning their own.
 export default function GlobalSearchModal() {
   const isOpen = useSearchModalStore((state) => state.isOpen);
   const entryPoint = useSearchModalStore((state) => state.entryPoint);

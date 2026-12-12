@@ -202,14 +202,14 @@
 
 開啟搜尋框，當使用者點擊搜尋按鈕開啟 modal 時觸發。
 
-| 參數        | 值                                          |
-| ----------- | ------------------------------------------- |
-| event_page  | 觸發當下實際頁面路徑（`usePathname()`）     |
-| user_id     | 用戶 UID                                    |
-| content_id  | -                                           |
-| entry_point | `header` / `top_artists` / `search_section` |
+| 參數        | 值                                                                                |
+| ----------- | --------------------------------------------------------------------------------- |
+| event_page  | 觸發當下實際頁面路徑（`usePathname()`）                                           |
+| user_id     | 用戶 UID                                                                          |
+| content_id  | -                                                                                 |
+| entry_point | `header` / `top_artists` / `search_section` / `submit_artist_page` / `about_page` |
 
-**實作位置：** `src/components/search/ArtistSearchModal.tsx`（開啟 modal 的 `useEffect`）。`entry_point` 由呼叫端（`HeaderSearchButton` / `TopArtistsSection` / `SearchSection`）經 `useSearchModalStore` 傳入，同一次 modal session 內與 `click_artist` 的值一致。
+**實作位置：** `src/components/search/ArtistSearchModal.tsx`（開啟 modal 的 `useEffect`）。`entry_point` 由呼叫端（`HeaderSearchButton` / `TopArtistsSection` / `SearchSection` / `ArtistSearchEntryButton` / `AboutSearchButton`）經 `useSearchModalStore` 傳入，同一次 modal session 內與 `click_artist` 的值一致。
 
 ### search
 
