@@ -1,24 +1,22 @@
 'use client';
 
-import { useRef } from 'react';
 import Link from 'next/link';
-import { useSearchModalStore } from '@/store/useSearchModalStore';
+import useSearchModalTrigger from '@/hooks/useSearchModalTrigger';
 
 // A real link to the homepage search, upgraded to open the modal once hydrated (no-JS and crawlers keep the link).
 export default function AboutSearchButton({ className }: { className: string }) {
-  const linkRef = useRef<HTMLAnchorElement>(null);
-  const open = useSearchModalStore((state) => state.open);
+  const { ref, openSearch } = useSearchModalTrigger<HTMLAnchorElement>('about_page');
 
   return (
     <Link
-      ref={linkRef}
+      ref={ref}
       href="/"
       className={className}
       aria-haspopup="dialog"
       // onNavigate (not onClick) leaves Cmd/Ctrl+click opening / in a new tab
       onNavigate={(e) => {
         e.preventDefault();
-        open('about_page', linkRef);
+        openSearch();
       }}
     >
       馬上搜尋
