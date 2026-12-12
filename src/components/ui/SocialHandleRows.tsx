@@ -16,7 +16,7 @@ export default function SocialHandleRows({
   classes,
   renderLink,
 }: SocialHandleRowsProps) {
-  return SOCIAL_PLATFORMS.map(({ key, label, baseUrl }) => {
+  return SOCIAL_PLATFORMS.map(({ key, label, toUrl }) => {
     const value = socialMedia[key];
     const Icon = ICONS[key];
     return (
@@ -30,7 +30,7 @@ export default function SocialHandleRows({
             <div className={classes.value}>
               {parseSocialMediaHandles(value).map((handle, index, handles) => (
                 <span key={handle}>
-                  {renderLink(handle, key, `${baseUrl}${handle}`)}
+                  {renderLink(handle, key, toUrl(handle))}
                   {index < handles.length - 1 && '、'}
                 </span>
               ))}

@@ -21,6 +21,6 @@ export const instagramUrl = (handle: string) => `https://www.instagram.com/${han
 export const threadsUrl = (handle: string) => `https://www.threads.com/@${handle}`;
 
 export const SOCIAL_PLATFORMS = [
-  { key: 'instagram', label: 'Instagram', baseUrl: 'https://www.instagram.com/' },
-  { key: 'threads', label: 'Threads', baseUrl: 'https://www.threads.com/@' },
+  { key: 'instagram', label: 'Instagram', toUrl: instagramUrl },
+  { key: 'threads', label: 'Threads', toUrl: threadsUrl },
 ] as const;

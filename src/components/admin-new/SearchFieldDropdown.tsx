@@ -26,6 +26,7 @@ export default function SearchFieldDropdown({ value, onChange, labels }: SearchF
       variant="field"
       value={value}
       onChange={(v) => onChange(v as SearchField)}
+      triggerLabel={resolvedLabels[value]}
       options={FIELDS.map((field) => ({ value: field, label: resolvedLabels[field] }))}
     />
   );

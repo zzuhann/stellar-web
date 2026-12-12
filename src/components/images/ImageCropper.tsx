@@ -6,7 +6,7 @@ import type { Area } from 'react-easy-crop';
 import 'react-easy-crop/react-easy-crop.css';
 import { useScrollLock } from '@/hooks/useScrollLock';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
-import ModalOverlay from '@/components/ui/ModalOverlay';
+import ModalOverlay from './ModalOverlay';
 import { css, cva } from '@/styled-system/css';
 
 const modalContainer = css({
@@ -232,7 +232,7 @@ export default function ImageCropper({
   const focusTrapRef = useFocusTrap<HTMLDivElement>(true);
 
   return (
-    <ModalOverlay isOpen zIndex={50} padding="16px">
+    <ModalOverlay>
       <div
         ref={focusTrapRef}
         className={modalContainer}

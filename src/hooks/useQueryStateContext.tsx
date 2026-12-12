@@ -12,9 +12,16 @@ import {
 } from 'react';
 import { useSearchParams, usePathname } from 'next/navigation';
 
+export type RouterMethod = 'replace' | 'push';
+
+export interface SetQueryStateOptions {
+  pathname?: string;
+  method?: RouterMethod;
+}
+
 export interface QueryStateContextValue {
-  setState: (key: string, value: unknown) => void;
-  mergeUpdates: (fn: () => void) => void;
+  setState: (key: string, value: unknown, options?: SetQueryStateOptions) => void;
+  mergeUpdates: (fn: () => void, method?: RouterMethod) => void;
   params: Record<string, string>;
 }
 
@@ -31,6 +38,9 @@ function stringifyValue(value: unknown): string {
     const month = String(value.getMonth() + 1).padStart(2, '0');
     const day = String(value.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
+  }
+  if (typeof value === 'object') {
+    return JSON.stringify(value);
   }
   return String(value);
 }
@@ -78,7 +88,11 @@ export function QueryStateProvider({ children }: { children: ReactNode }) {
 
   // Builds from latestParams, not searchParams, which lags the URL and would drop fields just written.
   const writeParams = useCallback(
-    (updates: Record<string, unknown>) => {
+    (
+      updates: Record<string, unknown>,
+      method: RouterMethod = 'replace',
+      targetPathname: string = pathname
+    ) => {
       // 立即更新 pendingOverrides，確保 in-app browser 也能正常 re-render
       setPendingOverrides((prev) => {
         const next = { ...prev };
@@ -98,32 +112,32 @@ export function QueryStateProvider({ children }: { children: ReactNode }) {
       });
 
       const search = current.toString();
-      const newUrl = search ? `${pathname}?${search}` : pathname;
+      const newUrl = search ? `${targetPathname}?${search}` : targetPathname;
       latestParams.current = Object.fromEntries(current);
-      window.history.replaceState(null, '', newUrl);
+      window.history[method === 'push' ? 'pushState' : 'replaceState'](null, '', newUrl);
     },
     [pathname]
   );
 
   const setState: QueryStateContextValue['setState'] = useCallback(
-    (key, value) => {
+    (key, value, { pathname: optionPathname, method = 'replace' } = {}) => {
       if (shouldMerge.current) {
         paramsToMerge.current[key] = value;
         return;
       }
-      writeParams({ [key]: value });
+      writeParams({ [key]: value }, method, optionPathname);
     },
     [writeParams]
   );
 
   const mergeUpdates: QueryStateContextValue['mergeUpdates'] = useCallback(
-    (fn) => {
+    (fn, method = 'replace') => {
       shouldMerge.current = true;
       paramsToMerge.current = {};
 
       try {
         fn(); // Execute all the setState calls
-        writeParams({ ...paramsToMerge.current });
+        writeParams({ ...paramsToMerge.current }, method);
       } finally {
         shouldMerge.current = false;
       }

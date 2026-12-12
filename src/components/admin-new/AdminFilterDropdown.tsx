@@ -53,6 +53,11 @@ const dropdownTrigger = cva({
   },
 });
 
+const chevron = cva({
+  base: { width: '12px', height: '12px', transition: 'transform 0.15s ease' },
+  variants: { open: { true: { transform: 'rotate(180deg)' } } },
+});
+
 const dropdownMenu = css({
   position: 'absolute',
   top: 'calc(100% + 4px)',
@@ -107,6 +112,8 @@ interface AdminFilterDropdownProps {
   value: string;
   onChange: (v: string) => void;
   options: FilterOption[];
+  // Overrides the trigger text (the search field resolves it by key, so unknown values show nothing)
+  triggerLabel?: string;
 }
 
 export default function AdminFilterDropdown({
@@ -114,6 +121,7 @@ export default function AdminFilterDropdown({
   value,
   onChange,
   options,
+  triggerLabel,
 }: AdminFilterDropdownProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -139,16 +147,8 @@ export default function AdminFilterDropdown({
         aria-haspopup="listbox"
         aria-expanded={open}
       >
-        <span>{selected?.label}</span>
-        <ChevronDownIcon
-          className={css({
-            width: '12px',
-            height: '12px',
-            transition: 'transform 0.15s ease',
-            ...(open ? { transform: 'rotate(180deg)' } : {}),
-          })}
-          aria-hidden="true"
-        />
+        <span>{triggerLabel ?? selected?.label}</span>
+        <ChevronDownIcon className={chevron({ open })} aria-hidden="true" />
       </button>
       {open && (
         <div className={dropdownMenu} role="listbox">

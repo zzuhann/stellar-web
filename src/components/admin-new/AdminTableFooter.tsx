@@ -1,3 +1,5 @@
+'use client';
+
 import type { ReactNode } from 'react';
 import type { Pagination } from '@/types';
 import {
@@ -73,7 +75,7 @@ export function AdminTablePagination({
   pagination,
   onPageChange,
 }: AdminTablePaginationProps) {
-  if (isLoading || isError || !pagination || pagination.totalPages <= 1) return null;
+  if (isLoading || isError || !pagination || !(pagination.totalPages > 1)) return null;
 
   return (
     <div className={paginationBar}>
