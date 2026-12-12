@@ -1,16 +1,16 @@
 'use client';
 
-import { useState, Suspense } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { MagnifyingGlassIcon, PlusIcon } from '@heroicons/react/24/outline';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { PlusIcon } from '@heroicons/react/24/outline';
 import { css } from '@/styled-system/css';
-import { useQueryState, parseAsInt } from '@/hooks/useQueryState';
-import { QueryStateProvider, useQueryStateContext } from '@/hooks/useQueryStateContext';
 import { adminApi, venueApi, handleApiError } from '@/lib/api';
 import { revalidatePublicPages } from '@/lib/revalidate';
 import queryKey from '@/hooks/queryKey';
-import AdminSidebar from '@/components/admin-new/AdminSidebar';
+import AdminListLayout, { AdminListProviders } from '@/components/admin-new/AdminListShell';
+import AdminSearchBar from '@/components/admin-new/AdminSearchBar';
+import { useAdminListQuery } from '@/components/admin-new/hooks/useAdminListQuery';
 import StatusDropdown from '@/components/admin-new/StatusDropdown';
 import VenuesTable from '@/components/admin-new/VenuesTable';
 import VenueBatchActionBar, {
@@ -19,16 +19,7 @@ import VenueBatchActionBar, {
 import { useVenueBatchMutation } from '@/components/admin-new/hooks/useVenueBatchMutation';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import type { Venue } from '@/types';
-import {
-  pageWrapper,
-  mainContent,
-  topBar,
-  pageTitle,
-  controlRow,
-  searchWrapper,
-  searchIcon,
-  searchInputStyle,
-} from '@/components/admin-new/listPageStyles';
+import { pageTitle } from '@/components/admin-new/listPageStyles';
 
 const titleRow = css({
   display: 'flex',
@@ -95,35 +86,20 @@ const VENUE_STATUS_OPTIONS = [
 // ─── Inner page ───────────────────────────────────────────────────────────────
 
 function AdminVenuesInner() {
-  const { mergeUpdates } = useQueryStateContext();
   const queryClient = useQueryClient();
 
-  const [searchInput, setSearchInput] = useState('');
-  const [committedSearch, setCommittedSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useQueryState('status', { defaultValue: '' });
-  const [page, setPage] = useQueryState('page', { parse: parseAsInt, defaultValue: 1 });
+  const list = useAdminListQuery<Venue>({
+    searchFields: false,
+    getQueryKey: queryKey.adminVenues,
+    fetchPage: (params) => adminApi.getVenues(params).then((r) => r.data),
+  });
+  const { items: venues, committedSearch } = list;
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [batchAction, setBatchAction] = useState<VenueBatchAction | null>(null);
   const [batchError, setBatchError] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Venue | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-
-  const params = {
-    search: committedSearch || undefined,
-    status: statusFilter || undefined,
-    page: page ?? 1,
-    limit: 20,
-  };
-
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: queryKey.adminVenues(params),
-    queryFn: () => adminApi.getVenues(params).then((r) => r.data),
-    staleTime: 10 * 60 * 1000,
-  });
-
-  const venues = data?.data ?? [];
-  const pagination = data?.pagination;
 
   // ─── Batch action mutation ─────────────────────────────────────────────────
 
@@ -147,25 +123,6 @@ function AdminVenuesInner() {
   });
 
   // ─── Handlers ─────────────────────────────────────────────────────────────
-
-  function handlePageChange(next: number) {
-    setPage(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function handleStatusChange(v: string) {
-    mergeUpdates(() => {
-      setStatusFilter(v || null);
-      setPage(1);
-    });
-  }
-
-  function handleSearchCommit() {
-    setCommittedSearch(searchInput);
-    mergeUpdates(() => {
-      setPage(1);
-    });
-  }
 
   function handleToggleSelect(id: string) {
     setSelectedIds((prev) => {
@@ -204,112 +161,107 @@ function AdminVenuesInner() {
     : '目前沒有任何場地';
 
   return (
-    <div className={pageWrapper}>
-      <AdminSidebar />
-
-      <main className={mainContent}>
-        <div className={topBar}>
-          <div className={titleRow}>
-            <h1 className={pageTitle}>場地列表</h1>
-            <Link href="/admin-new/venues/new" className={addBtn}>
-              <PlusIcon aria-hidden="true" />
-              新增場地
-            </Link>
-          </div>
-          <div className={controlRow}>
-            <div className={searchWrapper}>
-              <MagnifyingGlassIcon className={searchIcon} aria-hidden="true" />
-              <input
-                type="search"
-                className={searchInputStyle}
-                placeholder="搜尋場地名稱"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSearchCommit()}
-                aria-label="搜尋場地名稱"
-              />
-            </div>
-            <StatusDropdown
-              value={statusFilter ?? ''}
-              onChange={handleStatusChange}
-              options={VENUE_STATUS_OPTIONS}
-            />
-          </div>
+    <AdminListLayout
+      heading={
+        <div className={titleRow}>
+          <h1 className={pageTitle}>場地列表</h1>
+          <Link href="/admin-new/venues/new" className={addBtn}>
+            <PlusIcon aria-hidden="true" />
+            新增場地
+          </Link>
         </div>
+      }
+      controls={
+        <>
+          <AdminSearchBar
+            value={list.searchInput}
+            onChange={list.setSearchInput}
+            onCommit={list.handleSearchCommit}
+            placeholder="搜尋場地名稱"
+            ariaLabel="搜尋場地名稱"
+          />
+          <StatusDropdown
+            value={list.statusFilter}
+            onChange={list.handleStatusChange}
+            options={VENUE_STATUS_OPTIONS}
+          />
+        </>
+      }
+      dialogs={
+        <>
+          <ConfirmDialog
+            open={batchAction !== null}
+            title={batchAction ? BATCH_DIALOG_CONFIG[batchAction].title : ''}
+            description={
+              batchAction ? BATCH_DIALOG_CONFIG[batchAction].description(selectedIds.size) : ''
+            }
+            confirmLabel="確認"
+            confirmVariant={
+              batchAction ? BATCH_DIALOG_CONFIG[batchAction].confirmVariant : 'primary'
+            }
+            onConfirm={() => {
+              if (batchAction)
+                batchMutation.mutate(batchAction, {
+                  onSuccess: () => {
+                    setSelectedIds(new Set());
+                    setBatchAction(null);
+                    setBatchError(null);
+                  },
+                });
+            }}
+            onClose={() => {
+              setBatchAction(null);
+              setBatchError(null);
+            }}
+            isLoading={batchMutation.isPending}
+            error={batchError}
+          />
 
-        <VenueBatchActionBar
-          selectedVenues={selectedVenues}
-          onClearSelection={() => setSelectedIds(new Set())}
-          onBatchAction={(action) => setBatchAction(action)}
-          isLoading={batchMutation.isPending}
-        />
-
-        <VenuesTable
-          venues={venues}
-          isLoading={isLoading}
-          isError={isError}
-          emptyMessage={emptyMessage}
-          debouncedSearch={committedSearch}
-          onClearSearch={() => {
-            setSearchInput('');
-            setCommittedSearch('');
-          }}
-          onDelete={(venue) => {
-            setDeleteError(null);
-            setDeleteTarget(venue);
-          }}
-          refetch={refetch}
-          pagination={pagination}
-          onPageChange={handlePageChange}
-          selectedIds={selectedIds}
-          onToggleSelect={handleToggleSelect}
-          onToggleSelectAll={handleToggleSelectAll}
-          isBatchLoading={batchMutation.isPending}
-        />
-      </main>
-
-      <ConfirmDialog
-        open={batchAction !== null}
-        title={batchAction ? BATCH_DIALOG_CONFIG[batchAction].title : ''}
-        description={
-          batchAction ? BATCH_DIALOG_CONFIG[batchAction].description(selectedIds.size) : ''
-        }
-        confirmLabel="確認"
-        confirmVariant={batchAction ? BATCH_DIALOG_CONFIG[batchAction].confirmVariant : 'primary'}
-        onConfirm={() => {
-          if (batchAction)
-            batchMutation.mutate(batchAction, {
-              onSuccess: () => {
-                setSelectedIds(new Set());
-                setBatchAction(null);
-                setBatchError(null);
-              },
-            });
-        }}
-        onClose={() => {
-          setBatchAction(null);
-          setBatchError(null);
-        }}
+          <ConfirmDialog
+            open={deleteTarget !== null}
+            title="確認永久刪除場地？"
+            description="此操作無法復原。場地資料將從系統中完全移除。若該場地有關聯的活動紀錄，系統將拒絕刪除。"
+            confirmLabel="永久刪除"
+            onConfirm={() => {
+              if (deleteTarget) deleteMutation.mutate(deleteTarget.id);
+            }}
+            onClose={() => {
+              setDeleteTarget(null);
+              setDeleteError(null);
+            }}
+            isLoading={deleteMutation.isPending}
+            error={deleteError}
+          />
+        </>
+      }
+    >
+      <VenueBatchActionBar
+        selectedVenues={selectedVenues}
+        onClearSelection={() => setSelectedIds(new Set())}
+        onBatchAction={(action) => setBatchAction(action)}
         isLoading={batchMutation.isPending}
-        error={batchError}
       />
 
-      <ConfirmDialog
-        open={deleteTarget !== null}
-        title="確認永久刪除場地？"
-        description="此操作無法復原。場地資料將從系統中完全移除。若該場地有關聯的活動紀錄，系統將拒絕刪除。"
-        confirmLabel="永久刪除"
-        onConfirm={() => {
-          if (deleteTarget) deleteMutation.mutate(deleteTarget.id);
-        }}
-        onClose={() => {
-          setDeleteTarget(null);
+      <VenuesTable
+        venues={venues}
+        isLoading={list.isLoading}
+        isError={list.isError}
+        emptyMessage={emptyMessage}
+        debouncedSearch={committedSearch}
+        onClearSearch={list.clearSearch}
+        onDelete={(venue) => {
           setDeleteError(null);
+          setDeleteTarget(venue);
         }}
-        isLoading={deleteMutation.isPending}
-        error={deleteError}
+        refetch={list.refetch}
+        pagination={list.pagination}
+        onPageChange={list.handlePageChange}
+        selectedIds={selectedIds}
+        onToggleSelect={handleToggleSelect}
+        onToggleSelectAll={handleToggleSelectAll}
+        isBatchLoading={batchMutation.isPending}
       />
-    </div>
+    </AdminListLayout>
   );
 }
 
@@ -317,10 +269,8 @@ function AdminVenuesInner() {
 
 export default function AdminVenuesPage() {
   return (
-    <Suspense>
-      <QueryStateProvider>
-        <AdminVenuesInner />
-      </QueryStateProvider>
-    </Suspense>
+    <AdminListProviders>
+      <AdminVenuesInner />
+    </AdminListProviders>
   );
 }

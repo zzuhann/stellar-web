@@ -1,29 +1,18 @@
 'use client';
 
-import { useState, Suspense } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
-import { useQueryState, parseAsInt } from '@/hooks/useQueryState';
-import { QueryStateProvider, useQueryStateContext } from '@/hooks/useQueryStateContext';
+import { useState } from 'react';
 import { adminApi } from '@/lib/api';
 import { revalidatePublicPages } from '@/lib/revalidate';
 import queryKey from '@/hooks/queryKey';
-import AdminSidebar from '@/components/admin-new/AdminSidebar';
+import AdminListLayout, { AdminListProviders } from '@/components/admin-new/AdminListShell';
+import AdminSearchBar from '@/components/admin-new/AdminSearchBar';
+import { useAdminListQuery } from '@/components/admin-new/hooks/useAdminListQuery';
 import StatusDropdown from '@/components/admin-new/StatusDropdown';
 import SearchFieldDropdown, { type SearchField } from '@/components/admin-new/SearchFieldDropdown';
 import DeleteArtistDialog from '@/components/admin-new/DeleteArtistDialog';
 import ArtistsTable from '@/components/admin-new/ArtistsTable';
 import type { Artist } from '@/types';
-import {
-  pageWrapper,
-  mainContent,
-  topBar,
-  pageTitle,
-  controlRow,
-  searchWrapper,
-  searchIcon,
-  searchInputStyle,
-} from '@/components/admin-new/listPageStyles';
+import { pageTitle } from '@/components/admin-new/listPageStyles';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -42,71 +31,19 @@ const EMPTY_MESSAGE_WITH_TERM: Record<SearchField, (term: string) => string> = {
 // ─── Inner page (needs QueryStateProvider) ────────────────────────────────────
 
 function AdminArtistsInner() {
-  const { mergeUpdates } = useQueryStateContext();
-
-  const [searchInput, setSearchInput] = useState('');
-  const [committedSearch, setCommittedSearch] = useState('');
-  const [searchField, setSearchField] = useQueryState<SearchField>('field', {
-    defaultValue: 'name',
+  const list = useAdminListQuery<Artist>({
+    searchFields: true,
+    getQueryKey: queryKey.adminArtists,
+    fetchPage: (params) => adminApi.getArtists(params).then((r) => r.data),
   });
-  const [statusFilter, setStatusFilter] = useQueryState('status', { defaultValue: '' });
-  const [page, setPage] = useQueryState('page', { parse: parseAsInt, defaultValue: 1 });
+  const { field, committedSearch } = list;
 
   const [deleteTarget, setDeleteTarget] = useState<Artist | null>(null);
-
-  const field = searchField ?? 'name';
-  const searchValue = committedSearch || undefined;
-
-  const params = {
-    search: field === 'name' ? searchValue : undefined,
-    slug: field === 'slug' ? searchValue : undefined,
-    id: field === 'id' ? searchValue : undefined,
-    status: statusFilter || undefined,
-    page: page ?? 1,
-    limit: 20,
-  };
-
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: queryKey.adminArtists(params),
-    queryFn: () => adminApi.getArtists(params).then((r) => r.data),
-    staleTime: 10 * 60 * 1000,
-  });
 
   async function handleBatchDelete(ids: string[]) {
     await adminApi.deleteArtistsBatch(ids);
     revalidatePublicPages();
-    refetch();
-  }
-
-  const artists = data?.data ?? [];
-  const pagination = data?.pagination;
-
-  function handlePageChange(next: number) {
-    setPage(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function handleStatusChange(v: string) {
-    mergeUpdates(() => {
-      setStatusFilter(v || null);
-      setPage(1);
-    });
-  }
-
-  function handleFieldChange(v: SearchField) {
-    setSearchInput('');
-    setCommittedSearch('');
-    mergeUpdates(() => {
-      setSearchField(v);
-      setPage(1);
-    });
-  }
-
-  function handleSearchCommit() {
-    setCommittedSearch(searchInput);
-    mergeUpdates(() => {
-      setPage(1);
-    });
+    list.refetch();
   }
 
   const emptyMessage = committedSearch
@@ -114,60 +51,49 @@ function AdminArtistsInner() {
     : '目前沒有任何藝人';
 
   return (
-    <div className={pageWrapper}>
-      <AdminSidebar />
-
-      <main className={mainContent}>
-        <div className={topBar}>
-          <h1 className={pageTitle}>藝人列表</h1>
-          <div className={controlRow}>
-            <SearchFieldDropdown
-              value={field}
-              onChange={handleFieldChange}
-              labels={{ name: '名稱（英文／中文／本名）' }}
-            />
-            <div className={searchWrapper}>
-              <MagnifyingGlassIcon className={searchIcon} aria-hidden="true" />
-              <input
-                type="search"
-                className={searchInputStyle}
-                placeholder={SEARCH_PLACEHOLDER[field]}
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSearchCommit()}
-                aria-label={`以${field === 'name' ? '名稱' : field}搜尋藝人`}
-              />
-            </div>
-            <StatusDropdown value={statusFilter ?? ''} onChange={handleStatusChange} />
-          </div>
-        </div>
-
-        <ArtistsTable
-          artists={artists}
-          isLoading={isLoading}
-          isError={isError}
-          emptyMessage={emptyMessage}
-          debouncedSearch={committedSearch}
-          onClearSearch={() => {
-            setSearchInput('');
-            setCommittedSearch('');
-          }}
-          onDelete={setDeleteTarget}
-          onBatchDelete={handleBatchDelete}
-          refetch={refetch}
-          pagination={pagination}
-          onPageChange={handlePageChange}
-        />
-      </main>
-
-      {deleteTarget && (
-        <DeleteArtistDialog
-          artist={deleteTarget}
-          onClose={() => setDeleteTarget(null)}
-          onSuccess={() => setDeleteTarget(null)}
-        />
-      )}
-    </div>
+    <AdminListLayout
+      heading={<h1 className={pageTitle}>藝人列表</h1>}
+      controls={
+        <>
+          <SearchFieldDropdown
+            value={field}
+            onChange={list.handleFieldChange}
+            labels={{ name: '名稱（英文／中文／本名）' }}
+          />
+          <AdminSearchBar
+            value={list.searchInput}
+            onChange={list.setSearchInput}
+            onCommit={list.handleSearchCommit}
+            placeholder={SEARCH_PLACEHOLDER[field]}
+            ariaLabel={`以${field === 'name' ? '名稱' : field}搜尋藝人`}
+          />
+          <StatusDropdown value={list.statusFilter} onChange={list.handleStatusChange} />
+        </>
+      }
+      dialogs={
+        deleteTarget && (
+          <DeleteArtistDialog
+            artist={deleteTarget}
+            onClose={() => setDeleteTarget(null)}
+            onSuccess={() => setDeleteTarget(null)}
+          />
+        )
+      }
+    >
+      <ArtistsTable
+        artists={list.items}
+        isLoading={list.isLoading}
+        isError={list.isError}
+        emptyMessage={emptyMessage}
+        debouncedSearch={committedSearch}
+        onClearSearch={list.clearSearch}
+        onDelete={setDeleteTarget}
+        onBatchDelete={handleBatchDelete}
+        refetch={list.refetch}
+        pagination={list.pagination}
+        onPageChange={list.handlePageChange}
+      />
+    </AdminListLayout>
   );
 }
 
@@ -175,10 +101,8 @@ function AdminArtistsInner() {
 
 export default function AdminArtistsPage() {
   return (
-    <Suspense>
-      <QueryStateProvider>
-        <AdminArtistsInner />
-      </QueryStateProvider>
-    </Suspense>
+    <AdminListProviders>
+      <AdminArtistsInner />
+    </AdminListProviders>
   );
 }

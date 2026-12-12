@@ -1,30 +1,19 @@
 'use client';
 
-import { useState, Suspense } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import Link from 'next/link';
-import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { css } from '@/styled-system/css';
-import { useQueryState, parseAsInt } from '@/hooks/useQueryState';
-import { QueryStateProvider, useQueryStateContext } from '@/hooks/useQueryStateContext';
 import { adminApi } from '@/lib/api';
 import queryKey from '@/hooks/queryKey';
-import AdminSidebar from '@/components/admin-new/AdminSidebar';
-import DeleteEventDialog from '@/components/admin-new/DeleteEventDialog';
+import AdminListLayout, { AdminListProviders } from '@/components/admin-new/AdminListShell';
+import AdminSearchBar from '@/components/admin-new/AdminSearchBar';
+import { useAdminListQuery } from '@/components/admin-new/hooks/useAdminListQuery';
 import StatusDropdown from '@/components/admin-new/StatusDropdown';
 import SearchFieldDropdown, { type SearchField } from '@/components/admin-new/SearchFieldDropdown';
+import DeleteEventDialog from '@/components/admin-new/DeleteEventDialog';
 import EventsTable from '@/components/admin-new/EventsTable';
 import type { CoffeeEvent } from '@/types';
-import {
-  pageWrapper,
-  mainContent,
-  topBar,
-  pageTitle,
-  controlRow,
-  searchWrapper,
-  searchIcon,
-  searchInputStyle,
-} from '@/components/admin-new/listPageStyles';
+import { pageTitle } from '@/components/admin-new/listPageStyles';
 
 const titleRow = css({
   display: 'flex',
@@ -67,126 +56,65 @@ const EMPTY_MESSAGE_WITH_TERM: Record<SearchField, (term: string) => string> = {
 // ─── Inner page (needs QueryStateProvider) ────────────────────────────────────
 
 function AdminEventsInner() {
-  const { mergeUpdates } = useQueryStateContext();
-
-  const [searchInput, setSearchInput] = useState('');
-  const [committedSearch, setCommittedSearch] = useState('');
-  const [searchField, setSearchField] = useQueryState<SearchField>('field', {
-    defaultValue: 'name',
+  const list = useAdminListQuery<CoffeeEvent>({
+    searchFields: true,
+    getQueryKey: queryKey.adminEvents,
+    fetchPage: (params) => adminApi.getEvents(params).then((r) => r.data),
   });
-  const [statusFilter, setStatusFilter] = useQueryState('status', { defaultValue: '' });
-  const [page, setPage] = useQueryState('page', { parse: parseAsInt, defaultValue: 1 });
+  const { field, committedSearch } = list;
 
   const [deleteTarget, setDeleteTarget] = useState<CoffeeEvent | null>(null);
-
-  const field = searchField ?? 'name';
-  const searchValue = committedSearch || undefined;
-
-  const params = {
-    search: field === 'name' ? searchValue : undefined,
-    slug: field === 'slug' ? searchValue : undefined,
-    id: field === 'id' ? searchValue : undefined,
-    status: statusFilter || undefined,
-    page: page ?? 1,
-    limit: 20,
-  };
-
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: queryKey.adminEvents(params),
-    queryFn: () => adminApi.getEvents(params).then((r) => r.data),
-    staleTime: 10 * 60 * 1000,
-  });
-
-  const events = data?.data ?? [];
-  const pagination = data?.pagination;
-
-  function handlePageChange(next: number) {
-    setPage(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function handleStatusChange(v: string) {
-    mergeUpdates(() => {
-      setStatusFilter(v || null);
-      setPage(1);
-    });
-  }
-
-  function handleFieldChange(v: SearchField) {
-    setSearchInput('');
-    setCommittedSearch('');
-    mergeUpdates(() => {
-      setSearchField(v);
-      setPage(1);
-    });
-  }
-
-  function handleSearchCommit() {
-    setCommittedSearch(searchInput);
-    mergeUpdates(() => {
-      setPage(1);
-    });
-  }
 
   const emptyMessage = committedSearch
     ? EMPTY_MESSAGE_WITH_TERM[field](committedSearch)
     : '目前沒有任何活動';
 
   return (
-    <div className={pageWrapper}>
-      <AdminSidebar />
-
-      <main className={mainContent}>
-        <div className={topBar}>
-          <div className={titleRow}>
-            <h1 className={pageTitle}>活動列表</h1>
-            <Link href="/admin-new/events/import" className={importLinkButton}>
-              貼文匯入
-            </Link>
-          </div>
-          <div className={controlRow}>
-            <SearchFieldDropdown value={field} onChange={handleFieldChange} />
-            <div className={searchWrapper}>
-              <MagnifyingGlassIcon className={searchIcon} aria-hidden="true" />
-              <input
-                type="search"
-                className={searchInputStyle}
-                placeholder={SEARCH_PLACEHOLDER[field]}
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSearchCommit()}
-                aria-label={`以${field === 'name' ? '名稱' : field}搜尋活動`}
-              />
-            </div>
-            <StatusDropdown value={statusFilter ?? ''} onChange={handleStatusChange} />
-          </div>
+    <AdminListLayout
+      heading={
+        <div className={titleRow}>
+          <h1 className={pageTitle}>活動列表</h1>
+          <Link href="/admin-new/events/import" className={importLinkButton}>
+            貼文匯入
+          </Link>
         </div>
-
-        <EventsTable
-          events={events}
-          isLoading={isLoading}
-          isError={isError}
-          emptyMessage={emptyMessage}
-          debouncedSearch={committedSearch}
-          onClearSearch={() => {
-            setSearchInput('');
-            setCommittedSearch('');
-          }}
-          onDelete={setDeleteTarget}
-          refetch={refetch}
-          pagination={pagination}
-          onPageChange={handlePageChange}
-        />
-      </main>
-
-      {deleteTarget && (
-        <DeleteEventDialog
-          event={deleteTarget}
-          onClose={() => setDeleteTarget(null)}
-          onSuccess={() => setDeleteTarget(null)}
-        />
-      )}
-    </div>
+      }
+      controls={
+        <>
+          <SearchFieldDropdown value={field} onChange={list.handleFieldChange} />
+          <AdminSearchBar
+            value={list.searchInput}
+            onChange={list.setSearchInput}
+            onCommit={list.handleSearchCommit}
+            placeholder={SEARCH_PLACEHOLDER[field]}
+            ariaLabel={`以${field === 'name' ? '名稱' : field}搜尋活動`}
+          />
+          <StatusDropdown value={list.statusFilter} onChange={list.handleStatusChange} />
+        </>
+      }
+      dialogs={
+        deleteTarget && (
+          <DeleteEventDialog
+            event={deleteTarget}
+            onClose={() => setDeleteTarget(null)}
+            onSuccess={() => setDeleteTarget(null)}
+          />
+        )
+      }
+    >
+      <EventsTable
+        events={list.items}
+        isLoading={list.isLoading}
+        isError={list.isError}
+        emptyMessage={emptyMessage}
+        debouncedSearch={committedSearch}
+        onClearSearch={list.clearSearch}
+        onDelete={setDeleteTarget}
+        refetch={list.refetch}
+        pagination={list.pagination}
+        onPageChange={list.handlePageChange}
+      />
+    </AdminListLayout>
   );
 }
 
@@ -194,10 +122,8 @@ function AdminEventsInner() {
 
 export default function AdminEventsPage() {
   return (
-    <Suspense>
-      <QueryStateProvider>
-        <AdminEventsInner />
-      </QueryStateProvider>
-    </Suspense>
+    <AdminListProviders>
+      <AdminEventsInner />
+    </AdminListProviders>
   );
 }
