@@ -11,10 +11,9 @@ const subscribe = (callback: () => void) => {
 type FadeInProps = {
   children: React.ReactNode;
   delay?: number;
-  className?: string;
 };
 
-export default function FadeIn({ children, delay = 0, className }: FadeInProps) {
+export default function FadeIn({ children, delay = 0 }: FadeInProps) {
   const reduceMotion = useSyncExternalStore(
     subscribe,
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -45,7 +44,6 @@ export default function FadeIn({ children, delay = 0, className }: FadeInProps) 
   return (
     <div
       ref={ref}
-      className={className}
       style={{
         opacity: visible ? 1 : 0,
         transform: visible ? 'translateY(0)' : 'translateY(16px)',

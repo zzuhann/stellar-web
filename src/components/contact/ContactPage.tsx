@@ -3,8 +3,8 @@
 import { css } from '@/styled-system/css';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useContactMutation } from '@/hooks/useContact';
-import { handleApiError } from '@/lib/api';
+import { useMutation } from '@tanstack/react-query';
+import { contactApi, handleApiError, type ContactRequest } from '@/lib/api';
 import { reportPrefill } from '@/utils/reportLink';
 import { type FormData, type FormErrors, validate } from './validateContact';
 
@@ -205,7 +205,7 @@ export default function ContactPage() {
   const [formData, setFormData] = useState<FormData>({ name: '', email: '', message: '' });
   const [errors, setErrors] = useState<FormErrors>({});
   const [prefill, setPrefill] = useState('');
-  const mutation = useContactMutation();
+  const mutation = useMutation({ mutationFn: (data: ContactRequest) => contactApi.submit(data) });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;

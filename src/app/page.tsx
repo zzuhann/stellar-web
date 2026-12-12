@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/nextjs';
 import { HydrationBoundary, QueryClient, dehydrate } from '@tanstack/react-query';
 import HomePage from '@/components/HomePage';
 import { artistsApi, eventsApi } from '@/lib/api';
@@ -59,22 +58,18 @@ export default async function Home() {
   });
 
   // Await for above-the-fold image URLs to land in HTML
-  try {
-    await Promise.all([
-      queryClient.prefetchQuery({
-        queryKey: queryKey.trendingEvents(10),
-        queryFn: () => eventsApi.getTrending(10),
-        staleTime: 1000 * 60 * 60 * 6,
-      }),
-      queryClient.prefetchQuery({
-        queryKey: queryKey.topArtists(50),
-        queryFn: () => artistsApi.getTop(50),
-        staleTime: 1000 * 60 * 60 * 6,
-      }),
-    ]);
-  } catch (error) {
-    Sentry.captureException(error, { tags: { context: 'homepage_prefetch' } });
-  }
+  await Promise.all([
+    queryClient.prefetchQuery({
+      queryKey: queryKey.trendingEvents(10),
+      queryFn: () => eventsApi.getTrending(10),
+      staleTime: 1000 * 60 * 60 * 6,
+    }),
+    queryClient.prefetchQuery({
+      queryKey: queryKey.topArtists(50),
+      queryFn: () => artistsApi.getTop(50),
+      staleTime: 1000 * 60 * 60 * 6,
+    }),
+  ]);
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

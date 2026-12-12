@@ -96,11 +96,6 @@ export const reservationTimeField = css({
   gap: '1',
 });
 
-export const captionLabel = css({
-  textStyle: 'caption',
-  color: 'color.text.secondary',
-});
-
 export const reservationLabelRow = css({
   display: 'flex',
   alignItems: 'center',

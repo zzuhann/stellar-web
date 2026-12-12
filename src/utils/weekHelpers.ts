@@ -42,13 +42,9 @@ export const getCurrentMonthRange = () => {
   const startDate = new Date(year, month, 1);
   const endDate = new Date(year, month + 1, 0); // 下個月的第0天 = 這個月的最後一天
 
-  const formatDate = (date: Date) => {
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-  };
-
   return {
-    startDate: formatDate(startDate),
-    endDate: formatDate(endDate),
-    today: formatDate(now),
+    startDate: formatDateForAPI(startDate),
+    endDate: formatDateForAPI(endDate),
+    today: formatDateForAPI(now),
   };
 };

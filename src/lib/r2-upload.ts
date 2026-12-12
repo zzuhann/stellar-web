@@ -54,20 +54,6 @@ export async function uploadImageToAPI(
   }
 }
 
-// 檢查服務狀態
-export async function checkImageServiceStatus(): Promise<{ available: boolean; message: string }> {
-  try {
-    const response = await api.get('/images/status');
-
-    return response.data;
-  } catch {
-    return {
-      available: false,
-      message: '服務暫時不可用',
-    };
-  }
-}
-
 // 圖片壓縮功能
 export function compressImage(
   file: File,

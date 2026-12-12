@@ -183,28 +183,6 @@ export interface EventSearchParams {
   checkFavorite?: boolean; // 是否檢查收藏狀態（登入時才有效）
 }
 
-// 地圖相關型別
-export interface MapCenter {
-  lat: number;
-  lng: number;
-  zoom: number;
-}
-
-export interface EventMarker {
-  id: string;
-  title: string;
-  mainImage?: string;
-  location: {
-    name: string;
-    address: string;
-    coordinates: { lat: number; lng: number };
-  };
-  datetime: {
-    start: FirebaseTimestamp;
-    end: FirebaseTimestamp;
-  };
-}
-
 // 建立活動的請求格式
 export interface CreateEventRequest {
   artistIds: string[]; // 必填，藝人ID陣列（支援聯合應援）

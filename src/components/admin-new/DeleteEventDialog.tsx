@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { adminApi } from '@/lib/api';
+import { eventsApi } from '@/lib/api';
 import { revalidatePublicPages } from '@/lib/revalidate';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import type { CoffeeEvent } from '@/types';
@@ -18,7 +18,7 @@ export default function DeleteEventDialog({ event, onClose, onSuccess }: DeleteE
   const queryClient = useQueryClient();
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => adminApi.deleteEvent(id),
+    mutationFn: (id: string) => eventsApi.delete(id),
     onSuccess: () => {
       revalidatePublicPages();
       queryClient.invalidateQueries({ queryKey: ['admin-events'] });

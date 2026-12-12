@@ -58,12 +58,6 @@ export const eventsApi = {
     return response.data;
   },
 
-  // 搜尋活動
-  search: async (params: { query?: string; artistName?: string; location?: string }) => {
-    const response = await api.get<CoffeeEvent[]>('/events/search', { params });
-    return response.data;
-  },
-
   // 取得單一活動詳情
   getById: async (id: string) => {
     try {

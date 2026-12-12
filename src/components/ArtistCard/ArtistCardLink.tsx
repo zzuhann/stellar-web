@@ -8,15 +8,10 @@ import { Artist } from '@/types';
 
 interface ArtistCardLinkProps {
   artist: Artist;
-  ariaLabel?: string;
   onBeforeNavigate?: () => void;
 }
 
-export default function ArtistCardLink({
-  artist,
-  ariaLabel,
-  onBeforeNavigate,
-}: ArtistCardLinkProps) {
+export default function ArtistCardLink({ artist, onBeforeNavigate }: ArtistCardLinkProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -31,7 +26,7 @@ export default function ArtistCardLink({
   return (
     <Link
       href={`/map/${artist.slug ?? artist.id}`}
-      aria-label={ariaLabel ?? `前往 ${artist.stageName} 的生日應援地圖頁面`}
+      aria-label={`前往 ${artist.stageName} 的生日應援地圖頁面`}
       onClick={handleClick}
     >
       <ArtistCard artist={artist} isPending={isPending} />

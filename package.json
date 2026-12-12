@@ -5,7 +5,6 @@
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/update-sw-version.mjs && next build",
-    "benchmark:build": "scripts/benchmark-build.zsh",
     "start": "next start",
     "test": "vitest",
     "test:run": "vitest run",

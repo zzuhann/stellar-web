@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { css } from '@/styled-system/css';
 
+const DURATION = 1500;
+
 type StatCounterProps = {
   target: number;
   suffix?: string;
   label: string;
-  duration?: number;
 };
 
 const wrapper = css({
@@ -29,7 +30,7 @@ const labelStyle = css({
   letterSpacing: '0.05em',
 });
 
-const StatCounter = ({ target, suffix = '', label, duration = 1500 }: StatCounterProps) => {
+const StatCounter = ({ target, suffix = '', label }: StatCounterProps) => {
   const [count, setCount] = useState(0);
   const [started, setStarted] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -62,7 +63,7 @@ const StatCounter = ({ target, suffix = '', label, duration = 1500 }: StatCounte
 
     const animate = (now: number) => {
       const elapsed = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
+      const progress = Math.min(elapsed / DURATION, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
       setCount(Math.round(eased * target));
       if (progress < 1) raf = requestAnimationFrame(animate);
@@ -70,7 +71,7 @@ const StatCounter = ({ target, suffix = '', label, duration = 1500 }: StatCounte
 
     raf = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(raf);
-  }, [started, target, duration]);
+  }, [started, target]);
 
   return (
     <div ref={ref} className={wrapper}>

@@ -5,7 +5,6 @@ import { FieldErrors, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { css, cva } from '@/styled-system/css';
 import { artistSubmissionSchema, ArtistSubmissionFormData } from '@/lib/validations';
-import { useArtistStore } from '@/store';
 import { useAuth } from '@/lib/auth-context';
 import { useAuthToken } from '@/hooks/useAuthToken';
 import ImageUpload from '@/components/images/ImageUpload';
@@ -334,7 +333,6 @@ export default function ArtistSubmissionForm({
       birthdayFieldRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   };
-  const { createArtist } = useArtistStore();
   const { user } = useAuth();
   const { token } = useAuthToken();
   const queryClient = useQueryClient();
@@ -370,7 +368,7 @@ export default function ArtistSubmissionForm({
 
   // 新增藝人 mutation
   const createArtistMutation = useMutation({
-    mutationFn: createArtist,
+    mutationFn: artistsApi.create,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['user-submissions'] });
 

@@ -14,7 +14,6 @@ interface DatePickerProps {
   value: string;
   onChange: (date: string) => void;
   min?: string;
-  max?: string;
   placeholder?: string;
   disabled?: boolean;
   error?: boolean;
@@ -104,7 +103,6 @@ export default function DatePicker({
   value,
   onChange,
   min,
-  max,
   placeholder = '選擇日期',
   disabled = false,
   error = false,
@@ -129,7 +127,7 @@ export default function DatePicker({
   const [viewMode, setViewMode] = useState<'calendar' | 'year' | 'month'>('calendar');
 
   const handleDateSelect = (date: Date, close: () => void) => {
-    if (disabled || isDisabled({ date, min, max })) return;
+    if (disabled || isDisabled({ date, min })) return;
 
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -211,7 +209,6 @@ export default function DatePicker({
                     currentDate={currentDate}
                     value={value}
                     min={min}
-                    max={max}
                     goToPreviousMonth={goToPreviousMonth}
                     goToNextMonth={goToNextMonth}
                     handleYearMonthClick={handleYearMonthClick}

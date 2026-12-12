@@ -8,12 +8,6 @@ export const contentCard = css({
   overflow: 'hidden',
 });
 
-export const actionButtonsContainer = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '1.5',
-});
-
 export const actionButtons = css({
   display: 'grid',
   gridTemplateColumns: 'repeat(4, 1fr)',

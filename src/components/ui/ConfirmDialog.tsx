@@ -175,7 +175,6 @@ export interface ConfirmDialogProps {
   description: string;
   confirmLabel: string;
   confirmVariant?: 'destructive' | 'primary';
-  cancelLabel?: string;
   onConfirm: () => void;
   onClose: () => void;
   isLoading?: boolean;
@@ -196,7 +195,6 @@ export default function ConfirmDialog({
   description,
   confirmLabel,
   confirmVariant = 'destructive',
-  cancelLabel = '取消',
   onConfirm,
   onClose,
   isLoading = false,
@@ -254,7 +252,7 @@ export default function ConfirmDialog({
               disabled={isLoading}
               data-autofocus={autoFocusCancel ? '' : undefined}
             >
-              {cancelLabel}
+              取消
             </button>
             <button
               type="button"

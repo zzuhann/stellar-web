@@ -1,22 +1,12 @@
 'use client';
 
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-
-interface LoadingContextType {
-  isLoading: boolean;
-}
 
 interface PendingNavigation {
   fromPathname: string;
   toPathname: string;
 }
-
-const LoadingContext = createContext<LoadingContextType>({
-  isLoading: false,
-});
-
-export const useLoading = () => useContext(LoadingContext);
 
 interface LoadingProviderProps {
   children: React.ReactNode;
@@ -88,7 +78,7 @@ export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) =>
     pathname !== pendingNavigation.toPathname;
 
   return (
-    <LoadingContext.Provider value={{ isLoading }}>
+    <>
       {children}
       {isLoading && (
         <div
@@ -117,16 +107,6 @@ export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) =>
           />
         </div>
       )}
-      <style jsx global>{`
-        @keyframes spin {
-          0% {
-            transform: rotate(0deg);
-          }
-          100% {
-            transform: rotate(360deg);
-          }
-        }
-      `}</style>
-    </LoadingContext.Provider>
+    </>
   );
 };

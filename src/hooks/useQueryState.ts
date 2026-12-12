@@ -61,39 +61,6 @@ export function parseAsString(value: string): string {
   }
 }
 
-export function parseAsBoolean(value: string): boolean {
-  return value === 'true';
-}
-
-export function parseAsFloat(value: string): number {
-  return parseFloat(value);
-}
-
 export function parseAsInt(value: string): number {
   return parseInt(value, 10);
-}
-
-export function parseAsObject<T>(value: string): T | null {
-  try {
-    const decoded = decodeURIComponent(value);
-    return JSON.parse(decoded);
-  } catch {
-    return null;
-  }
-}
-
-export function parseAsDate(value: string): Date {
-  return new Date(value);
-}
-
-// Custom parser for getWeekStart dates
-export function parseAsWeekStart(value: string): Date {
-  try {
-    const date = new Date(value);
-    // You'll need to import getWeekStart here
-    // return getWeekStart(date);
-    return date;
-  } catch {
-    return new Date();
-  }
 }
