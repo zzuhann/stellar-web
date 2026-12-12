@@ -271,9 +271,9 @@ export default function ArtistSearchModal({
         entry_point: entryPoint,
       });
     }
-    // entryPoint/pathname only need to be read at the moment the modal opens, not on every change
+    // Values are read at the moment the modal opens; re-running on uid would double-count opens and steal focus when auth resolves
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, user?.uid]);
+  }, [isOpen]);
 
   // Reset per modal session only, not on uid changes while open
   useEffect(() => {

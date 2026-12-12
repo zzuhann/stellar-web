@@ -208,6 +208,21 @@ describe('ArtistSearchModal', () => {
     ]);
   });
 
+  it('fires search_artist once per open even when auth resolves while it is open', () => {
+    mockUser = null;
+    const { rerender } = render(
+      <ArtistSearchModal isOpen={true} onClose={vi.fn()} entryPoint="header" />
+    );
+    const input = screen.getByRole('textbox', { name: '搜尋藝人' });
+    input.blur();
+    mockUser = { uid: 'user-1' };
+    rerender(<ArtistSearchModal isOpen={true} onClose={vi.fn()} entryPoint="header" />);
+
+    const opens = sendGAEvent.mock.calls.filter((call) => call[1] === 'search_artist');
+    expect(opens).toHaveLength(1);
+    expect(document.activeElement).not.toBe(input);
+  });
+
   it('keeps dedupe across uid changes while open, and resets it when the modal reopens', () => {
     const type = (value: string) =>
       fireEvent.change(screen.getByRole('textbox', { name: '搜尋藝人' }), { target: { value } });
