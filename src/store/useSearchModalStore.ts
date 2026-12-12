@@ -1,4 +1,4 @@
-// Global artist search modal state, shared by the header icon, TopArtistsSection pill, and SearchSection entry points via the single layout-level ArtistSearchModal instance (see GlobalSearchModal).
+// Global artist search modal state, shared by every entry point in SearchModalEntryPoint via the single layout-level ArtistSearchModal instance (see GlobalSearchModal).
 import { create } from 'zustand';
 import { RefObject } from 'react';
 

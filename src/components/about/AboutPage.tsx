@@ -264,14 +264,13 @@ const primaryButton = css({
   alignItems: 'center',
   minHeight: '48px',
   paddingX: '7',
-  border: 'none',
   borderRadius: 'radius.md',
-  cursor: 'pointer',
   background: 'color.primary',
   color: 'white',
   textStyle: 'button',
   textDecoration: 'none',
   _hover: { background: 'color.primaryHover' },
+  _focusVisible: { outline: '2px solid', outlineColor: 'color.primary', outlineOffset: '2px' },
 });
 
 export default function AboutPage() {
