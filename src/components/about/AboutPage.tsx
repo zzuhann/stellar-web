@@ -123,11 +123,14 @@ const statValue = css({
   color: 'color.text.primary',
   lineHeight: '1',
   fontVariantNumeric: 'tabular-nums',
+  // "20,000+" outgrows a third of a 320px screen at the h1 size
+  '@media (max-width: 359px)': { fontSize: '2xl' },
 });
 
 const statLabel = css({
   textStyle: 'caption',
   color: 'color.text.secondary',
+  textWrap: 'balance',
 });
 
 const quote = css({
@@ -345,7 +348,8 @@ export default function AboutPage() {
           className={css({ display: 'flex', flexDirection: 'column', gap: '2' })}
         >
           <h2 id="about-steps" className={sectionTitle}>
-            只要三個步驟，就能找到想去的生咖
+            <span className={css({ whiteSpace: 'nowrap' })}>只要三個步驟，</span>
+            <span className={css({ whiteSpace: 'nowrap' })}>就能找到想去的生咖</span>
           </h2>
           <ol className={stepList}>
             {steps.map((step, i) => (
