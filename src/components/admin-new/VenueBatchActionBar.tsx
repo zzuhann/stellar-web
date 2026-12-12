@@ -4,8 +4,6 @@ import { XMarkIcon } from '@heroicons/react/24/outline';
 import { css, cva } from '@/styled-system/css';
 import type { Venue } from '@/types';
 
-// ─── CSS ──────────────────────────────────────────────────────────────────────
-
 const actionBar = css({
   display: 'flex',
   alignItems: 'center',
@@ -119,8 +117,6 @@ const hintText = css({
   color: 'color.text.secondary',
 });
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
 export type VenueBatchAction = 'approve' | 'reject' | 'offline' | 'online';
 
 interface VenueBatchActionBarProps {
@@ -129,8 +125,6 @@ interface VenueBatchActionBarProps {
   onBatchAction: (action: VenueBatchAction) => void;
   isLoading: boolean;
 }
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 type SelectionKind = 'all-pending' | 'all-active' | 'all-inactive' | 'all-rejected' | 'mixed';
 
@@ -146,8 +140,6 @@ export function getSelectionKind(venues: Venue[]): SelectionKind {
   }
   return 'mixed';
 }
-
-// ─── Component ────────────────────────────────────────────────────────────────
 
 export default function VenueBatchActionBar({
   selectedVenues,

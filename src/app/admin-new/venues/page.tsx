@@ -45,8 +45,6 @@ const addBtn = css({
   '& svg': { width: '15px', height: '15px' },
 });
 
-// ─── Batch dialog config ──────────────────────────────────────────────────────
-
 const BATCH_DIALOG_CONFIG: Record<
   VenueBatchAction,
   { title: string; description: (n: number) => string; confirmVariant: 'destructive' | 'primary' }
@@ -73,8 +71,6 @@ const BATCH_DIALOG_CONFIG: Record<
   },
 };
 
-// ─── Status options for venues ────────────────────────────────────────────────
-
 const VENUE_STATUS_OPTIONS = [
   { value: '', label: '全部狀態' },
   { value: 'pending', label: '審核中' },
@@ -82,8 +78,6 @@ const VENUE_STATUS_OPTIONS = [
   { value: 'inactive', label: '已下架' },
   { value: 'rejected', label: '已拒絕' },
 ];
-
-// ─── Inner page ───────────────────────────────────────────────────────────────
 
 function AdminVenuesInner() {
   const queryClient = useQueryClient();
@@ -101,13 +95,9 @@ function AdminVenuesInner() {
   const [deleteTarget, setDeleteTarget] = useState<Venue | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  // ─── Batch action mutation ─────────────────────────────────────────────────
-
   const batchMutation = useVenueBatchMutation(selectedIds, {
     onError: setBatchError,
   });
-
-  // ─── Delete mutation ───────────────────────────────────────────────────────
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => venueApi.permanentDeleteVenue(id),
@@ -121,8 +111,6 @@ function AdminVenuesInner() {
       setDeleteError(handleApiError(err));
     },
   });
-
-  // ─── Handlers ─────────────────────────────────────────────────────────────
 
   function handleToggleSelect(id: string) {
     setSelectedIds((prev) => {
@@ -264,8 +252,6 @@ function AdminVenuesInner() {
     </AdminListLayout>
   );
 }
-
-// ─── Page export ──────────────────────────────────────────────────────────────
 
 export default function AdminVenuesPage() {
   return (

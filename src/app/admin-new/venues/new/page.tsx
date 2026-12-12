@@ -13,10 +13,6 @@ import {
   pageTitle,
 } from '@/components/admin-new/venueFormPageStyles';
 
-// ─── CSS ──────────────────────────────────────────────────────────────────────
-
-// ─── Component ────────────────────────────────────────────────────────────────
-
 export default function VenueNewPage() {
   const { token } = useAuthToken();
   const [submitError, setSubmitError] = useState<string | null>(null);

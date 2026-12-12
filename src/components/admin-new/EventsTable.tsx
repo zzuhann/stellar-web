@@ -72,10 +72,6 @@ const tdTitle = css({
   minWidth: '200px',
 });
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-// ─── Skeleton rows ────────────────────────────────────────────────────────────
-
 function SkeletonTableRows() {
   return (
     <>
@@ -123,8 +119,6 @@ function SkeletonMobileRows() {
     </>
   );
 }
-
-// ─── EventsTable ──────────────────────────────────────────────────────────────
 
 interface EventsTableProps {
   events: CoffeeEvent[];

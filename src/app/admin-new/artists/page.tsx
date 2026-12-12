@@ -14,8 +14,6 @@ import ArtistsTable from '@/components/admin-new/ArtistsTable';
 import type { Artist } from '@/types';
 import { pageTitle } from '@/components/admin-new/listPageStyles';
 
-// ─── Constants ────────────────────────────────────────────────────────────────
-
 const SEARCH_PLACEHOLDER: Record<SearchField, string> = {
   name: '搜尋名稱...',
   slug: '搜尋 slug（精確比對）',
@@ -27,8 +25,6 @@ const EMPTY_MESSAGE_WITH_TERM: Record<SearchField, (term: string) => string> = {
   slug: (term) => `找不到 slug 為「${term}」的藝人`,
   id: (term) => `找不到 id 為「${term}」的藝人`,
 };
-
-// ─── Inner page (needs QueryStateProvider) ────────────────────────────────────
 
 function AdminArtistsInner() {
   const list = useAdminListQuery<Artist>({
@@ -96,8 +92,6 @@ function AdminArtistsInner() {
     </AdminListLayout>
   );
 }
-
-// ─── Page export ──────────────────────────────────────────────────────────────
 
 export default function AdminArtistsPage() {
   return (

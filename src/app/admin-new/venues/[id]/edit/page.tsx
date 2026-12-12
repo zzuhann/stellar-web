@@ -27,8 +27,6 @@ import {
   pageTitle,
 } from '@/components/admin-new/venueFormPageStyles';
 
-// ─── CSS ──────────────────────────────────────────────────────────────────────
-
 const submittedOn = css({
   margin: 0,
   marginTop: '-4',
@@ -68,8 +66,6 @@ const refetchErrorBanner = css({
 
 const STATUS_CHANGE_FAILED = '上下架失敗，請再試一次。';
 
-// ─── Component ────────────────────────────────────────────────────────────────
-
 export default function VenueEditPage() {
   const params = useParams<{ id: string }>();
   const venueId = params.id;
@@ -80,16 +76,12 @@ export default function VenueEditPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  // ─── Data & mutations ──────────────────────────────────────────────────────
-
   const { data: venue, isLoading, isError } = useAdminVenueDetail(venueId);
   const updateMutation = useUpdateVenueMutation(venueId, { onError: (msg) => setSubmitError(msg) });
   const deleteMutation = useDeleteVenueMutation(venueId, { onError: (msg) => setDeleteError(msg) });
   const { mutation: statusMutation, statusOverride } = useVenueStatusMutation(venueId, {
     onError: () => setStatusError(STATUS_CHANGE_FAILED),
   });
-
-  // ─── Loading / Error states ────────────────────────────────────────────────
 
   if (isLoading) {
     return (

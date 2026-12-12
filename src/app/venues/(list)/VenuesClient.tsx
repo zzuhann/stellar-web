@@ -127,7 +127,6 @@ export default function VenuesClient({ regions }: VenuesClientProps) {
     if (slug !== rawRegion) setRegion(slug);
   }, [rawParams.region, setRegion]);
 
-  // ─── venue-distance-sort：IAB 判斷與定位協調 ────────────────────────────
   const { isInAppBrowser, loading: isInAppBrowserLoading } = useIsInAppBrowser();
   const { coords, resolveGeolocation } = useVenueDistanceSort();
   const [isAwaitingLocation, setIsAwaitingLocation] = useState(false);

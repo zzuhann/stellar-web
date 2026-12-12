@@ -12,8 +12,6 @@ import {
 } from '@/components/staticPageStyles';
 import { inner } from '@/components/staticPageStyles';
 
-// ─── Styles ────────────────────────────────────────────────────────────────
-
 const pageTitle = css({
   textStyle: 'h2',
   color: 'color.text.primary',
@@ -96,8 +94,6 @@ const answerText = css({
   paddingBottom: '5',
 });
 
-// ─── Components ────────────────────────────────────────────────────────────
-
 type AccordionItemProps = {
   id: string;
   question: string;
@@ -146,8 +142,6 @@ function AccordionItem({ id, question, answer, isOpen, onToggle }: AccordionItem
     </div>
   );
 }
-
-// ─── Page ──────────────────────────────────────────────────────────────────
 
 export default function FAQPage() {
   const [openItems, setOpenItems] = useState<Set<string>>(new Set());

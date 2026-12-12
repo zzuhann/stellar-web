@@ -28,8 +28,6 @@ import AdminVenueSubmissionNotes, {
 } from './AdminVenueSubmissionNotes';
 import { inputFieldBase, chevronIcon } from './formStyles';
 
-// ─── CSS ──────────────────────────────────────────────────────────────────────
-
 const section = css({ display: 'flex', flexDirection: 'column', gap: '4' });
 
 const sectionTitle = css({ margin: 0, textStyle: 'h4', color: 'color.text.primary' });
@@ -296,8 +294,6 @@ const legacyHostTags = css({ margin: 0, textStyle: 'bodySmall', color: 'color.te
 
 const skeletonRow = css({ display: 'flex', alignItems: 'center', gap: '2', paddingY: '3' });
 
-// ─── Constants ────────────────────────────────────────────────────────────────
-
 const LIMIT_OPTIONS: { value: TagLimitMode; label: string }[] = [
   { value: 'none', label: '不限期' },
   { value: 'limited', label: '限期（目前沒有設定結束日）' },
@@ -307,8 +303,6 @@ const LIMIT_OPTIONS: { value: TagLimitMode; label: string }[] = [
 const PAST_UNTIL_WARNING = '這個日期已經過了，存了之後前台不會顯示這個標籤。';
 const NEAR_TRAIN_HINT = '步行 10 分鐘內，含高鐵';
 const CAN_DECORATE_HINT = '不上卡片，決定詳情頁「可以在這裡」佈置那一行';
-
-// ─── LimitDropdown ────────────────────────────────────────────────────────────
 
 interface LimitDropdownProps {
   tagLabel: string;
@@ -376,8 +370,6 @@ function LimitDropdown({ tagLabel, value, onChange }: LimitDropdownProps) {
     </div>
   );
 }
-
-// ─── TagRow ───────────────────────────────────────────────────────────────────
 
 interface TagRowProps {
   def: VenueTagDefinition;
@@ -457,8 +449,6 @@ function TagRow({ def, entry, hint, today, untilError, showLimit, marker, onChan
     </div>
   );
 }
-
-// ─── Section ──────────────────────────────────────────────────────────────────
 
 interface AdminVenueTagSectionProps {
   status: TagDictionaryStatus;

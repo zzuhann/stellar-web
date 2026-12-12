@@ -52,8 +52,6 @@ import { whiteSpinner14 as spinner } from '@/components/ui/spinnerStyles';
 // Edit-only block; lazy so create mode (incl. public /submit-venue) never loads it
 const VenueReselectPlace = lazy(() => import('./VenueReselectPlace'));
 
-// ─── CSS ──────────────────────────────────────────────────────────────────────
-
 // Preview column only exists from lg up; below that the form is a single column
 const layout = css({
   lg: { display: 'flex', alignItems: 'flex-start', gap: '8' },
@@ -332,8 +330,6 @@ const statusBadge = cva({
   },
 });
 
-// ─── Constants ────────────────────────────────────────────────────────────────
-
 const REGION_OPTIONS = [...REGIONS, '其他'];
 const CAPACITY_OPTIONS: CapacityRange[] = ['20以下', '20-40', '40-60', '60以上'];
 
@@ -366,8 +362,6 @@ const STATUS_LABEL: Record<string, string> = {
   inactive: '已下架',
   rejected: '已拒絕',
 };
-
-// ─── SelectDropdown ───────────────────────────────────────────────────────────
 
 interface SelectDropdownProps {
   value: string;
@@ -428,8 +422,6 @@ function SelectDropdown({
   );
 }
 
-// ─── PreferredContactDropdown ─────────────────────────────────────────────────
-
 interface PreferredContactDropdownProps {
   value: PreferredContact | '';
   onChange: (v: SelectableContact) => void;
@@ -477,8 +469,6 @@ function PreferredContactDropdown({ value, onChange }: PreferredContactDropdownP
     </div>
   );
 }
-
-// ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface AdminVenueFormValues {
   name: string;
@@ -598,8 +588,6 @@ function getContactErrors(values: AdminVenueFormValues, checkChannel: boolean): 
   return next;
 }
 
-// ─── Props ────────────────────────────────────────────────────────────────────
-
 interface AdminVenueFormBaseProps {
   isSubmitting: boolean;
   submitError: string | null;
@@ -642,8 +630,6 @@ interface AdminVenueFormEditProps extends AdminVenueFormBaseProps {
 }
 
 export type AdminVenueFormProps = AdminVenueFormCreateProps | AdminVenueFormEditProps;
-
-// ─── Component ────────────────────────────────────────────────────────────────
 
 export default function AdminVenueForm(props: AdminVenueFormProps) {
   const {

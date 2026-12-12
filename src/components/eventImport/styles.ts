@@ -1,7 +1,5 @@
 import { css, cva } from '@/styled-system/css';
 
-// ─── 貼上貼文文案區塊 ───────────────────────────────────────────────────
-
 export const assistBox = css({
   display: 'flex',
   flexDirection: 'column',
@@ -99,8 +97,6 @@ export const artistReferenceText = css({
   margin: '0',
 });
 
-// ─── 圖片網址輸入（封面圖／詳細圖片共用） ───────────────────────────────
-
 export const urlInputRow = css({
   display: 'flex',
   gap: '2',
@@ -146,8 +142,6 @@ export const inlineError = css({
   margin: '0',
   marginTop: '1',
 });
-
-// ─── 詳細圖片網址 tile 佇列 ────────────────────────────────────────────
 
 export const tileGrid = css({
   display: 'grid',

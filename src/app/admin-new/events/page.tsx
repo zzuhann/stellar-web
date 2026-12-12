@@ -39,8 +39,6 @@ const importLinkButton = css({
   '&:hover': { background: 'alpha.primary.10' },
 });
 
-// ─── Constants ────────────────────────────────────────────────────────────────
-
 const SEARCH_PLACEHOLDER: Record<SearchField, string> = {
   name: '搜尋活動名稱...',
   slug: '搜尋 slug（精確比對）',
@@ -52,8 +50,6 @@ const EMPTY_MESSAGE_WITH_TERM: Record<SearchField, (term: string) => string> = {
   slug: (term) => `找不到 slug 為「${term}」的活動`,
   id: (term) => `找不到 id 為「${term}」的活動`,
 };
-
-// ─── Inner page (needs QueryStateProvider) ────────────────────────────────────
 
 function AdminEventsInner() {
   const list = useAdminListQuery<CoffeeEvent>({
@@ -117,8 +113,6 @@ function AdminEventsInner() {
     </AdminListLayout>
   );
 }
-
-// ─── Page export ──────────────────────────────────────────────────────────────
 
 export default function AdminEventsPage() {
   return (

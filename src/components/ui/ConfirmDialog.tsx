@@ -6,8 +6,6 @@ import { XMarkIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline'
 import { css, cva } from '@/styled-system/css';
 import { whiteSpinner14 as spinner } from '@/components/ui/spinnerStyles';
 
-// ─── CSS ──────────────────────────────────────────────────────────────────────
-
 const dialogRoot = css({
   position: 'relative',
   zIndex: 50,
@@ -158,8 +156,6 @@ const dialogBtn = cva({
   },
 });
 
-// ─── Interface ────────────────────────────────────────────────────────────────
-
 export interface ConfirmDialogProps {
   open: boolean;
   title: string;
@@ -177,8 +173,6 @@ export interface ConfirmDialogProps {
   autoFocusCancel?: boolean;
   confirmDescribedBy?: string;
 }
-
-// ─── Component ────────────────────────────────────────────────────────────────
 
 export default function ConfirmDialog({
   open,

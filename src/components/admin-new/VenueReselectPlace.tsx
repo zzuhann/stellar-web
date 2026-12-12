@@ -19,8 +19,6 @@ import {
   type ParsedReselectError,
 } from './venuePlaceReselectHelpers';
 
-// ─── CSS ──────────────────────────────────────────────────────────────────────
-
 const sectionBox = css({
   display: 'flex',
   flexDirection: 'column',
@@ -260,8 +258,6 @@ const bannerClose = css({
   '&:focus-visible': { outline: '2px solid', outlineColor: 'green.700' },
 });
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
 const GENERIC_APPLY_ERROR = '套用失敗，沒有任何資料被修改，請稍後重試。';
 
 function tooManyMessage(count: number | undefined) {
@@ -340,8 +336,6 @@ function describeApplyError(error: ParsedReselectError): {
   return { message: GENERIC_APPLY_ERROR, kind: 'generic' };
 }
 
-// ─── Interface ────────────────────────────────────────────────────────────────
-
 interface VenueReselectPlaceProps {
   venueId: string;
   venueName: string;
@@ -361,8 +355,6 @@ interface SelectedPlace {
   placeId: string;
   name: string;
 }
-
-// ─── Component ────────────────────────────────────────────────────────────────
 
 export default function VenueReselectPlace({
   venueId,

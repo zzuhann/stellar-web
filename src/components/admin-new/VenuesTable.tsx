@@ -128,8 +128,6 @@ const tdDate = css({
   fontVariantNumeric: 'tabular-nums',
 });
 
-// ─── Badge ────────────────────────────────────────────────────────────────────
-
 const regionBadge = css({
   display: 'inline-flex',
   alignItems: 'center',
@@ -196,10 +194,6 @@ const mobileRowAddress = css({
   maxWidth: '140px',
 });
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-// ─── Skeleton rows ────────────────────────────────────────────────────────────
-
 function SkeletonTableRows() {
   return (
     <>
@@ -256,8 +250,6 @@ function SkeletonMobileRows() {
     </>
   );
 }
-
-// ─── VenuesTable ──────────────────────────────────────────────────────────────
 
 interface VenuesTableProps {
   venues: Venue[];

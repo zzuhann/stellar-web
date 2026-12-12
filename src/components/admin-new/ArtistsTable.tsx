@@ -79,16 +79,12 @@ const tdNameSecondary = css({
   minWidth: '100px',
 });
 
-// ─── Checkbox ─────────────────────────────────────────────────────────────────
-
 const checkboxStyle = css({
   width: '16px',
   height: '16px',
   cursor: 'pointer',
   accentColor: 'color.primary',
 });
-
-// ─── Batch action bar ─────────────────────────────────────────────────────────
 
 const batchBar = css({
   display: 'flex',
@@ -128,8 +124,6 @@ const batchDeleteBtn = css({
   '&:hover': { background: 'red.50', borderColor: 'red.500' },
   '&:disabled': { opacity: 0.5, cursor: 'not-allowed' },
 });
-
-// ─── Confirm bar (inline) ─────────────────────────────────────────────────────
 
 const confirmBar = css({
   display: 'flex',
@@ -195,10 +189,6 @@ const mobileRowSelected = css({
   '&:hover': { background: 'blue.100' },
 });
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-// ─── Skeleton rows ────────────────────────────────────────────────────────────
-
 function SkeletonTableRows() {
   return (
     <>
@@ -256,8 +246,6 @@ function SkeletonMobileRows() {
     </>
   );
 }
-
-// ─── ArtistsTable ─────────────────────────────────────────────────────────────
 
 interface ArtistsTableProps {
   artists: Artist[];

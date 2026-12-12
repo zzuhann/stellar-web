@@ -6,8 +6,6 @@ import { css } from '@/styled-system/css';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import type { PlaceReselectAddressChoice, VenuePlaceReselectPreview } from '@/types';
 
-// ─── CSS ──────────────────────────────────────────────────────────────────────
-
 const content = css({
   display: 'flex',
   flexDirection: 'column',
@@ -117,8 +115,6 @@ const linkButton = css({
   '&:hover': { background: 'color.background.secondary' },
 });
 
-// ─── Interface ────────────────────────────────────────────────────────────────
-
 export type VenueReselectDialogErrorKind = 'generic' | 'address-changed' | 'in-use';
 
 interface VenueReselectDialogProps {
@@ -140,8 +136,6 @@ export const ADDRESS_TYPE_REMINDER =
   '這是地址不是店家：活動要選到完全相同的地址（包含樓層寫法）才會自動連上';
 
 const REQUIRED_HINT_ID = 'venue-reselect-choice-hint';
-
-// ─── Component ────────────────────────────────────────────────────────────────
 
 export default function VenueReselectDialog({
   open,
