@@ -7,8 +7,36 @@ import { useAuth } from '@/lib/auth-context';
 import { useScrollLock } from '@/hooks/useScrollLock';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 import SignInForm from './SignInForm';
-import ModalOverlayWithTransition from '../ui/ModalOverlayWithTransition';
 import { css, cva } from '@/styled-system/css';
+
+const modalOverlay = cva({
+  base: {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    background: 'alpha.black.50',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 50,
+    padding: '4',
+    transition: 'opacity 0.3s ease, visibility 0.3s ease-out',
+  },
+  variants: {
+    isOpen: {
+      true: {
+        opacity: 1,
+        visibility: 'visible',
+      },
+      false: {
+        opacity: 0,
+        visibility: 'hidden',
+      },
+    },
+  },
+});
 
 const modalContent = cva({
   base: {
@@ -103,7 +131,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   }, [isOpen]);
 
   return (
-    <ModalOverlayWithTransition isOpen={isOpen} onClick={handleClose}>
+    <div className={modalOverlay({ isOpen })} onClick={handleClose}>
       <div
         ref={focusTrapRef}
         className={modalContent({ isOpen })}
@@ -122,6 +150,6 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
           <SignInForm onSuccess={handleSuccess} />
         </div>
       </div>
-    </ModalOverlayWithTransition>
+    </div>
   );
 }

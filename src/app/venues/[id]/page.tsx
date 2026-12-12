@@ -8,7 +8,7 @@ import { buildRelatedVenues } from '@/utils/venueRelated';
 import { formatTransitStationName, getVenueHeaderTransit } from '@/utils/transitStops';
 import { CAPACITY_RANGE_LABEL } from '@/components/venues/venueCapacity';
 import VenueDetailV2 from '@/components/venues/detailV2/VenueDetailV2';
-import VenueViewTracker from '@/components/venues/VenueViewTracker';
+import ViewTracker from '@/components/ViewTracker';
 
 export const revalidate = 86400;
 
@@ -96,7 +96,7 @@ export default async function VenueDetailPage({ params }: PageProps) {
 
   return (
     <>
-      <VenueViewTracker venueId={venue.id} />
+      <ViewTracker kind="venue" id={venue.id} />
       <VenueDetailV2
         venue={venue}
         relatedRegionVenues={related.region}

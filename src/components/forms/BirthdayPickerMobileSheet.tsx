@@ -2,45 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { css, cva } from '@/styled-system/css';
+import BottomSheet from '@/components/ui/BottomSheet';
 import { getDaysInMonth } from '@/utils/birthdayHelpers';
 import type { PickerOption } from './birthdayPickerOptions';
 import { YEAR_OPTIONS, MONTH_OPTIONS } from './birthdayPickerOptions';
 
 const ITEM_HEIGHT = 44; // matches WCAG minimum touch target
-
-const overlay = css({
-  position: 'fixed',
-  inset: '0',
-  background: 'alpha.black.50',
-  zIndex: '200',
-  transition: 'opacity 280ms ease-out',
-});
-
-const sheet = css({
-  position: 'fixed',
-  bottom: '0',
-  left: '0',
-  right: '0',
-  maxWidth: '480px',
-  marginX: 'auto',
-  backgroundColor: 'color.background.primary',
-  borderTopLeftRadius: 'radius.xl',
-  borderTopRightRadius: 'radius.xl',
-  boxShadow: 'shadow.xl',
-  zIndex: '201',
-  paddingX: '4',
-  paddingTop: '4',
-});
-
-const handleBar = css({
-  width: '40px',
-  height: '4px',
-  backgroundColor: 'color.border.medium',
-  borderRadius: '2px',
-  marginX: 'auto',
-  marginBottom: '4',
-  marginTop: '3',
-});
 
 const title = css({
   textStyle: 'bodyStrong', // 比 h4 小一號，維持標題感（semibold）但不搶走滾輪的視覺重量
@@ -366,69 +333,51 @@ export default function BirthdayPickerMobileSheet({
     onConfirm(`${draftYear}-${draftMonth.padStart(2, '0')}-${draftDay.padStart(2, '0')}`);
   };
 
-  const sheetTransition = isOpen ? 'transform 280ms ease-out' : 'transform 240ms ease-in';
-
   return (
-    <>
-      <div
-        className={overlay}
-        style={{ opacity: isOpen ? 1 : 0, pointerEvents: isOpen ? 'auto' : 'none' }}
-        onClick={onClose}
-        aria-hidden="true"
-      />
-      <div
-        ref={sheetRef}
-        className={sheet}
-        style={{
-          transform: isOpen ? 'translateY(0)' : 'translateY(100%)',
-          transition: sheetTransition,
-          maxHeight: '90dvh',
-          paddingBottom: 'max(calc(env(safe-area-inset-bottom) + 24px), 24px)',
-        }}
-        role="dialog"
-        aria-modal="true"
-        aria-label="選擇生日"
-        aria-hidden={!isOpen}
-        // aria-hidden 不影響 Tab 順序，關閉時仍可能被 Tab 到；inert 才真的擋住 focus/click
-        inert={!isOpen}
-      >
-        <div className={handleBar} aria-hidden="true" />
-        <h2 className={title}>選擇生日</h2>
-        <div className={wheelRow}>
-          <WheelColumn
-            idPrefix="birthday-year"
-            ariaLabel="選擇生日年份"
-            options={YEAR_WHEEL_OPTIONS}
-            value={draftYear}
-            onChange={handleYearChange}
-            isOpen={isOpen}
-          />
-          <WheelColumn
-            idPrefix="birthday-month"
-            ariaLabel="選擇生日月份"
-            options={MONTH_WHEEL_OPTIONS}
-            value={draftMonth}
-            onChange={handleMonthChange}
-            isOpen={isOpen}
-          />
-          <WheelColumn
-            idPrefix="birthday-day"
-            ariaLabel="選擇生日日期"
-            options={dayWheelOptions}
-            value={draftDay}
-            onChange={setDraftDay}
-            isOpen={isOpen}
-          />
-        </div>
-        <div className={buttonRow}>
-          <button type="button" className={secondaryButton} onClick={onClose}>
-            取消
-          </button>
-          <button type="button" className={primaryButton} onClick={handleConfirm}>
-            完成
-          </button>
-        </div>
+    <BottomSheet
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel="選擇生日"
+      overlayTone="token"
+      sheetRef={sheetRef}
+      maxHeight="90dvh"
+      inertWhenClosed
+    >
+      <h2 className={title}>選擇生日</h2>
+      <div className={wheelRow}>
+        <WheelColumn
+          idPrefix="birthday-year"
+          ariaLabel="選擇生日年份"
+          options={YEAR_WHEEL_OPTIONS}
+          value={draftYear}
+          onChange={handleYearChange}
+          isOpen={isOpen}
+        />
+        <WheelColumn
+          idPrefix="birthday-month"
+          ariaLabel="選擇生日月份"
+          options={MONTH_WHEEL_OPTIONS}
+          value={draftMonth}
+          onChange={handleMonthChange}
+          isOpen={isOpen}
+        />
+        <WheelColumn
+          idPrefix="birthday-day"
+          ariaLabel="選擇生日日期"
+          options={dayWheelOptions}
+          value={draftDay}
+          onChange={setDraftDay}
+          isOpen={isOpen}
+        />
       </div>
-    </>
+      <div className={buttonRow}>
+        <button type="button" className={secondaryButton} onClick={onClose}>
+          取消
+        </button>
+        <button type="button" className={primaryButton} onClick={handleConfirm}>
+          完成
+        </button>
+      </div>
+    </BottomSheet>
   );
 }

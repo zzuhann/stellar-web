@@ -26,6 +26,16 @@ import {
 } from '@/utils';
 import { parseSocialMediaHandles } from '@/utils/socialMedia';
 
+const SOCIAL_PLATFORMS = [
+  {
+    key: 'instagram',
+    label: 'Instagram',
+    Icon: InstagramIcon,
+    baseUrl: 'https://www.instagram.com/',
+  },
+  { key: 'threads', label: 'Threads', Icon: ThreadsIcon, baseUrl: 'https://www.threads.com/@' },
+] as const;
+
 interface EventPreviewModalProps {
   event: CoffeeEvent;
   isOpen: boolean;
@@ -326,61 +336,36 @@ export default function EventPreviewModal({ event, isOpen, onClose }: EventPrevi
 
           <h3 className={descriptionTitle}>主辦</h3>
           <div className={eventDetailsSection}>
-            {event.socialMedia.instagram && (
-              <div className={detailItem}>
-                <div className={detailIcon}>
-                  <InstagramIcon size={20} color="var(--color-text-secondary)" aria-hidden="true" />
-                  <span className="sr-only">Instagram</span>
-                </div>
-                <div className={detailContent}>
-                  <div className={detailValue}>
-                    {parseSocialMediaHandles(event.socialMedia.instagram).map(
-                      (handle, index, handles) => (
-                        <span key={handle}>
-                          <a
-                            href={`https://www.instagram.com/${handle}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={link}
-                          >
-                            @{handle}
-                          </a>
-                          {index < handles.length - 1 && '、'}
-                        </span>
-                      )
-                    )}
+            {SOCIAL_PLATFORMS.map(({ key, label, Icon, baseUrl }) => {
+              const handlesValue = event.socialMedia[key];
+              return (
+                handlesValue && (
+                  <div key={key} className={detailItem}>
+                    <div className={detailIcon}>
+                      <Icon size={20} color="var(--color-text-secondary)" aria-hidden="true" />
+                      <span className="sr-only">{label}</span>
+                    </div>
+                    <div className={detailContent}>
+                      <div className={detailValue}>
+                        {parseSocialMediaHandles(handlesValue).map((handle, index, handles) => (
+                          <span key={handle}>
+                            <a
+                              href={`${baseUrl}${handle}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={link}
+                            >
+                              @{handle}
+                            </a>
+                            {index < handles.length - 1 && '、'}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            )}
-
-            {event.socialMedia.threads && (
-              <div className={detailItem}>
-                <div className={detailIcon}>
-                  <ThreadsIcon size={20} color="var(--color-text-secondary)" aria-hidden="true" />
-                  <span className="sr-only">Threads</span>
-                </div>
-                <div className={detailContent}>
-                  <div className={detailValue}>
-                    {parseSocialMediaHandles(event.socialMedia.threads).map(
-                      (handle, index, handles) => (
-                        <span key={handle}>
-                          <a
-                            href={`https://www.threads.com/@${handle}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={link}
-                          >
-                            @{handle}
-                          </a>
-                          {index < handles.length - 1 && '、'}
-                        </span>
-                      )
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
+                )
+              );
+            })}
           </div>
 
           <div className={descriptionSection}>

@@ -2,40 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { css } from '@/styled-system/css';
-
-const overlay = css({
-  position: 'fixed',
-  inset: '0',
-  background: 'rgba(0,0,0,0.5)',
-  zIndex: '200',
-  transition: 'opacity 280ms ease-out',
-});
-
-const sheet = css({
-  position: 'fixed',
-  bottom: '0',
-  left: '0',
-  right: '0',
-  maxWidth: '480px',
-  marginX: 'auto',
-  backgroundColor: 'color.background.primary',
-  borderTopLeftRadius: 'radius.xl',
-  borderTopRightRadius: 'radius.xl',
-  boxShadow: 'shadow.xl',
-  zIndex: '201',
-  paddingX: '4',
-  paddingTop: '4',
-});
-
-const handleBar = css({
-  width: '40px',
-  height: '4px',
-  backgroundColor: 'color.border.medium',
-  borderRadius: '2px',
-  marginX: 'auto',
-  marginBottom: '4',
-  marginTop: '3',
-});
+import BottomSheet from '@/components/ui/BottomSheet';
 
 const title = css({
   textStyle: 'h4',
@@ -150,38 +117,16 @@ export default function LoginPromptSheet({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  const sheetTransition = isOpen ? 'transform 280ms ease-out' : 'transform 240ms ease-in';
-
   return (
-    <>
-      <div
-        className={overlay}
-        style={{ opacity: isOpen ? 1 : 0, pointerEvents: isOpen ? 'auto' : 'none' }}
-        onClick={onClose}
-        aria-hidden="true"
-      />
-      <div
-        className={sheet}
-        style={{
-          transform: isOpen ? 'translateY(0)' : 'translateY(100%)',
-          transition: sheetTransition,
-          paddingBottom: 'max(calc(env(safe-area-inset-bottom) + 24px), 24px)',
-        }}
-        role="dialog"
-        aria-modal="true"
-        aria-label="加入我想去"
-        aria-hidden={!isOpen}
-      >
-        <div className={handleBar} aria-hidden="true" />
-        <h2 className={title}>想去這個活動？</h2>
-        <p className={description}>登入後可以加入「我想去」，或直接分享給朋友</p>
-        <button ref={loginButtonRef} className={primaryButton} onClick={onLoginToFavorite}>
-          登入並加入
-        </button>
-        <button ref={shareButtonRef} className={secondaryButton} onClick={onShare}>
-          分享此活動
-        </button>
-      </div>
-    </>
+    <BottomSheet isOpen={isOpen} onClose={onClose} ariaLabel="加入我想去" overlayTone="rgba">
+      <h2 className={title}>想去這個活動？</h2>
+      <p className={description}>登入後可以加入「我想去」，或直接分享給朋友</p>
+      <button ref={loginButtonRef} className={primaryButton} onClick={onLoginToFavorite}>
+        登入並加入
+      </button>
+      <button ref={shareButtonRef} className={secondaryButton} onClick={onShare}>
+        分享此活動
+      </button>
+    </BottomSheet>
   );
 }
