@@ -7,6 +7,7 @@ import { A11y, Pagination } from 'swiper/modules';
 import { InformationCircleIcon } from '@heroicons/react/24/outline';
 import { sendGAEvent } from '@next/third-parties/google';
 import { css } from '@/styled-system/css';
+import { sectionHeading } from './styles';
 import Skeleton from '@/components/ui/Skeleton';
 import { useAuth } from '@/lib/auth-context';
 import { useClientNow } from '@/hooks/useClientNow';
@@ -49,11 +50,6 @@ const container = css({
   '& .swiper-pagination-bullet-active': {
     background: 'stellarBlue.500 !important',
   },
-});
-
-const heading = css({
-  textStyle: 'bodyStrong',
-  color: 'color.text.primary',
 });
 
 const hint = css({
@@ -254,7 +250,7 @@ export default function ReservationSection() {
 
   return (
     <section className={container} aria-labelledby={headingId} aria-busy={readyNow === null}>
-      <h2 id={headingId} className={heading}>
+      <h2 id={headingId} className={sectionHeading}>
         即將開放預約
       </h2>
       <p className={hint}>

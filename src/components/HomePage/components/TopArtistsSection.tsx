@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { css } from '@/styled-system/css';
+import { sectionHeading } from './styles';
 import TopArtistCarousel from './TopArtistCarousel';
 import { useTopArtistsQuery } from '@/hooks/useHomePage';
 import { sendGAEvent } from '@next/third-parties/google';
@@ -15,12 +16,6 @@ const titleRow = css({
   flexWrap: 'wrap',
   alignItems: 'center',
   rowGap: '2',
-});
-
-const heading = css({
-  textStyle: 'bodyStrong',
-  color: 'color.text.primary',
-  minWidth: '0',
 });
 
 // A single margin-left:auto pushes the pill right both on the shared row and, once wrapped at 375px, on its own row.
@@ -98,7 +93,7 @@ export default function TopArtistsSection() {
   return (
     <section className={container} aria-label="擁有最多即將到來的生咖的藝人或團體">
       <div className={titleRow}>
-        <h2 className={heading}>擁有最多即將到來的生咖</h2>
+        <h2 className={sectionHeading}>擁有最多即將到來的生咖</h2>
         <button
           ref={searchPillRef}
           type="button"
