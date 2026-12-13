@@ -1,22 +1,22 @@
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, beforeEach } from 'vitest';
-import useSearchSectionEntry from './useSearchSectionEntry';
+import useSearchModalTrigger from './useSearchModalTrigger';
 import { useSearchModalStore } from '@/store/useSearchModalStore';
 
 const resetStore = () =>
   useSearchModalStore.setState({ isOpen: false, entryPoint: null, triggerRef: null });
 
-describe('useSearchSectionEntry', () => {
+describe('useSearchModalTrigger', () => {
   beforeEach(resetStore);
 
-  it('onSearchClick opens the shared store with entryPoint=search_section and its own searchTriggerRef (TC-003/009/022)', () => {
-    const { result } = renderHook(() => useSearchSectionEntry());
+  it('openSearch opens the shared store with the given entryPoint and its own ref (TC-003/009/022)', () => {
+    const { result } = renderHook(() => useSearchModalTrigger<HTMLButtonElement>('search_section'));
 
-    result.current.onSearchClick();
+    result.current.openSearch();
 
     const state = useSearchModalStore.getState();
     expect(state.isOpen).toBe(true);
     expect(state.entryPoint).toBe('search_section');
-    expect(state.triggerRef).toBe(result.current.searchTriggerRef);
+    expect(state.triggerRef).toBe(result.current.ref);
   });
 });

@@ -1,11 +1,11 @@
-import { useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { css } from '@/styled-system/css';
 import TopArtistCarousel from './TopArtistCarousel';
 import { useTopArtistsQuery } from '@/hooks/useHomePage';
 import { sendGAEvent } from '@next/third-parties/google';
 import { useAuth } from '@/lib/auth-context';
-import { useSearchModalStore } from '@/store/useSearchModalStore';
+import useSearchModalTrigger from '@/hooks/useSearchModalTrigger';
 import { shouldShowBirthdayHat } from '@/utils/birthdayHelpers';
 import { TopArtist } from '@/lib/api';
 
@@ -67,8 +67,8 @@ const container = css({
 export default function TopArtistsSection() {
   const { data: artists = [], isLoading } = useTopArtistsQuery(50);
   const { user } = useAuth();
-  const searchPillRef = useRef<HTMLButtonElement>(null);
-  const openSearchModal = useSearchModalStore((state) => state.open);
+  const { ref: searchPillRef, openSearch } =
+    useSearchModalTrigger<HTMLButtonElement>('top_artists');
 
   const sortedArtists = useMemo(() => {
     const today: TopArtist[] = [];
@@ -99,12 +99,7 @@ export default function TopArtistsSection() {
     <section className={container} aria-label="擁有最多即將到來的生咖的藝人或團體">
       <div className={titleRow}>
         <h2 className={heading}>🧚 擁有最多即將到來的生咖</h2>
-        <button
-          ref={searchPillRef}
-          type="button"
-          className={searchPill}
-          onClick={() => openSearchModal('top_artists', searchPillRef)}
-        >
+        <button ref={searchPillRef} type="button" className={searchPill} onClick={openSearch}>
           <MagnifyingGlassIcon width={18} height={18} aria-hidden="true" />
           搜尋藝人
         </button>

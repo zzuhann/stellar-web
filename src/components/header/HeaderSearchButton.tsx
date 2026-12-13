@@ -1,9 +1,8 @@
 'use client';
 
-import { useRef } from 'react';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { css } from '@/styled-system/css';
-import { useSearchModalStore } from '@/store/useSearchModalStore';
+import useSearchModalTrigger from '@/hooks/useSearchModalTrigger';
 
 const headerSearchButton = css({
   display: 'none',
@@ -34,15 +33,14 @@ const headerSearchButton = css({
 
 // Mobile-only header entry point for ArtistSearchModal (desktop keeps DesktopNav text-link only nav).
 export default function HeaderSearchButton() {
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const open = useSearchModalStore((state) => state.open);
+  const { ref, openSearch } = useSearchModalTrigger<HTMLButtonElement>('header');
 
   return (
     <button
-      ref={buttonRef}
+      ref={ref}
       type="button"
       className={headerSearchButton}
-      onClick={() => open('header', buttonRef)}
+      onClick={openSearch}
       aria-label="搜尋藝人"
     >
       <MagnifyingGlassIcon width={20} height={20} aria-hidden="true" />

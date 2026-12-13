@@ -14,7 +14,7 @@ import TrendingEventsSection from '@/components/HomePage/components/TrendingEven
 import ReservationSection from '@/components/HomePage/components/ReservationSection';
 import TopArtistsSection from '@/components/HomePage/components/TopArtistsSection';
 import HomeVenuesSection from '@/components/HomePage/components/HomeVenuesSection';
-import useSearchSectionEntry from './hook/useSearchSectionEntry';
+import useSearchModalTrigger from '@/hooks/useSearchModalTrigger';
 
 export const pageContainer = css({
   minHeight: '100vh',
@@ -46,7 +46,8 @@ export const contentWrapper = css({
 const HEADER_HEIGHT = 70;
 
 function HomePageContent() {
-  const { searchTriggerRef, onSearchClick } = useSearchSectionEntry();
+  const { ref: searchTriggerRef, openSearch: onSearchClick } =
+    useSearchModalTrigger<HTMLButtonElement>('search_section');
   const weekSectionRef = useRef<HTMLElement>(null);
 
   const { currentWeekStart, goToPreviousWeek, goToNextWeek, isCurrentWeek, currentWeekEnd } =
