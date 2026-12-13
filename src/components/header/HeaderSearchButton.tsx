@@ -39,6 +39,7 @@ export default function HeaderSearchButton() {
     <button
       ref={ref}
       type="button"
+      aria-haspopup="dialog"
       className={headerSearchButton}
       onClick={openSearch}
       aria-label="搜尋藝人"

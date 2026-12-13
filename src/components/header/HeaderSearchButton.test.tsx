@@ -16,6 +16,7 @@ describe('HeaderSearchButton', () => {
     render(<HeaderSearchButton />);
 
     const button = screen.getByRole('button', { name: '搜尋藝人' });
+    expect(button.getAttribute('aria-haspopup')).toBe('dialog');
     await user.click(button);
 
     const state = useSearchModalStore.getState();

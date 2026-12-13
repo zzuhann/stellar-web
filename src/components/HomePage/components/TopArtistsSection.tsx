@@ -99,7 +99,13 @@ export default function TopArtistsSection() {
     <section className={container} aria-label="擁有最多即將到來的生咖的藝人或團體">
       <div className={titleRow}>
         <h2 className={heading}>🧚 擁有最多即將到來的生咖</h2>
-        <button ref={searchPillRef} type="button" className={searchPill} onClick={openSearch}>
+        <button
+          ref={searchPillRef}
+          type="button"
+          aria-haspopup="dialog"
+          className={searchPill}
+          onClick={openSearch}
+        >
           <MagnifyingGlassIcon width={18} height={18} aria-hidden="true" />
           搜尋藝人
         </button>
