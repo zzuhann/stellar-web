@@ -109,7 +109,7 @@ export default async function Home() {
         {/* Outside Suspense: HomePage uses useSearchParams, which makes everything inside the boundary client-only */}
         <HomeHero />
         <HydrationBoundary state={dehydrate(queryClient)}>
-          <Suspense fallback={<Loading style={{ height: '100dvh' }} />}>
+          <Suspense fallback={<Loading />}>
             <HomePage />
           </Suspense>
         </HydrationBoundary>

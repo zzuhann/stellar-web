@@ -16,6 +16,12 @@ const title = css({
   margin: '0',
 });
 
+// Each phrase stays on one line when it fits, so the break lands after 找到 instead of splitting 台灣.
+const phrase = css({
+  display: 'inline-block',
+  textWrap: 'balance',
+});
+
 const subtitle = css({
   textStyle: 'bodySmall',
   color: 'color.text.secondary',
@@ -59,13 +65,15 @@ export default function HomeHero() {
   return (
     <section className={container} aria-labelledby="home-hero-title">
       <h1 id="home-hero-title" className={title}>
-        在這裡，你可以找到在台灣舉辦的生日應援
+        <span className={phrase}>在這裡，你可以找到</span>
+        <span className={phrase}>在台灣舉辦的生日應援</span>
       </h1>
       <p className={subtitle}>透過地圖，發現在自己附近的生咖</p>
       <button
         ref={buttonRef}
         type="button"
         className={searchBox}
+        aria-haspopup="dialog"
         onClick={() => open('home_hero', buttonRef)}
       >
         <MagnifyingGlassIcon width={20} height={20} aria-hidden="true" />

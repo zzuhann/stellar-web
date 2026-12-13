@@ -54,7 +54,8 @@ const swiperStyles = css({
     height: 'auto',
   },
 
-  // Before Swiper's JS sizes the slides they default to 100% width; mirror slidesPerView/spaceBetween below so cards don't jump on init.
+  // Before Swiper's JS sizes the slides they default to 100% width; these must mirror slidesPerView/spaceBetween/breakpoints below.
+  // Raw px on purpose: Swiper's spaceBetween is in px (not tokens), and Panda can't derive css() from the runtime config.
   '&:not(.swiper-initialized) .swiper-slide': {
     width: 'calc((100% - 3px) / 1.5)',
     marginRight: '6px',
