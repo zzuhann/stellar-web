@@ -189,7 +189,7 @@ const VerticalEventCard = ({ event, onClick, isFirst = false }: VerticalEventCar
                   src={event.mainImage}
                   alt={event.title}
                   fill
-                  sizes="(max-width: 479px) 75vw, (max-width: 1023px) 50vw, 512px"
+                  sizes="(max-width: 479px) 60vw, (max-width: 1023px) 50vw, 512px"
                   style={{ objectFit: 'cover' }}
                   priority={isFirst}
                   fetchPriority={isFirst ? 'high' : 'auto'}

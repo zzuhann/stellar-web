@@ -135,11 +135,9 @@ describe('Header', () => {
       useHeaderTitleStore.getState().setTitle(null);
     });
 
-    it('首頁渲染站名 h1', () => {
+    it('首頁不渲染站名 h1（首頁主標區自己是 h1，避免重複）', () => {
       render(<Header />);
-      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
-        'STELLAR | 台灣生日應援地圖平台'
-      );
+      expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
     });
 
     it('非首頁不渲染站名 h1（頁面自己有 h1，避免重複）', () => {
@@ -157,12 +155,10 @@ describe('Header', () => {
       expect(headings[0].textContent).toBe('Jeonghan 尹淨漢生日應援地圖');
     });
 
-    it('ISR 重產首頁時 pathname 為 /index：視同首頁，有站名 h1、沒有返回鍵（避免 hydration mismatch）', () => {
+    it('ISR 重產首頁時 pathname 為 /index：視同首頁，沒有站名 h1、沒有返回鍵（避免 hydration mismatch）', () => {
       mockPathname = '/index';
       render(<Header />);
-      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
-        'STELLAR | 台灣生日應援地圖平台'
-      );
+      expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
       expect(screen.queryByRole('button', { name: '返回上一頁' })).toBeNull();
     });
   });

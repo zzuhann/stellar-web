@@ -52,11 +52,15 @@ const carouselContainer = css({
 const swiperStyles = css({
   '& .swiper-slide': {
     height: 'auto',
-    transition: 'transform 0.3s ease, opacity 0.3s ease',
   },
 
-  '& .swiper-slide:not(.swiper-slide-active)': {
-    transform: 'scale(0.95) !important',
+  // Before Swiper's JS sizes the slides they default to 100% width; mirror slidesPerView/spaceBetween below so cards don't jump on init.
+  '&:not(.swiper-initialized) .swiper-slide': {
+    width: 'calc((100% - 3px) / 1.5)',
+    marginRight: '6px',
+    '@media (min-width: 480px)': { width: 'calc((100% - 8px) / 2)', marginRight: '8px' },
+    '@media (min-width: 640px)': { width: 'calc((100% - 10px) / 2)', marginRight: '10px' },
+    '@media (min-width: 1024px)': { width: 'calc((100% - 15px) / 2)', marginRight: '15px' },
   },
 });
 
@@ -96,23 +100,19 @@ export default function EventCardCarousel({
           dynamicBullets: true,
         }}
         spaceBetween={6}
-        slidesPerView={1.3}
-        centeredSlides={true}
+        slidesPerView={1.5}
         breakpoints={{
           480: {
             slidesPerView: 2,
             spaceBetween: 8,
-            centeredSlides: false,
           },
           640: {
             slidesPerView: 2,
             spaceBetween: 10,
-            centeredSlides: false,
           },
           1024: {
             slidesPerView: 2,
             spaceBetween: 15,
-            centeredSlides: false,
           },
         }}
         onSwiper={(swiper) => {

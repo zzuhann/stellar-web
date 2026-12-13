@@ -7,7 +7,8 @@ export type SearchModalEntryPoint =
   | 'top_artists'
   | 'search_section'
   | 'submit_artist_page'
-  | 'about_page';
+  | 'about_page'
+  | 'home_hero';
 
 interface SearchModalState {
   isOpen: boolean;

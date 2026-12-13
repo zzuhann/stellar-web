@@ -16,28 +16,7 @@ import TopArtistsSection from '@/components/HomePage/components/TopArtistsSectio
 import HomeVenuesSection from '@/components/HomePage/components/HomeVenuesSection';
 import useSearchModalTrigger from '@/hooks/useSearchModalTrigger';
 
-export const pageContainer = css({
-  minHeight: '100vh',
-  background: 'color.background.primary',
-  display: 'flex',
-  flexDirection: 'column',
-  justifyContent: 'space-between',
-});
-
-export const mainContainer = css({
-  maxWidth: '600px',
-  paddingTop: '25',
-  paddingX: '8',
-  paddingBottom: '10',
-  margin: '0 auto',
-  width: '100%',
-  '@media (min-width: 768px)': {
-    paddingX: '6',
-    paddingBottom: '15',
-  },
-});
-
-export const contentWrapper = css({
+const contentWrapper = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '4',
@@ -80,52 +59,48 @@ function HomePageContent() {
   const { weeklyEvents, isLoading: isEventsLoading } = useWeeklyEvents();
 
   return (
-    <main className={pageContainer} id="main-content">
-      <div className={mainContainer}>
-        <section className={contentWrapper} aria-label="首頁">
-          {/* 熱門生咖、生日應援 */}
-          <TrendingEventsSection />
+    <section className={contentWrapper} aria-label="首頁">
+      {/* 擁有最多生咖的藝人 */}
+      <TopArtistsSection />
 
-          {/* 預約中・即將開放（client 端依當下時間重算） */}
-          <ReservationSection />
+      {/* 熱門生咖、生日應援 */}
+      <TrendingEventsSection />
 
-          {/* 擁有最多生咖的藝人 */}
-          <TopArtistsSection />
+      {/* 預約中・即將開放（client 端依當下時間重算） */}
+      <ReservationSection />
 
-          {/* 隨機探索生咖場地 */}
-          <HomeVenuesSection />
+      {/* 隨機探索生咖場地 */}
+      <HomeVenuesSection />
 
-          <section aria-label="每週壽星與生日應援" ref={weekSectionRef}>
-            <WeekNavigation
-              currentWeekStart={currentWeekStart}
-              currentWeekEnd={currentWeekEnd}
-              isCurrentWeek={isCurrentWeek}
-              activeTab={activeTab}
-              onPreviousWeek={handlePreviousWeek}
-              onNextWeek={handleNextWeek}
-              onTabChange={onTabChange}
+      <section aria-label="每週壽星與生日應援" ref={weekSectionRef}>
+        <WeekNavigation
+          currentWeekStart={currentWeekStart}
+          currentWeekEnd={currentWeekEnd}
+          isCurrentWeek={isCurrentWeek}
+          activeTab={activeTab}
+          onPreviousWeek={handlePreviousWeek}
+          onNextWeek={handleNextWeek}
+          onTabChange={onTabChange}
+        />
+
+        {activeTab === 'birthday' && (
+          <div role="tabpanel" id="birthday-panel" aria-labelledby="birthday-tab">
+            <BirthdayTab
+              artists={weekBirthdayArtists}
+              loading={isArtistsLoading}
+              onSearchClick={onSearchClick}
+              searchTriggerRef={searchTriggerRef}
             />
+          </div>
+        )}
 
-            {activeTab === 'birthday' && (
-              <div role="tabpanel" id="birthday-panel" aria-labelledby="birthday-tab">
-                <BirthdayTab
-                  artists={weekBirthdayArtists}
-                  loading={isArtistsLoading}
-                  onSearchClick={onSearchClick}
-                  searchTriggerRef={searchTriggerRef}
-                />
-              </div>
-            )}
-
-            {activeTab === 'events' && (
-              <div role="tabpanel" id="events-panel" aria-labelledby="events-tab">
-                <EventsTab events={weeklyEvents} loading={isEventsLoading} />
-              </div>
-            )}
-          </section>
-        </section>
-      </div>
-    </main>
+        {activeTab === 'events' && (
+          <div role="tabpanel" id="events-panel" aria-labelledby="events-tab">
+            <EventsTab events={weeklyEvents} loading={isEventsLoading} />
+          </div>
+        )}
+      </section>
+    </section>
   );
 }
 
