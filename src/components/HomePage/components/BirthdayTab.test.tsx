@@ -36,6 +36,7 @@ describe('BirthdayTab SearchSection entry point', () => {
     render(<Wrapper />);
 
     const button = screen.getByRole('button', { name: '搜尋藝人、團體、角色的生日應援' });
+    expect(button.getAttribute('aria-haspopup')).toBe('dialog');
     await user.click(button);
 
     const state = useSearchModalStore.getState();
