@@ -53,6 +53,7 @@ const SearchSection = forwardRef<HTMLButtonElement, SearchSectionProps>(function
     <button
       ref={ref}
       type="button"
+      aria-haspopup="dialog"
       className={container}
       onClick={onSearchClick}
       aria-label="搜尋藝人、團體、角色的生日應援"

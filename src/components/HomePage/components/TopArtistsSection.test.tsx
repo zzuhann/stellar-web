@@ -31,6 +31,7 @@ describe('TopArtistsSection search pill', () => {
     expect(heading.textContent).toBe('🧚 擁有最多即將到來的生咖');
 
     const button = screen.getByRole('button', { name: '搜尋藝人' });
+    expect(button.getAttribute('aria-haspopup')).toBe('dialog');
     expect(heading.contains(button)).toBe(false);
   });
 
