@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw';
 import type { ReactNode } from 'react';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { server } from '@/test/server';
+import queryKey from '@/hooks/queryKey';
 import HomeHero from './HomeHero';
 import TopArtistsSection from './TopArtistsSection';
 import { useSearchModalStore } from '@/store/useSearchModalStore';
@@ -33,35 +34,61 @@ afterAll(() => server.close());
 
 const renderWithQuery = (ui: ReactNode) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
+  return {
+    queryClient,
+    ...render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>),
+  };
+};
+
+// TopArtistsSection queries the top 50.
+const topArtistsState = (queryClient: QueryClient) =>
+  queryClient.getQueryState(queryKey.topArtists(50));
+
+// Pin the order: loading UI first, then the settled query, then the empty DOM. Without this, a section that
+// hides itself while still loading (and shows an empty shell later) would pass.
+const expectLoadingThenSettled = async (
+  queryClient: QueryClient,
+  settled: Record<string, unknown>
+) => {
+  expect(screen.getByTestId('top-artist-carousel')).toBeTruthy();
+  await waitFor(() => expect(topArtistsState(queryClient)).toMatchObject(settled));
 };
 
 describe('TopArtistsSection when the API has nothing to show', () => {
   it('renders nothing when the API returns no artists (TC-008)', async () => {
     server.use(http.get('*/artists/top', () => HttpResponse.json([])));
-    const { container } = renderWithQuery(<TopArtistsSection />);
+    const { container, queryClient } = renderWithQuery(<TopArtistsSection />);
 
+    await expectLoadingThenSettled(queryClient, { status: 'success', data: [] });
     await waitFor(() => expect(container.innerHTML).toBe(''));
     expect(screen.queryByRole('button', { name: '搜尋藝人' })).toBeNull();
   });
 
   it('renders nothing and throws nothing when the API fails (TC-009)', async () => {
     server.use(http.get('*/artists/top', () => new HttpResponse(null, { status: 500 })));
-    const { container } = renderWithQuery(<TopArtistsSection />);
+    const { container, queryClient } = renderWithQuery(<TopArtistsSection />);
 
+    await expectLoadingThenSettled(queryClient, {
+      status: 'error',
+      error: { response: { status: 500 } },
+    });
     await waitFor(() => expect(container.innerHTML).toBe(''));
   });
 
   it('keeps the hero headline, subtitle and search box usable when the API fails (TC-010)', async () => {
     const user = userEvent.setup();
     server.use(http.get('*/artists/top', () => new HttpResponse(null, { status: 500 })));
-    renderWithQuery(
+    const { queryClient } = renderWithQuery(
       <>
         <HomeHero />
         <TopArtistsSection />
       </>
     );
 
+    await expectLoadingThenSettled(queryClient, {
+      status: 'error',
+      error: { response: { status: 500 } },
+    });
     await waitFor(() => expect(screen.queryByRole('heading', { level: 2 })).toBeNull());
     expect(screen.queryByTestId('top-artist-carousel')).toBeNull();
     expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
