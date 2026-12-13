@@ -29,7 +29,9 @@ describe('AboutSearchButton', () => {
 
   it('is a link to / so it still works before hydration', () => {
     renderWithRouter();
-    expect(screen.getByRole('link', { name: '馬上搜尋' }).getAttribute('href')).toBe('/');
+    const link = screen.getByRole('link', { name: '馬上搜尋' });
+    expect(link.getAttribute('href')).toBe('/');
+    expect(link.getAttribute('aria-haspopup')).toBe('dialog');
   });
 
   it('opens the shared search modal with entryPoint=about_page and its own ref', async () => {
