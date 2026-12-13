@@ -202,14 +202,14 @@
 
 開啟搜尋框，每次開啟 modal 觸發一次；登入狀態還在初始化時，等初始化完成才送（期間關掉 modal 就不送），之後 UID 變動不補送。
 
-| 參數        | 值                                                                                |
-| ----------- | --------------------------------------------------------------------------------- |
-| event_page  | 觸發當下實際頁面路徑（`usePathname()`）                                           |
-| user_id     | 用戶 UID                                                                          |
-| content_id  | -                                                                                 |
-| entry_point | `header` / `top_artists` / `search_section` / `submit_artist_page` / `about_page` |
+| 參數        | 值                                                                                                                  |
+| ----------- | ------------------------------------------------------------------------------------------------------------------- |
+| event_page  | 觸發當下實際頁面路徑（`usePathname()`）                                                                             |
+| user_id     | 用戶 UID                                                                                                            |
+| content_id  | -                                                                                                                   |
+| entry_point | `header` / `top_artists` / `search_section` / `submit_artist_page` / `about_page` / `home_hero`（首頁主標區搜尋框） |
 
-**實作位置：** `src/components/search/ArtistSearchModal.tsx`（開啟 modal 的 `useEffect`）。`entry_point` 由呼叫端（`HeaderSearchButton` / `TopArtistsSection` / `SearchSection` / `ArtistSearchEntryButton` / `AboutSearchButton`）經 `useSearchModalStore` 傳入，同一次 modal session 內與 `click_artist` 的值一致。
+**實作位置：** `src/components/search/ArtistSearchModal.tsx`（開啟 modal 的 `useEffect`）。`entry_point` 由呼叫端（`HeaderSearchButton` / `TopArtistsSection` / `SearchSection` / `ArtistSearchEntryButton` / `AboutSearchButton` / `HomeHero`）經 `useSearchModalStore` 傳入，同一次 modal session 內與 `click_artist` 的值一致。
 
 ### search
 

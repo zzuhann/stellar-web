@@ -17,9 +17,10 @@ const titleRow = css({
   rowGap: '2',
 });
 
+// Visually secondary to the hero search box above it (homepage-hero design-frontend.md).
 const heading = css({
-  textStyle: 'bodyStrong',
-  color: 'color.text.primary',
+  textStyle: 'bodySmall',
+  color: 'color.text.secondary',
   minWidth: '0',
 });
 
@@ -98,7 +99,7 @@ export default function TopArtistsSection() {
   return (
     <section className={container} aria-label="擁有最多即將到來的生咖的藝人或團體">
       <div className={titleRow}>
-        <h2 className={heading}>🧚 擁有最多即將到來的生咖</h2>
+        <h2 className={heading}>擁有最多即將到來的生咖</h2>
         <button
           ref={searchPillRef}
           type="button"
