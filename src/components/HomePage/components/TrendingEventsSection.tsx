@@ -1,9 +1,9 @@
 import { css } from '@/styled-system/css';
+import { sectionHeading } from './styles';
 import EventCardCarousel from '@/components/EventCardCarousel';
 import { useTrendingEventsQuery } from '@/hooks/useHomePage';
 import { sendGAEvent } from '@next/third-parties/google';
 import { useAuth } from '@/lib/auth-context';
-import { sectionHeading } from './styles';
 
 const container = css({
   marginTop: '5',
