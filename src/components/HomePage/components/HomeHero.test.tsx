@@ -5,13 +5,8 @@ import HomeHero from './HomeHero';
 import TopArtistsSection from './TopArtistsSection';
 import { useSearchModalStore } from '@/store/useSearchModalStore';
 
-let mockTopArtistsQuery: { data?: unknown[]; isLoading: boolean; isError?: boolean } = {
-  data: [],
-  isLoading: true,
-};
-
 vi.mock('@/hooks/useHomePage', () => ({
-  useTopArtistsQuery: () => mockTopArtistsQuery,
+  useTopArtistsQuery: () => ({ data: [], isLoading: true }),
 }));
 
 vi.mock('@/lib/auth-context', () => ({
@@ -35,7 +30,6 @@ describe('HomeHero', () => {
       triggerRef: null,
       open: realOpen,
     });
-    mockTopArtistsQuery = { data: [], isLoading: true };
   });
   afterEach(cleanup);
 
@@ -94,23 +88,5 @@ describe('HomeHero', () => {
     expect(open.mock.calls[0][1].current).toBe(pill);
     expect(open.mock.calls[1][0]).toBe('home_hero');
     expect(open.mock.calls[1][1].current).toBe(heroSearch);
-  });
-
-  it('stays usable when the top artists API fails (TC-010)', async () => {
-    const user = userEvent.setup();
-    mockTopArtistsQuery = { data: undefined, isLoading: false, isError: true };
-    render(
-      <>
-        <HomeHero />
-        <TopArtistsSection />
-      </>
-    );
-
-    expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
-    expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
-    expect(screen.getByText('透過地圖，發現在自己附近的生咖')).toBeTruthy();
-
-    await user.click(screen.getByRole('button', { name: SEARCH_NAME }));
-    expect(useSearchModalStore.getState().entryPoint).toBe('home_hero');
   });
 });

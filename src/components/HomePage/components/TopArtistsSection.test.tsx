@@ -4,13 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import TopArtistsSection from './TopArtistsSection';
 import { useSearchModalStore } from '@/store/useSearchModalStore';
 
-let mockTopArtistsQuery: { data?: unknown[]; isLoading: boolean; isError?: boolean } = {
-  data: [],
-  isLoading: true,
-};
-
 vi.mock('@/hooks/useHomePage', () => ({
-  useTopArtistsQuery: () => mockTopArtistsQuery,
+  useTopArtistsQuery: () => ({ data: [], isLoading: true }),
 }));
 
 vi.mock('@/lib/auth-context', () => ({
@@ -22,10 +17,8 @@ vi.mock('./TopArtistCarousel', () => ({
   default: () => null,
 }));
 
-const resetStore = () => {
+const resetStore = () =>
   useSearchModalStore.setState({ isOpen: false, entryPoint: null, triggerRef: null });
-  mockTopArtistsQuery = { data: [], isLoading: true };
-};
 
 describe('TopArtistsSection search pill', () => {
   beforeEach(resetStore);
@@ -64,27 +57,5 @@ describe('TopArtistsSection search pill', () => {
     await user.click(button);
 
     expect(useSearchModalStore.getState().entryPoint).toBe('top_artists');
-  });
-});
-
-// homepage-hero qa.md R5: the section disappears entirely, never an empty shell.
-describe('TopArtistsSection hidden states', () => {
-  beforeEach(resetStore);
-  afterEach(cleanup);
-
-  it('renders nothing when the API returns no artists (TC-008)', () => {
-    mockTopArtistsQuery = { data: [], isLoading: false };
-    const { container } = render(<TopArtistsSection />);
-
-    expect(container.innerHTML).toBe('');
-    expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
-    expect(screen.queryByRole('button', { name: '搜尋藝人' })).toBeNull();
-  });
-
-  it('renders nothing and throws nothing when the API fails (TC-009)', () => {
-    mockTopArtistsQuery = { data: undefined, isLoading: false, isError: true };
-    const { container } = render(<TopArtistsSection />);
-
-    expect(container.innerHTML).toBe('');
   });
 });

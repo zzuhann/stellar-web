@@ -55,13 +55,20 @@ const swiperStyles = css({
   },
 
   // Before Swiper's JS sizes the slides they default to 100% width; these must mirror slidesPerView/spaceBetween/breakpoints below.
+  // !important: Swiper's own unlayered `.swiper-slide { width: 100% }` beats Panda's @layer utilities.
   // Raw px on purpose: Swiper's spaceBetween is in px (not tokens), and Panda can't derive css() from the runtime config.
   '&:not(.swiper-initialized) .swiper-slide': {
-    width: 'calc((100% - 3px) / 1.5)',
+    width: 'calc((100% - 3px) / 1.5) !important',
     marginRight: '6px',
-    '@media (min-width: 480px)': { width: 'calc((100% - 8px) / 2)', marginRight: '8px' },
-    '@media (min-width: 640px)': { width: 'calc((100% - 10px) / 2)', marginRight: '10px' },
-    '@media (min-width: 1024px)': { width: 'calc((100% - 15px) / 2)', marginRight: '15px' },
+    '@media (min-width: 480px)': { width: 'calc((100% - 8px) / 2) !important', marginRight: '8px' },
+    '@media (min-width: 640px)': {
+      width: 'calc((100% - 10px) / 2) !important',
+      marginRight: '10px',
+    },
+    '@media (min-width: 1024px)': {
+      width: 'calc((100% - 15px) / 2) !important',
+      marginRight: '15px',
+    },
   },
 });
 
