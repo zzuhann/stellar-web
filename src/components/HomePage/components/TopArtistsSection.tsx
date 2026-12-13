@@ -17,10 +17,9 @@ const titleRow = css({
   rowGap: '2',
 });
 
-// Visually secondary to the hero search box above it (homepage-hero design-frontend.md).
 const heading = css({
-  textStyle: 'bodySmall',
-  color: 'color.text.secondary',
+  textStyle: 'bodyStrong',
+  color: 'color.text.primary',
   minWidth: '0',
 });
 
