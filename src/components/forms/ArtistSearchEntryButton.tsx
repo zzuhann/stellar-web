@@ -1,9 +1,9 @@
 'use client';
 
-import { useId, useRef } from 'react';
+import { useId } from 'react';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { css } from '@/styled-system/css';
-import { useSearchModalStore } from '@/store/useSearchModalStore';
+import useSearchModalTrigger from '@/hooks/useSearchModalTrigger';
 
 const entryButton = css({
   width: '100%',
@@ -40,19 +40,18 @@ interface ArtistSearchEntryButtonProps {
 
 // Looks like a search field but is a button: it only opens the global ArtistSearchModal.
 export default function ArtistSearchEntryButton({ labelId }: ArtistSearchEntryButtonProps) {
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const { ref, openSearch } = useSearchModalTrigger<HTMLButtonElement>('submit_artist_page');
   const textId = useId();
-  const open = useSearchModalStore((state) => state.open);
 
   return (
     <button
-      ref={buttonRef}
+      ref={ref}
       type="button"
       className={entryButton}
       aria-haspopup="dialog"
       // Include the visible text so voice control can target it (WCAG 2.5.3).
       aria-labelledby={`${labelId} ${textId}`}
-      onClick={() => open('submit_artist_page', buttonRef)}
+      onClick={openSearch}
     >
       <MagnifyingGlassIcon aria-hidden="true" />
       <span id={textId}>搜尋藝人、團體或角色</span>

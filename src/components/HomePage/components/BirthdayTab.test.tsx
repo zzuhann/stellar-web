@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import BirthdayTab from './BirthdayTab';
 import { useSearchModalStore } from '@/store/useSearchModalStore';
-import useSearchSectionEntry from '../hook/useSearchSectionEntry';
+import useSearchModalTrigger from '@/hooks/useSearchModalTrigger';
 
 // WeekArtistCard imports @/lib/auth-context, which initializes real Firebase; mock it away like the sibling entry-point tests do so this stays a pure store-wiring test.
 vi.mock('@/lib/auth-context', () => ({
@@ -15,7 +15,8 @@ const resetStore = () =>
 
 // Uses the actual production hook (also used by HomePage/index.tsx) instead of a hand-copied wiring, so this test can't drift from HomePage's real wiring.
 function Wrapper() {
-  const { searchTriggerRef, onSearchClick } = useSearchSectionEntry();
+  const { ref: searchTriggerRef, openSearch: onSearchClick } =
+    useSearchModalTrigger<HTMLButtonElement>('search_section');
   return (
     <BirthdayTab
       artists={[]}
@@ -35,6 +36,7 @@ describe('BirthdayTab SearchSection entry point', () => {
     render(<Wrapper />);
 
     const button = screen.getByRole('button', { name: '搜尋藝人、團體、角色的生日應援' });
+    expect(button.getAttribute('aria-haspopup')).toBe('dialog');
     await user.click(button);
 
     const state = useSearchModalStore.getState();

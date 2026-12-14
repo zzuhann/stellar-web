@@ -197,8 +197,8 @@ export default function TermsPage() {
             </li>
             <li>
               如您認為 STELLAR 上的內容（包括活動海報、圖片及說明文字）侵害您的著作權，請寄信至{' '}
-              <a href="mailto:stellar.taiwan.2025@gmail.com" className={link}>
-                stellar.taiwan.2025@gmail.com
+              <a href="mailto:contact@stellar-zone.com" className={link}>
+                contact@stellar-zone.com
               </a>
               ，並提供：（1）您的姓名及聯絡方式；（2）被侵害之著作，以及您為著作權人或經其授權之說明；（3）涉嫌侵權內容於
               STELLAR 之網址；（4）聲明上述內容均屬真實。STELLAR

@@ -1,5 +1,6 @@
 import { HydrationBoundary, QueryClient, dehydrate } from '@tanstack/react-query';
 import HomePage from '@/components/HomePage';
+import HomeHero from '@/components/HomePage/components/HomeHero';
 import { getWeekStart, getWeekEnd, formatDateForAPI } from '@/utils/weekHelpers';
 import {
   birthdayArtistsQuery,
@@ -10,8 +11,34 @@ import {
 import { Suspense } from 'react';
 import Loading from '@/components/Loading';
 import type { Metadata } from 'next';
+import { css } from '@/styled-system/css';
 
 export const revalidate = 3600;
+
+const pageContainer = css({
+  minHeight: '100vh',
+  background: 'color.background.primary',
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'space-between',
+});
+
+const mainContainer = css({
+  maxWidth: '600px',
+  paddingTop: '25',
+  paddingX: '8',
+  paddingBottom: '10',
+  margin: '0 auto',
+  width: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  // + TopArtistsSection's own marginTop (5) ≈ the design system's section spacing (spacing-8)
+  gap: '3',
+  '@media (min-width: 768px)': {
+    paddingX: '6',
+    paddingBottom: '15',
+  },
+});
 
 export const metadata: Metadata = {
   alternates: {
@@ -46,10 +73,16 @@ export default async function Home() {
   ]);
 
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
-      <Suspense fallback={<Loading style={{ height: '100dvh' }} />}>
-        <HomePage />
-      </Suspense>
-    </HydrationBoundary>
+    <main className={pageContainer} id="main-content">
+      <div className={mainContainer}>
+        {/* Outside Suspense: HomePage uses useSearchParams, which makes everything inside the boundary client-only */}
+        <HomeHero />
+        <HydrationBoundary state={dehydrate(queryClient)}>
+          <Suspense fallback={<Loading />}>
+            <HomePage />
+          </Suspense>
+        </HydrationBoundary>
+      </div>
+    </main>
   );
 }

@@ -201,14 +201,14 @@ export const faqs: FAQSection[] = [
         answer: (
           <>
             可透過<ContactLink>聯絡頁面</ContactLink>填寫表單，或直接寄信至{' '}
-            <a href="mailto:stellar.taiwan.2025@gmail.com" className={inlineLink}>
-              stellar.taiwan.2025@gmail.com
+            <a href="mailto:contact@stellar-zone.com" className={inlineLink}>
+              contact@stellar-zone.com
             </a>
             ，也可私訊 Threads <ThreadsLink />。
           </>
         ),
         answerText:
-          '可透過聯絡頁面（https://www.stellar-zone.com/contact）填寫表單，或直接寄信至 stellar.taiwan.2025@gmail.com，也可私訊 Threads @_stellar.tw。',
+          '可透過聯絡頁面（https://www.stellar-zone.com/contact）填寫表單，或直接寄信至 contact@stellar-zone.com，也可私訊 Threads @_stellar.tw。',
       },
       {
         question: '平台目前支援哪些地區？',

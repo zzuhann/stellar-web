@@ -28,9 +28,10 @@ describe('TopArtistsSection search pill', () => {
     render(<TopArtistsSection />);
 
     const heading = screen.getByRole('heading', { level: 2 });
-    expect(heading.textContent).toBe('🧚 擁有最多即將到來的生咖');
+    expect(heading.textContent).toBe('擁有最多即將到來的生咖');
 
     const button = screen.getByRole('button', { name: '搜尋藝人' });
+    expect(button.getAttribute('aria-haspopup')).toBe('dialog');
     expect(heading.contains(button)).toBe(false);
   });
 

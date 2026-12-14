@@ -144,8 +144,8 @@ export default function PrivacyPage() {
           <h2 className={sectionTitle}>6. 您對個人資料所享有之權利</h2>
           <p className={paragraph}>
             就您的個人資料，您有更改用戶名稱的權利；其餘請求請以電子郵件寄至：
-            <a href="mailto:stellar.taiwan.2025@gmail.com" className={link}>
-              stellar.taiwan.2025@gmail.com
+            <a href="mailto:contact@stellar-zone.com" className={link}>
+              contact@stellar-zone.com
             </a>
             ，本站將於收悉後與您聯繫及處理。您理解並同意，為了保護您的隱私，我們可能於您行使本項權利時，以查驗身份證明文件，或其他我們認為適合的方式，驗證請求人的身份，且依個人資料保護法規定，於您查詢或請求閱覽個人資料或製給複製本時，我們得向您酌收必要成本費用：
           </p>

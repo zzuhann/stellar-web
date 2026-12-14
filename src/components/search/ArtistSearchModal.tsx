@@ -158,7 +158,7 @@ export default function ArtistSearchModal({
 }: ArtistSearchModalProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, toggleAuthModal } = useAuth();
+  const { user, loading: authLoading, toggleAuthModal } = useAuth();
   const [inputValue, setInputValue] = useState('');
   const debouncedSearchQuery = useDebounce(inputValue, 800);
 
@@ -196,6 +196,7 @@ export default function ArtistSearchModal({
   const searchInputRef = useRef<HTMLInputElement>(null);
   const authHandoffTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sentSearchTermsRef = useRef(new Set<string>());
+  const sentOpenEventRef = useRef(false);
 
   // Clear input on any isOpen true->false flip (incl. external route-change closes) via useState, not a ref, per React's "adjusting state when a prop changes" pattern (refs can't be touched during render).
   const [previousIsOpen, setPreviousIsOpen] = useState(isOpen);
@@ -206,25 +207,30 @@ export default function ArtistSearchModal({
     }
   }
 
-  // Focus search input when modal opens & track search event
+  // Per modal session: focus once and reset dedupe, never on uid changes while open
   useEffect(() => {
-    if (isOpen) {
-      searchInputRef.current?.focus();
-      sendGAEvent('event', 'search_artist', {
-        event_page: pathname,
-        user_id: user?.uid ?? '',
-        content_id: '',
-        entry_point: entryPoint,
-      });
+    // Reset on close, not on open: StrictMode re-runs the open effect and would re-arm the event
+    if (!isOpen) {
+      sentOpenEventRef.current = false;
+      return;
     }
-    // entryPoint/pathname only need to be read at the moment the modal opens, not on every change
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, user?.uid]);
-
-  // Reset per modal session only, not on uid changes while open
-  useEffect(() => {
-    if (isOpen) sentSearchTermsRef.current.clear();
+    searchInputRef.current?.focus();
+    sentSearchTermsRef.current.clear();
   }, [isOpen]);
+
+  // One search_artist per open, sent once auth has resolved so a logged-in user isn't recorded as anonymous
+  useEffect(() => {
+    if (!isOpen || authLoading || sentOpenEventRef.current) return;
+    sentOpenEventRef.current = true;
+    sendGAEvent('event', 'search_artist', {
+      event_page: pathname,
+      user_id: user?.uid ?? '',
+      content_id: '',
+      entry_point: entryPoint,
+    });
+    // pathname/entryPoint/user are read when the event fires, not tracked
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, authLoading]);
 
   // GA4 recommended `search` event: search_term maps to the built-in Search term dimension, no custom definition needed
   const searchTerm = debouncedSearchQuery.trim().toLowerCase();

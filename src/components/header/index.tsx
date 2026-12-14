@@ -13,7 +13,6 @@ import BurgerButton from './BurgerButton';
 import HeaderSearchButton from './HeaderSearchButton';
 import MobileMenu from './MobileMenu';
 import MobileBackButton, { shouldShowMobileBackButton } from './MobileBackButton';
-import { isHomePath } from '@/utils';
 
 const headerContainer = css({
   height: '70px',
@@ -34,18 +33,6 @@ const headerContainer = css({
   boxSizing: 'border-box',
   // display: flex above would otherwise override the hidden attribute
   '&[hidden]': { display: 'none' },
-});
-
-const srOnly = css({
-  position: 'absolute',
-  width: '1px',
-  height: '1px',
-  padding: '0',
-  margin: '-1px',
-  overflow: 'hidden',
-  clip: 'rect(0, 0, 0, 0)',
-  whiteSpace: 'nowrap',
-  border: '0',
 });
 
 const logoLink = css({
@@ -124,8 +111,6 @@ const Header = () => {
     <>
       {/* hidden, not unmounted: MobileBackButton keeps its in-site depth across routes */}
       <header className={headerContainer} hidden={chromeHidden}>
-        {/* Other pages own their h1; a site-wide one here would duplicate it */}
-        {isHomePath(pathname) && <h1 className={srOnly}>STELLAR | 台灣生日應援地圖平台</h1>}
         <div className={leftSlot}>
           <MobileBackButton pathname={pathname} />
           <Link
