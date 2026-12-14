@@ -31,7 +31,17 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   PLACES_API_ERROR: '地點搜尋服務暫時無法使用，請稍後再試',
   RATE_LIMITED: '請求過於頻繁，請稍後再試',
   ROUTE_NOT_FOUND: '找不到此頁面或資源',
+  PREVIEW_LINK_INVALID: '這個連結已失效',
+  PREVIEW_CLAIM_GOOGLE_REQUIRED: '認領活動需要 Google 帳號，請登入 Google',
+  PREVIEW_KEY_NOT_IMPORT: '只有匯入的活動才有預覽連結',
 };
+
+// Reads the backend's `code` from an axios error (undefined for network errors and others)
+export function getApiErrorCode(error: unknown): string | undefined {
+  if (typeof error !== 'object' || error === null || !('response' in error)) return undefined;
+  const data = (error as { response?: { data?: { code?: unknown } } }).response?.data;
+  return typeof data?.code === 'string' ? data.code : undefined;
+}
 
 export const FIELD_LABELS: Record<string, string> = {
   displayName: '顯示名稱',
@@ -63,3 +73,10 @@ export const FIELD_LABELS: Record<string, string> = {
   'venueConditions.calendarUrl': '檔期行事曆連結',
   submitterEmail: '信箱',
 };
+
+// HTTP status from an axios error (undefined for network errors and non-axios errors)
+export function getApiErrorStatus(error: unknown): number | undefined {
+  if (typeof error !== 'object' || error === null || !('response' in error)) return undefined;
+  const status = (error as { response?: { status?: unknown } }).response?.status;
+  return typeof status === 'number' ? status : undefined;
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useForm, FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { css } from '@/styled-system/css';
@@ -22,6 +23,9 @@ import { useParseCaptionMutation } from './hooks/useParseCaptionMutation';
 import { useCoverImageUrlFetch } from './hooks/useCoverImageUrlFetch';
 import { useImageUrlQueue } from './hooks/useImageUrlQueue';
 import { useCreateImportedEventMutation } from './hooks/useCreateImportedEventMutation';
+import PreviewLinkDialog, {
+  type CreatedPreviewEvent,
+} from '@/components/admin-new/previewLink/PreviewLinkDialog';
 import {
   mergeParsedCaptionIntoForm,
   buildParsedFieldsToastMessage,
@@ -77,6 +81,7 @@ const formLayout = css({
 });
 
 export default function EventImportForm() {
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -111,6 +116,7 @@ export default function EventImportForm() {
   const [captionValue, setCaptionValue] = useState('');
   const [captionErrorMessage, setCaptionErrorMessage] = useState<string | null>(null);
   const [detectedArtistName, setDetectedArtistName] = useState<string | null>(null);
+  const [createdPreview, setCreatedPreview] = useState<CreatedPreviewEvent | null>(null);
   const parseCaptionMutation = useParseCaptionMutation();
 
   const fieldRefs = useRef<Record<string, HTMLElement | null>>({});
@@ -261,7 +267,10 @@ export default function EventImportForm() {
   };
 
   // ─── 送出 ───
-  const createEventMutation = useCreateImportedEventMutation();
+  const createEventMutation = useCreateImportedEventMutation({
+    onPreviewLinkReady: (event) =>
+      setCreatedPreview({ id: event.id, slug: event.slug, previewKey: event.previewKey }),
+  });
   const isPending = createEventMutation.isPending;
 
   const onSubmit = (data: EventSubmissionFormData) => {
@@ -382,6 +391,11 @@ export default function EventImportForm() {
           </div>
         </fieldset>
       </form>
+
+      <PreviewLinkDialog
+        event={createdPreview}
+        onClose={() => router.push('/admin-new/review?tab=events-import')}
+      />
 
       <ArtistSelectionModal
         isOpen={artistSelectionModalOpen}

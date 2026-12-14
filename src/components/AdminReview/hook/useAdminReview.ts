@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { artistsApi, eventsApi } from '@/lib/api';
+import { artistsApi, eventsApi, handleApiError } from '@/lib/api';
 import { revalidatePublicPages } from '@/lib/revalidate';
 import showToast from '@/lib/toast';
 import type { CoffeeEvent, UpdateArtistRequest } from '@/types';
@@ -119,6 +119,18 @@ export default function useAdminReview() {
     onError: () => showToast.error('操作失敗，此筆資料可能已被其他管理員處理，請重新整理頁面'),
   });
 
+  // 重新產生預覽連結：舊連結馬上失效。直接把新 key 寫進快取，列表不用整個重抓
+  const regeneratePreviewKeyMutation = useMutation({
+    mutationFn: (eventId: string) => eventsApi.admin.regeneratePreviewKey(eventId),
+    onSuccess: ({ id, previewKey }) => {
+      queryClient.setQueryData<CoffeeEvent[]>(eventKey, (current) =>
+        current?.map((event) => (event.id === id ? { ...event, previewKey } : event))
+      );
+      showToast.success('已重新產生連結，舊連結已失效');
+    },
+    onError: (error) => showToast.error(handleApiError(error, '重新產生連結失敗，請稍後再試')),
+  });
+
   return {
     artists,
     events,
@@ -127,5 +139,6 @@ export default function useAdminReview() {
     artistMutation,
     editArtistMutation,
     eventMutation,
+    regeneratePreviewKeyMutation,
   };
 }

@@ -23,6 +23,7 @@ import useCreateEventMutation from './hooks/useCreateEventMutation';
 import usePreselectedArtist from './hooks/usePreselectedArtist';
 import useUpdateEventMutation from './hooks/useUpdateEventMutation';
 import useResubmitEventMutation from './hooks/useResubmitEventMutation';
+import useDeleteEventMutation from '@/components/MySubmissions/hooks/useDeleteEventMutation';
 import ActionButtons from './ActionButtons';
 
 const formContainer = css({
@@ -142,6 +143,20 @@ const warningText = css({
   },
 });
 
+const claimNotice = css({
+  marginTop: '3',
+  marginBottom: '3',
+  background: 'color.info.background',
+  border: '1px solid',
+  borderColor: 'color.info.border',
+  borderRadius: 'radius.lg',
+  paddingY: '2.5',
+  paddingX: '3.5',
+  textStyle: 'caption',
+  lineHeight: '1.55',
+  color: 'color.info.text',
+});
+
 interface EventSubmissionFormProps {
   mode?: 'create' | 'edit' | 'copy';
   existingEvent?: CoffeeEvent;
@@ -150,6 +165,8 @@ interface EventSubmissionFormProps {
   // Create mode only: artist to preselect from ?artistId=
   preselectArtistId?: string;
   entryPoint?: 'submit_artist_page';
+  // Edit mode only: the host just claimed this imported event from its preview link
+  fromClaim?: boolean;
 }
 
 function EventSubmissionForm({
@@ -158,6 +175,7 @@ function EventSubmissionForm({
   onSuccess,
   onCancel,
   preselectArtistId,
+  fromClaim = false,
   entryPoint,
 }: EventSubmissionFormProps) {
   // 步驟：edit/copy mode直接跳到第二步，create mode 從第一步開始
@@ -173,6 +191,7 @@ function EventSubmissionForm({
   );
   const [artistSelectionModalOpen, setArtistSelectionModalOpen] = useState(false);
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [pendingSubmitData, setPendingSubmitData] = useState<EventSubmissionFormData | null>(null);
   const [submitterEmail, setSubmitterEmail] = useState('');
   const [submitterEmailError, setSubmitterEmailError] = useState('');
@@ -253,8 +272,12 @@ function EventSubmissionForm({
   });
 
   const createEventMutation = useCreateEventMutation({ onSuccess, entryPoint });
-  const updateEventMutation = useUpdateEventMutation({ onSuccess });
+  const updateEventMutation = useUpdateEventMutation({
+    onSuccess,
+    successMessage: fromClaim ? '投稿成功' : undefined,
+  });
   const resubmitEventMutation = useResubmitEventMutation({ onSuccess });
+  const deleteEventMutation = useDeleteEventMutation();
   const isPending =
     createEventMutation.isPending ||
     updateEventMutation.isPending ||
@@ -408,6 +431,16 @@ function EventSubmissionForm({
 
     // 檢查是否有變更
     if (!checkForChanges()) {
+      // After a claim the event is already pending review: submitting it unchanged is still
+      // a submission, so it behaves like create mode (投稿成功 → 我的投稿)
+      if (fromClaim) {
+        showToast.success('投稿成功');
+        // Same redirect as a real submit: the caller's onSuccess (SubmitEventClient always
+        // passes one), else straight to 我的投稿
+        if (onSuccess && existingEvent) onSuccess(existingEvent);
+        else router.push(`/my-submissions?tab=event`);
+        return;
+      }
       showToast.success('更新成功');
       return;
     }
@@ -550,6 +583,11 @@ function EventSubmissionForm({
       <div className={formHeader}>
         <h1>{mode === 'edit' ? '編輯' : mode === 'copy' ? '複製投稿' : '投稿'}</h1>
         {mode !== 'edit' && <p>審核通過之後其他使用者可以在地圖/列表上看到此生日應援!</p>}
+        {mode === 'edit' && fromClaim && (
+          <p role="note" className={claimNotice}>
+            認領成功！目前未公開，送出投稿後將由管理員審核後上架，之後還是可以從我的投稿修改。
+          </p>
+        )}
         <p className={warningText} role="alert">
           注意：文案、圖片內容若使用中文呈現，<b>需 100% 為正體字</b>。若非正體字，審核將不會通過。
         </p>
@@ -638,6 +676,8 @@ function EventSubmissionForm({
             onSubmit={onSubmit}
             onInvalidSubmit={handleInvalidSubmit}
             existingEventStatus={existingEvent?.status || 'pending'}
+            fromClaim={fromClaim}
+            onDelete={fromClaim && existingEvent ? () => setDeleteModalOpen(true) : undefined}
           />
         </fieldset>
       </form>
@@ -663,6 +703,32 @@ function EventSubmissionForm({
         cancelText="取消"
         isLoading={updateEventMutation.isPending || resubmitEventMutation.isPending}
       />
+
+      {/* 認領後第一次進來按「刪除」：同我的投稿的刪除，成功後導到我的投稿 */}
+      {fromClaim && existingEvent && (
+        <ConfirmModal
+          isOpen={deleteModalOpen}
+          title="確認刪除"
+          message={`確定要刪除「${existingEvent.title}」嗎？此操作無法復原。`}
+          onConfirm={() =>
+            deleteEventMutation.mutate(
+              {
+                eventId: existingEvent.id,
+                slug: existingEvent.slug,
+                artistSlugs: existingEvent.artists?.map((a) => a.slug ?? a.id) ?? [],
+              },
+              {
+                onSuccess: () => router.push('/my-submissions?tab=event'),
+                onSettled: () => setDeleteModalOpen(false),
+              }
+            )
+          }
+          onCancel={() => setDeleteModalOpen(false)}
+          confirmText="刪除"
+          cancelText="取消"
+          isLoading={deleteEventMutation.isPending}
+        />
+      )}
     </div>
   );
 }

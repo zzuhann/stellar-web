@@ -48,6 +48,8 @@ const queryKey = {
     lng?: number;
   }) => ['venues', params],
   artistEvents: (artistId: string) => ['artist-events', artistId],
+  // Host preview page: the key is part of the identity (an old key must not reuse a valid result)
+  eventPreview: (eventId: string, previewKey: string) => ['event-preview', eventId, previewKey],
   adminEvents: (params: {
     search?: string;
     slug?: string;

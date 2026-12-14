@@ -14,6 +14,23 @@ import BatchGroupNameDialog from './components/BatchGroupNameDialog';
 import ArtistEditDialog from './components/ArtistEditDialog';
 import { reviewButton } from './components/reviewButtonStyles';
 import useAdminReview, { parseReviewTab, type ReviewTab } from './hook/useAdminReview';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import DmPlatformToggle from '@/components/admin-new/previewLink/DmPlatformToggle';
+import { copyPreviewLink } from '@/components/admin-new/previewLink/copyPreviewLink';
+import {
+  getImportReviewState,
+  IMPORT_REVIEW_STATE_LABELS,
+  type DmPlatform,
+  type ImportReviewState,
+} from '@/utils/previewLink';
+
+const IMPORT_STATES = Object.keys(IMPORT_REVIEW_STATE_LABELS) as ImportReviewState[];
+
+// 匯入分頁的狀態篩選：狀態判斷不出來（null）的卡片只在全部勾選時出現
+function matchesImportFilter(event: CoffeeEvent, filter: Set<ImportReviewState>): boolean {
+  const state = getImportReviewState(event);
+  return state ? filter.has(state) : filter.size === IMPORT_STATES.length;
+}
 
 // Lazy-load: pulls in swiper, only needed once a preview is opened
 const EventPreviewModal = dynamic(() => import('@/components/events/EventPreviewModal'));
@@ -24,6 +41,7 @@ type DialogState =
   | { kind: 'batch-groups' }
   | { kind: 'edit'; item: Artist }
   | { kind: 'preview'; item: CoffeeEvent }
+  | { kind: 'regenerate'; item: CoffeeEvent }
   | null;
 
 const pageWrapper = css({
@@ -131,6 +149,16 @@ const TABS: Array<{ value: ReviewTab; label: string; emptyTitle: string }> = [
   },
 ];
 
+const dmPlatformBar = css({
+  marginBottom: '4',
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '3',
+  fontSize: 'sm',
+  color: 'color.text.secondary',
+});
+
 const bulkActionsBar = css({
   marginBottom: '5',
   display: 'flex',
@@ -154,6 +182,13 @@ const selectAllLabel = css({
   fontSize: 'sm',
   fontWeight: 'medium',
   cursor: 'pointer',
+});
+
+const selectionRow = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  columnGap: '5',
 });
 
 const selectAllCheckbox = css({
@@ -244,6 +279,10 @@ export default function AdminReview() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [selectionTab, setSelectionTab] = useState(tab);
   const [dialog, setDialog] = useState<DialogState>(null);
+  const [dmPlatform, setDmPlatform] = useState<DmPlatform>('instagram');
+  const [importFilter, setImportFilter] = useState<Set<ImportReviewState>>(
+    () => new Set(IMPORT_STATES)
+  );
   const {
     artists,
     events,
@@ -252,6 +291,7 @@ export default function AdminReview() {
     artistMutation,
     editArtistMutation,
     eventMutation,
+    regeneratePreviewKeyMutation,
   } = useAdminReview();
   // Any tab change (button, URL, sidebar link) drops the selection
   if (selectionTab !== tab) {
@@ -259,12 +299,18 @@ export default function AdminReview() {
     setSelected(new Set());
   }
   const query = tab === 'artists' ? artists : events;
-  const items: Array<Artist | CoffeeEvent> =
+  const allItems: Array<Artist | CoffeeEvent> =
     tab === 'artists'
       ? (artists.data ?? [])
       : tab === 'events-import'
         ? importEvents
         : submissionEvents;
+  // What the cards, 全選 and batch actions work on; tab counts still use allItems
+  const items =
+    tab === 'events-import'
+      ? allItems.filter((item) => matchesImportFilter(item as CoffeeEvent, importFilter))
+      : allItems;
+  const filteredOut = items.length === 0 && allItems.length > 0;
   const loading = query.isLoading;
   const error = query.isError;
   const busy = artistMutation.isPending || eventMutation.isPending;
@@ -278,6 +324,20 @@ export default function AdminReview() {
     'events-submission': events.isSuccess ? submissionEvents.length : undefined,
   };
   const emptyTitle = TABS.find(({ value }) => value === tab)?.emptyTitle;
+
+  const toggleImportFilter = (state: ImportReviewState, checked: boolean) => {
+    const nextFilter = new Set(importFilter);
+    if (checked) nextFilter.add(state);
+    else nextFilter.delete(state);
+    setImportFilter(nextFilter);
+    // Drop cards the filter hides, so a batch action never reaches a card you can't see
+    setSelected((current) => {
+      const visible = new Set(
+        importEvents.filter((event) => matchesImportFilter(event, nextFilter)).map(({ id }) => id)
+      );
+      return new Set([...current].filter((id) => visible.has(id)));
+    });
+  };
 
   const changeTab = (next: ReviewTab) => {
     router.replace(`?tab=${next}`, { scroll: false });
@@ -334,22 +394,43 @@ export default function AdminReview() {
               );
             })}
           </div>
-          {!loading && !error && items.length > 0 && (
+          {tab === 'events-import' && !loading && !error && allItems.length > 0 && (
+            <div className={dmPlatformBar}>
+              <span>複製預覽連結的私訊平台</span>
+              <DmPlatformToggle value={dmPlatform} onChange={setDmPlatform} />
+            </div>
+          )}
+          {!loading && !error && allItems.length > 0 && (
             <div className={bulkActionsBar}>
-              <label className={selectAllLabel}>
-                <input
-                  type="checkbox"
-                  disabled={busy}
-                  checked={selectedIds.length === items.length}
-                  onChange={(event) =>
-                    setSelected(
-                      event.target.checked ? new Set(items.map(({ id }) => id)) : new Set()
-                    )
-                  }
-                  className={selectAllCheckbox}
-                />
-                全選（{selectedIds.length}/{items.length}）
-              </label>
+              <div className={selectionRow}>
+                <label className={selectAllLabel}>
+                  <input
+                    type="checkbox"
+                    disabled={busy || items.length === 0}
+                    checked={items.length > 0 && selectedIds.length === items.length}
+                    onChange={(event) =>
+                      setSelected(
+                        event.target.checked ? new Set(items.map(({ id }) => id)) : new Set()
+                      )
+                    }
+                    className={selectAllCheckbox}
+                  />
+                  全選（{selectedIds.length}/{items.length}）
+                </label>
+                {tab === 'events-import' &&
+                  IMPORT_STATES.map((state) => (
+                    <label key={state} className={selectAllLabel}>
+                      <input
+                        type="checkbox"
+                        disabled={busy}
+                        checked={importFilter.has(state)}
+                        onChange={(event) => toggleImportFilter(state, event.target.checked)}
+                        className={selectAllCheckbox}
+                      />
+                      {IMPORT_REVIEW_STATE_LABELS[state]}
+                    </label>
+                  ))}
+              </div>
               {selectedIds.length > 0 && (
                 <div className={bulkButtonsRow}>
                   <button
@@ -425,7 +506,9 @@ export default function AdminReview() {
           {!loading && !error && items.length === 0 && (
             <div className={emptyBox}>
               <h2 className={emptyTitleStyle}>{emptyTitle}</h2>
-              <p className={emptyDesc}>所有投稿都已處理完成。</p>
+              <p className={emptyDesc}>
+                {filteredOut ? '目前勾選的狀態沒有活動。' : '所有投稿都已處理完成。'}
+              </p>
             </div>
           )}
           {!loading && !error && (
@@ -458,6 +541,14 @@ export default function AdminReview() {
                       : undefined
                   }
                   onReject={() => setDialog({ kind: 'reject', item })}
+                  onCopyPreviewLink={
+                    'title' in item && item.previewKey
+                      ? () => copyPreviewLink(item.id, item.previewKey as string, dmPlatform)
+                      : undefined
+                  }
+                  onRegeneratePreviewKey={
+                    'title' in item ? () => setDialog({ kind: 'regenerate', item }) : undefined
+                  }
                 />
               ))}
             </div>
@@ -552,6 +643,19 @@ export default function AdminReview() {
           }
         />
       )}
+      <ConfirmDialog
+        open={dialog?.kind === 'regenerate'}
+        title="重新產生預覽連結？"
+        description="舊連結會馬上失效，主辦打開舊連結會看到「連結已失效」。重新產生後，記得把新連結私訊給主辦。"
+        confirmLabel="重新產生"
+        autoFocusCancel
+        isLoading={regeneratePreviewKeyMutation.isPending}
+        onClose={() => setDialog(null)}
+        onConfirm={() => {
+          if (dialog?.kind !== 'regenerate') return;
+          regeneratePreviewKeyMutation.mutate(dialog.item.id, { onSuccess: () => setDialog(null) });
+        }}
+      />
       {dialog?.kind === 'preview' && (
         <EventPreviewModal event={dialog.item} isOpen onClose={() => setDialog(null)} />
       )}

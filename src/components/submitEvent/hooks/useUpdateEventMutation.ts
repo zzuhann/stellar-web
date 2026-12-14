@@ -6,9 +6,14 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 type UseUpdateEventMutationProps = {
   onSuccess?: (event: CoffeeEvent) => void;
+  // First submit after claiming an imported event reads like create mode (投稿成功)
+  successMessage?: string;
 };
 
-const useUpdateEventMutation = ({ onSuccess }: UseUpdateEventMutationProps) => {
+const useUpdateEventMutation = ({
+  onSuccess,
+  successMessage = '更新成功',
+}: UseUpdateEventMutationProps) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateEventRequest }) =>
@@ -23,7 +28,7 @@ const useUpdateEventMutation = ({ onSuccess }: UseUpdateEventMutationProps) => {
       // ['event', id]（單數）跟上面的 ['events']（複數）是不同 key，需另外 invalidate，
       // 否則編輯存檔後再次打開同一筆會抓到舊快取
       queryClient.invalidateQueries({ queryKey: ['event', updatedEvent.id] });
-      showToast.success('更新成功');
+      showToast.success(successMessage);
       onSuccess?.(updatedEvent);
     },
     onError: (error) => {
