@@ -1,12 +1,5 @@
-import { CoffeeEvent, Artist, Venue } from '@/types';
+import { CoffeeEvent, Artist, Venue, Pagination } from '@/types';
 import api from './client';
-
-export interface AdminPagination {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}
 
 export const adminApi = {
   getEvents: (params: {
@@ -16,7 +9,7 @@ export const adminApi = {
     status?: string;
     page?: number;
     limit?: number;
-  }) => api.get<{ data: CoffeeEvent[]; pagination: AdminPagination }>('/admin/events', { params }),
+  }) => api.get<{ data: CoffeeEvent[]; pagination: Pagination }>('/admin/events', { params }),
 
   getArtists: (params: {
     search?: string;
@@ -25,15 +18,13 @@ export const adminApi = {
     status?: string;
     page?: number;
     limit?: number;
-  }) => api.get<{ data: Artist[]; pagination: AdminPagination }>('/admin/artists', { params }),
+  }) => api.get<{ data: Artist[]; pagination: Pagination }>('/admin/artists', { params }),
 
   deleteArtistsBatch: (ids: string[]) =>
     api.delete<{ deleted: number }>('/admin/artists/batch', { data: { ids } }),
 
-  deleteEvent: (id: string) => api.delete<{ message: string }>(`/events/${id}`),
-
   deleteArtist: (id: string) => api.delete<{ message: string }>(`/artists/${id}`),
 
   getVenues: (params: { search?: string; status?: string; page?: number; limit?: number }) =>
-    api.get<{ data: Venue[]; pagination: AdminPagination }>('/admin/venues', { params }),
+    api.get<{ data: Venue[]; pagination: Pagination }>('/admin/venues', { params }),
 };

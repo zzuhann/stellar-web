@@ -9,7 +9,6 @@ const useFavoriteStatus = (eventId: string) => {
     queryKey: ['favorite', eventId],
     queryFn: () => usersApi.favorites.check(eventId),
     enabled: !!user,
-    staleTime: 1000 * 60 * 5, // 5 分鐘快取
   });
 };
 

@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import { Popover } from '@headlessui/react';
 import { ClockIcon } from '@heroicons/react/24/outline';
-import { css, cva } from '@/styled-system/css';
+import { css } from '@/styled-system/css';
 import TimeView from './TimeView';
 import { formatTimeString, parseTimeString } from './utils';
+import { pickerInput as timeInput, placeholderText } from '@/components/DatePicker/pickerStyles';
 
 interface TimePickerProps {
   value: string; // 'HH:mm'，空字串代表未選擇
@@ -20,58 +21,9 @@ const timePickerContainer = css({
   width: '100%',
 });
 
-const timeInput = cva({
-  base: {
-    width: '100%',
-    paddingY: '3',
-    paddingX: '4',
-    border: '1px solid',
-    borderColor: 'color.border.light',
-    borderRadius: 'radius.lg',
-    background: 'color.background.primary',
-    color: 'color.text.primary',
-    textStyle: 'bodySmall',
-    transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    cursor: 'pointer',
-    opacity: '1',
-    '&:hover:not(:disabled)': {
-      borderColor: 'color.border.medium',
-    },
-    '&:focus-visible': {
-      outline: 'none',
-      borderColor: 'color.primary',
-      boxShadow: '0 0 0 3px var(--colors-alpha-primary-10)',
-    },
-    '@media (min-width: 768px)': {
-      padding: '14px 18px',
-      textStyle: 'body',
-    },
-  },
-  variants: {
-    error: {
-      true: {
-        borderColor: 'red.600',
-      },
-    },
-    disabled: {
-      true: {
-        cursor: 'not-allowed',
-        opacity: '0.6',
-      },
-    },
-  },
-});
-
 const timeDisplay = css({
   color: 'color.text.primary',
   fontVariantNumeric: 'tabular-nums',
-});
-
-const placeholderText = css({
-  color: 'color.text.secondary',
 });
 
 const popoverPanel = css({

@@ -13,7 +13,7 @@ import {
 import { css } from '@/styled-system/css';
 import SwiperBanner from '@/components/SwiperBanner';
 import ModalOverlay from '@/components/ui/ModalOverlay';
-import { InstagramIcon, ThreadsIcon } from '@/components/ui/SocialMediaIcons';
+import SocialHandleRows from '@/components/ui/SocialHandleRows';
 import { useScrollLock } from '@/hooks/useScrollLock';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 import type { CoffeeEvent } from '@/types';
@@ -24,7 +24,6 @@ import {
   isHttpUrl,
   isPastTimestamp,
 } from '@/utils';
-import { parseSocialMediaHandles } from '@/utils/socialMedia';
 
 interface EventPreviewModalProps {
   event: CoffeeEvent;
@@ -326,61 +325,20 @@ export default function EventPreviewModal({ event, isOpen, onClose }: EventPrevi
 
           <h3 className={descriptionTitle}>主辦</h3>
           <div className={eventDetailsSection}>
-            {event.socialMedia.instagram && (
-              <div className={detailItem}>
-                <div className={detailIcon}>
-                  <InstagramIcon size={20} color="var(--color-text-secondary)" aria-hidden="true" />
-                  <span className="sr-only">Instagram</span>
-                </div>
-                <div className={detailContent}>
-                  <div className={detailValue}>
-                    {parseSocialMediaHandles(event.socialMedia.instagram).map(
-                      (handle, index, handles) => (
-                        <span key={handle}>
-                          <a
-                            href={`https://www.instagram.com/${handle}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={link}
-                          >
-                            @{handle}
-                          </a>
-                          {index < handles.length - 1 && '、'}
-                        </span>
-                      )
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {event.socialMedia.threads && (
-              <div className={detailItem}>
-                <div className={detailIcon}>
-                  <ThreadsIcon size={20} color="var(--color-text-secondary)" aria-hidden="true" />
-                  <span className="sr-only">Threads</span>
-                </div>
-                <div className={detailContent}>
-                  <div className={detailValue}>
-                    {parseSocialMediaHandles(event.socialMedia.threads).map(
-                      (handle, index, handles) => (
-                        <span key={handle}>
-                          <a
-                            href={`https://www.threads.com/@${handle}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={link}
-                          >
-                            @{handle}
-                          </a>
-                          {index < handles.length - 1 && '、'}
-                        </span>
-                      )
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
+            <SocialHandleRows
+              socialMedia={event.socialMedia}
+              classes={{
+                item: detailItem,
+                icon: detailIcon,
+                content: detailContent,
+                value: detailValue,
+              }}
+              renderLink={(handle, platform, href) => (
+                <a href={href} target="_blank" rel="noopener noreferrer" className={link}>
+                  @{handle}
+                </a>
+              )}
+            />
           </div>
 
           <div className={descriptionSection}>

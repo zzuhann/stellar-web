@@ -58,11 +58,6 @@ export const venueApi = {
     return response.data;
   },
 
-  deleteVenue: async (id: string): Promise<{ message: string }> => {
-    const response = await api.delete<{ message: string }>(`/venues/${id}`);
-    return response.data;
-  },
-
   permanentDeleteVenue: async (id: string): Promise<{ message: string }> => {
     const response = await api.delete<{ message: string }>(`/venues/admin/${id}/permanent`);
     return response.data;

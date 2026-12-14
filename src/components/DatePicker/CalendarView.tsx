@@ -93,7 +93,6 @@ const dayButton = cva({
 type CalendarViewProps = {
   currentDate: Date;
   min?: string;
-  max?: string;
   value: string;
   goToPreviousMonth: () => void;
   goToNextMonth: () => void;
@@ -105,7 +104,6 @@ type CalendarViewProps = {
 const CalendarView = ({
   currentDate,
   min,
-  max,
   value,
   goToPreviousMonth,
   goToNextMonth,
@@ -119,8 +117,7 @@ const CalendarView = ({
     month: 'long',
   });
 
-  // min/max 用 taipeiDateStringToLocalDate 解析成本地 Date 才能跟 lastDayOfPreviousMonth
-  // 比較；new Date(min) 會把 date-only 字串當 UTC 午夜解析，非 UTC+8 環境下可能位移一天
+  // Parse min locally: new Date(date-only) is UTC midnight and can shift a day outside UTC+8
   const lastDayOfPreviousMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 0);
   let isPreviousDisabled = false;
   if (min) {
@@ -134,13 +131,7 @@ const CalendarView = ({
         goToNext={goToNextMonth}
         headerText={monthYearText}
         isPreviousDisabled={isPreviousDisabled}
-        isNextDisabled={
-          !!(
-            max &&
-            new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1) >
-              taipeiDateStringToLocalDate(max)
-          )
-        }
+        isNextDisabled={false}
         handleHeaderTextClick={handleYearMonthClick}
       />
 
@@ -155,7 +146,7 @@ const CalendarView = ({
       <div className={daysGrid} role="grid" aria-label="日曆">
         {days.map((day, index) => {
           const isCurrentMonth = day.getMonth() === currentDate.getMonth();
-          const dayDisabled = isDisabled({ date: day, min, max });
+          const dayDisabled = isDisabled({ date: day, min });
           const daySelected = isSelected(day, value);
           const fullDateLabel = day.toLocaleDateString('zh-TW', {
             year: 'numeric',

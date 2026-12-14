@@ -4,8 +4,7 @@ import { useRouter } from 'next/navigation';
 import { PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { css, cva } from '@/styled-system/css';
 import Skeleton from '@/components/ui/Skeleton';
-import type { AdminPagination } from '@/lib/api';
-import type { Venue } from '@/types';
+import type { Venue, Pagination } from '@/types';
 import { canPermanentlyDeleteVenue } from '@/utils/venues';
 import {
   tableWrapper,
@@ -19,15 +18,13 @@ import {
   mobileRowLine1,
   mobileRowTitle,
   mobileRowActions,
-  stateBox,
   retryBtn,
-  paginationBar,
-  paginationInfo,
-  paginationBtns,
-  paginationBtn,
   thStatus,
   thDate,
+  statusBadge,
 } from './tableStyles';
+import { AdminTableStates, AdminTablePagination } from './AdminTableFooter';
+import { formatAdminDate } from '@/utils/formatAdminDate';
 
 const thCheckbox = css({
   paddingX: '3',
@@ -131,29 +128,6 @@ const tdDate = css({
   fontVariantNumeric: 'tabular-nums',
 });
 
-// ─── Badge ────────────────────────────────────────────────────────────────────
-
-const statusBadge = cva({
-  base: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    paddingX: '2',
-    paddingY: '0.5',
-    borderRadius: 'radius.sm',
-    textStyle: 'caption',
-    fontWeight: 'semibold',
-    whiteSpace: 'nowrap',
-  },
-  variants: {
-    status: {
-      pending: { background: 'amber.50', color: 'amber.600' },
-      active: { background: 'green.50', color: 'green.700' },
-      inactive: { background: 'gray.100', color: 'gray.500' },
-      rejected: { background: 'red.50', color: 'red.700' },
-    },
-  },
-});
-
 const regionBadge = css({
   display: 'inline-flex',
   alignItems: 'center',
@@ -220,20 +194,6 @@ const mobileRowAddress = css({
   maxWidth: '140px',
 });
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function formatDate(ts: { _seconds: number } | string | undefined): string {
-  if (!ts) return '—';
-  const date =
-    typeof ts === 'string' ? new Date(ts) : new Date((ts as { _seconds: number })._seconds * 1000);
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
-// ─── Skeleton rows ────────────────────────────────────────────────────────────
-
 function SkeletonTableRows() {
   return (
     <>
@@ -291,8 +251,6 @@ function SkeletonMobileRows() {
   );
 }
 
-// ─── VenuesTable ──────────────────────────────────────────────────────────────
-
 interface VenuesTableProps {
   venues: Venue[];
   isLoading: boolean;
@@ -302,7 +260,7 @@ interface VenuesTableProps {
   onClearSearch: () => void;
   onDelete: (venue: Venue) => void;
   refetch: () => void;
-  pagination: AdminPagination | undefined;
+  pagination: Pagination | undefined;
   onPageChange: (page: number) => void;
   selectedIds: Set<string>;
   onToggleSelect: (id: string) => void;
@@ -385,8 +343,12 @@ export default function VenuesTable({
                       {STATUS_LABEL[venue.status] ?? venue.status}
                     </span>
                   </td>
-                  <td className={tdDate}>{formatDate(venue.createdAt)}</td>
-                  <td className={tdDate}>{formatDate(venue.updatedAt)}</td>
+                  <td className={tdDate}>
+                    {formatAdminDate(venue.createdAt, { withTime: false })}
+                  </td>
+                  <td className={tdDate}>
+                    {formatAdminDate(venue.updatedAt, { withTime: false })}
+                  </td>
                   <td className={tdActions}>
                     <div className={css({ display: 'flex', gap: '1', alignItems: 'center' })}>
                       <button
@@ -467,59 +429,28 @@ export default function VenuesTable({
             ))}
         </div>
 
-        {/* Error state */}
-        {isError && (
-          <div className={stateBox} role="alert">
-            <span>載入資料失敗，請確認網路連線後重試</span>
-            <button className={retryBtn} onClick={() => refetch()} type="button">
-              重試
-            </button>
-          </div>
-        )}
-
-        {/* Empty state */}
-        {!isLoading && !isError && venues.length === 0 && (
-          <div className={stateBox}>
-            <span>{emptyMessage}</span>
-            {debouncedSearch ? (
-              <button className={retryBtn} onClick={onClearSearch} type="button">
-                清除搜尋
-              </button>
-            ) : (
-              <a href="/admin-new/venues/new" className={retryBtn}>
-                新增第一間場地
-              </a>
-            )}
-          </div>
-        )}
+        <AdminTableStates
+          isLoading={isLoading}
+          isError={isError}
+          isEmpty={venues.length === 0}
+          emptyMessage={emptyMessage}
+          debouncedSearch={debouncedSearch}
+          onClearSearch={onClearSearch}
+          refetch={refetch}
+          emptyAction={
+            <a href="/admin-new/venues/new" className={retryBtn}>
+              新增第一間場地
+            </a>
+          }
+        />
       </div>
 
-      {/* Pagination */}
-      {!isLoading && !isError && pagination && pagination.totalPages > 1 && (
-        <div className={paginationBar}>
-          <span className={paginationInfo}>
-            第 {pagination.page} 頁，共 {pagination.totalPages} 頁・共 {pagination.total} 筆
-          </span>
-          <div className={paginationBtns}>
-            <button
-              className={paginationBtn()}
-              disabled={pagination.page <= 1}
-              onClick={() => onPageChange(pagination.page - 1)}
-              type="button"
-            >
-              上一頁
-            </button>
-            <button
-              className={paginationBtn()}
-              disabled={pagination.page >= pagination.totalPages}
-              onClick={() => onPageChange(pagination.page + 1)}
-              type="button"
-            >
-              下一頁
-            </button>
-          </div>
-        </div>
-      )}
+      <AdminTablePagination
+        isLoading={isLoading}
+        isError={isError}
+        pagination={pagination}
+        onPageChange={onPageChange}
+      />
     </>
   );
 }

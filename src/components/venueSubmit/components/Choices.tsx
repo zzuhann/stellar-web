@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { CheckIcon } from '@heroicons/react/24/outline';
-import { css, cx } from '@/styled-system/css';
+import { css } from '@/styled-system/css';
 import {
   checkMark,
   chip,
@@ -144,13 +144,12 @@ interface PlainCheckProps {
   id: string;
   label: string;
   checked: boolean;
-  className?: string;
   onChange: (checked: boolean) => void;
 }
 
-export function PlainCheck({ id, label, checked, className, onChange }: PlainCheckProps) {
+export function PlainCheck({ id, label, checked, onChange }: PlainCheckProps) {
   return (
-    <label htmlFor={id} className={cx(plainCheckRow, className)}>
+    <label htmlFor={id} className={plainCheckRow}>
       <input
         id={id}
         type="checkbox"

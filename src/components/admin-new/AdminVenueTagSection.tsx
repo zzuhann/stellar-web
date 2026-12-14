@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { ChevronDownIcon, PlusIcon, XMarkIcon } from '@heroicons/react/24/outline';
-import { css, cva } from '@/styled-system/css';
+import { css, cva, cx } from '@/styled-system/css';
 import Skeleton from '@/components/ui/Skeleton';
 import type {
   VenueSubmissionRecord,
@@ -26,8 +26,7 @@ import { getSourceMarker, type SourceMarker } from './adminVenueSubmission';
 import AdminVenueSubmissionNotes, {
   AdminVenueSubmissionSupplement,
 } from './AdminVenueSubmissionNotes';
-
-// ─── CSS ──────────────────────────────────────────────────────────────────────
+import { inputFieldBase, chevronIcon } from './formStyles';
 
 const section = css({ display: 'flex', flexDirection: 'column', gap: '4' });
 
@@ -160,27 +159,13 @@ const dropdownOption = cva({
 });
 
 // Static style with a variant: css() inside render would rebuild the class every render
-const chevronIcon = cva({
-  base: { width: '14px', height: '14px', transition: 'transform 0.15s ease', flexShrink: 0 },
-  variants: { open: { true: { transform: 'rotate(180deg)' } } },
-});
-
-const inputStyle = css({
-  width: '100%',
-  minHeight: '44px',
-  paddingY: '2',
-  paddingX: '3',
-  border: '1px solid',
-  borderColor: 'color.border.light',
-  borderRadius: 'radius.md',
-  background: 'white',
-  color: 'color.text.primary',
-  textStyle: 'bodySmall',
-  '&::placeholder': { color: 'color.text.disabled' },
-  '&:focus-visible': { outline: 'none', borderColor: 'color.primary' },
-  '&[aria-invalid="true"]': { borderColor: 'red.400' },
-  '&:disabled': { background: 'gray.50', color: 'color.text.secondary', cursor: 'not-allowed' },
-});
+const inputStyle = cx(
+  inputFieldBase,
+  css({
+    minHeight: '44px',
+    paddingY: '2',
+  })
+);
 
 const textareaStyle = css({
   width: '100%',
@@ -309,8 +294,6 @@ const legacyHostTags = css({ margin: 0, textStyle: 'bodySmall', color: 'color.te
 
 const skeletonRow = css({ display: 'flex', alignItems: 'center', gap: '2', paddingY: '3' });
 
-// ─── Constants ────────────────────────────────────────────────────────────────
-
 const LIMIT_OPTIONS: { value: TagLimitMode; label: string }[] = [
   { value: 'none', label: '不限期' },
   { value: 'limited', label: '限期（目前沒有設定結束日）' },
@@ -320,8 +303,6 @@ const LIMIT_OPTIONS: { value: TagLimitMode; label: string }[] = [
 const PAST_UNTIL_WARNING = '這個日期已經過了，存了之後前台不會顯示這個標籤。';
 const NEAR_TRAIN_HINT = '步行 10 分鐘內，含高鐵';
 const CAN_DECORATE_HINT = '不上卡片，決定詳情頁「可以在這裡」佈置那一行';
-
-// ─── LimitDropdown ────────────────────────────────────────────────────────────
 
 interface LimitDropdownProps {
   tagLabel: string;
@@ -389,8 +370,6 @@ function LimitDropdown({ tagLabel, value, onChange }: LimitDropdownProps) {
     </div>
   );
 }
-
-// ─── TagRow ───────────────────────────────────────────────────────────────────
 
 interface TagRowProps {
   def: VenueTagDefinition;
@@ -470,8 +449,6 @@ function TagRow({ def, entry, hint, today, untilError, showLimit, marker, onChan
     </div>
   );
 }
-
-// ─── Section ──────────────────────────────────────────────────────────────────
 
 interface AdminVenueTagSectionProps {
   status: TagDictionaryStatus;

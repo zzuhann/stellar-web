@@ -2,6 +2,7 @@ import { EventSubmissionFormData } from '@/lib/validations';
 import { css, cva } from '@/styled-system/css';
 import { useRouter } from 'next/navigation';
 import { FieldErrors, UseFormHandleSubmit } from 'react-hook-form';
+import { whiteSpinner16 as loadingSpinner } from '@/components/ui/spinnerStyles';
 
 const buttonGroup = css({
   display: 'flex',
@@ -58,15 +59,6 @@ const button = cva({
       },
     },
   },
-});
-
-const loadingSpinner = css({
-  width: '16px',
-  height: '16px',
-  border: '2px solid transparent',
-  borderTop: '2px solid white',
-  borderRadius: 'radius.circle',
-  animation: 'spin 1s linear infinite',
 });
 
 type ActionButtonsProps = {

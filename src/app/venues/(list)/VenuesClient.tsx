@@ -127,7 +127,6 @@ export default function VenuesClient({ regions }: VenuesClientProps) {
     if (slug !== rawRegion) setRegion(slug);
   }, [rawParams.region, setRegion]);
 
-  // ─── venue-distance-sort：IAB 判斷與定位協調 ────────────────────────────
   const { isInAppBrowser, loading: isInAppBrowserLoading } = useIsInAppBrowser();
   const { coords, resolveGeolocation } = useVenueDistanceSort();
   const [isAwaitingLocation, setIsAwaitingLocation] = useState(false);
@@ -254,7 +253,6 @@ export default function VenuesClient({ regions }: VenuesClientProps) {
     queryFn: () => venueApi.getVenues(queryParams),
     // distance 排序沒有座標前不送出請求（送出會被後端 400）；其他排序一律照常。
     enabled: sort !== 'distance' || canFetchDistance,
-    staleTime: 5 * 60 * 1000,
   });
 
   const venues = data?.venues ?? [];

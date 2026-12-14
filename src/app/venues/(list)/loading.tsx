@@ -14,6 +14,7 @@ import {
   subtitle,
   title,
 } from './venueListLayout';
+import { filterDivider, searchRow } from '@/components/venues/venueFiltersStyles';
 
 // top/毛玻璃需與 VenueFilters.tsx 的 filterBar 一致，避免真實內容換入時版面跳動。
 const filterBar = css({
@@ -39,18 +40,6 @@ const filterBar = css({
 });
 
 // Same flex/order rules as VenueFilters.tsx; keep the two in sync
-const searchRow = css({
-  paddingX: '4',
-  marginBottom: '2.5',
-  order: 1,
-  '@media (min-width: 768px)': {
-    flex: '1 1 200px',
-    maxWidth: '360px',
-    paddingX: '0',
-    marginBottom: '0',
-  },
-});
-
 // 對應真實 VenueFilters.tsx 的 regionWrap（外層相對定位容器，裡面包可捲動的
 // regionRow）。骨架不需要真的做出滾動/漸層遮罩互動邏輯，但保留同一層外層包裝，
 // 讓兩者的 DOM 結構深度一致。
@@ -76,16 +65,6 @@ const capacityRow = css({
   marginTop: '2.5',
   order: 3,
   '@media (min-width: 768px)': { order: 2, paddingX: '0', marginTop: '0', marginLeft: 'auto' },
-});
-
-// 對齊真實 filterDivider（VenueFilters.tsx）：不設固定 height，改用 alignSelf:
-// 'stretch' 撐滿所在 flex row（capacityRow 裡由 44px 高的 dropdownTrigger 決定）。
-const filterDivider = css({
-  width: '1px',
-  alignSelf: 'stretch',
-  background: 'color.border.light',
-  flexShrink: 0,
-  marginX: '1',
 });
 
 export default function VenuesLoading() {

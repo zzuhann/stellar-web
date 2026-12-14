@@ -13,34 +13,7 @@ import { useRouter } from 'next/navigation';
 import { getCurrentMonthRange } from '@/utils/weekHelpers';
 import Loading from '../Loading';
 import EmptyState from '../EmptyState';
-
-const modalOverlay = cva({
-  base: {
-    position: 'fixed',
-    inset: 0,
-    background: 'alpha.black.50',
-    zIndex: 1000,
-    display: 'flex',
-    alignItems: 'flex-end',
-    justifyContent: 'center',
-    transition: 'opacity 0.3s ease-out, visibility 0.3s ease-out',
-    '@media (min-width: 768px)': {
-      alignItems: 'center',
-    },
-  },
-  variants: {
-    isOpen: {
-      true: {
-        opacity: 1,
-        visibility: 'visible',
-      },
-      false: {
-        opacity: 0,
-        visibility: 'hidden',
-      },
-    },
-  },
-});
+import { modalHeader, modalOverlay, searchInput } from '@/components/search/searchModalStyles';
 
 const modalContent = cva({
   base: {
@@ -80,20 +53,6 @@ const modalContent = cva({
   },
 });
 
-const modalHeader = css({
-  padding: '5',
-  borderBottom: '1px solid',
-  borderBottomColor: 'color.border.light',
-  display: 'flex',
-  alignItems: 'center',
-  gap: '4',
-  minWidth: 0,
-  '@media (max-width: 480px)': {
-    padding: '4',
-    gap: '3',
-  },
-});
-
 const searchInputContainer = css({
   flex: 1,
   minWidth: 0,
@@ -117,19 +76,6 @@ const searchInputContainer = css({
     paddingY: '2.5',
     paddingX: '3',
     gap: '2',
-  },
-});
-
-const searchInput = css({
-  flex: 1,
-  minWidth: 0,
-  background: 'transparent',
-  border: 'none',
-  color: 'color.text.primary',
-  textStyle: 'body',
-  outline: 'none',
-  '&::placeholder': {
-    color: 'color.text.secondary',
   },
 });
 

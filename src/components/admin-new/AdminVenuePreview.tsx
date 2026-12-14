@@ -7,8 +7,6 @@ import Skeleton from '@/components/ui/Skeleton';
 import VenueSourceMeta from '@/components/venues/detailV2/components/VenueSourceMeta';
 import type { AdminVenuePreview as PreviewData, TagDictionaryStatus } from './adminVenueTagFields';
 
-// ─── CSS ──────────────────────────────────────────────────────────────────────
-
 const wrapper = css({ display: 'flex', flexDirection: 'column', gap: '4' });
 
 const title = css({ margin: 0, textStyle: 'h4', color: 'color.text.primary' });
@@ -108,8 +106,6 @@ const notes = css({
   borderTop: '1px solid',
   borderTopColor: 'color.border.light',
 });
-
-// ─── Component ────────────────────────────────────────────────────────────────
 
 interface AdminVenuePreviewProps {
   status: TagDictionaryStatus;

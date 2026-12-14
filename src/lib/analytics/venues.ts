@@ -119,74 +119,51 @@ export function toVenueContentId(venueId: string): string {
   return `venue_${venueId}`;
 }
 
-export function trackViewVenueCard({
+const listCardPayload = ({
   userId,
   venueId,
   venueRegion,
   listPosition,
   listSort,
   cardTags,
-}: VenueCardEventParams) {
-  trackVenueEvent('view_venue_card', {
-    event_page: VENUES_LIST_EVENT_PAGE,
-    user_id: userId ?? '',
-    content_id: toVenueContentId(venueId),
-    venue_region: venueRegion,
-    list_position: listPosition,
-    list_sort: listSort,
-    card_tags: cardTags,
-  });
-}
+}: VenueCardEventParams): VenueAnalyticsPayload => ({
+  event_page: VENUES_LIST_EVENT_PAGE,
+  user_id: userId ?? '',
+  content_id: toVenueContentId(venueId),
+  venue_region: venueRegion,
+  list_position: listPosition,
+  list_sort: listSort,
+  card_tags: cardTags,
+});
 
-export function trackClickVenueDetail({
-  userId,
-  venueId,
-  venueRegion,
-  listPosition,
-  listSort,
-  cardTags,
-}: VenueCardEventParams) {
-  trackVenueEvent('click_venue_detail', {
-    event_page: VENUES_LIST_EVENT_PAGE,
-    user_id: userId ?? '',
-    content_id: toVenueContentId(venueId),
-    venue_region: venueRegion,
-    list_position: listPosition,
-    list_sort: listSort,
-    card_tags: cardTags,
-  });
-}
-
-export function trackViewHomeVenueCard({
+const homeCardPayload = ({
   venueId,
   venueRegion,
   listPosition,
   cardTags,
-}: HomeVenueCardEventParams) {
-  trackVenueEvent('view_venue_card', {
-    event_page: '/',
-    placement: 'homepage_random',
-    content_id: toVenueContentId(venueId),
-    venue_region: venueRegion,
-    list_position: listPosition,
-    card_tags: cardTags,
-  });
+}: HomeVenueCardEventParams): VenueAnalyticsPayload => ({
+  event_page: '/',
+  placement: 'homepage_random',
+  content_id: toVenueContentId(venueId),
+  venue_region: venueRegion,
+  list_position: listPosition,
+  card_tags: cardTags,
+});
+
+export function trackViewVenueCard(params: VenueCardEventParams) {
+  trackVenueEvent('view_venue_card', listCardPayload(params));
 }
 
-export function trackClickHomeVenueDetail({
-  venueId,
-  venueRegion,
-  listPosition,
-  cardTags,
-}: HomeVenueCardEventParams) {
-  trackVenueEvent('click_venue_detail', {
-    event_page: '/',
-    placement: 'homepage_random',
-    content_id: toVenueContentId(venueId),
-    venue_region: venueRegion,
-    list_position: listPosition,
-    card_tags: cardTags,
-  });
+export function trackClickVenueDetail(params: VenueCardEventParams) {
+  trackVenueEvent('click_venue_detail', listCardPayload(params));
+}
+
+export function trackViewHomeVenueCard(params: HomeVenueCardEventParams) {
+  trackVenueEvent('view_venue_card', homeCardPayload(params));
+}
+
+export function trackClickHomeVenueDetail(params: HomeVenueCardEventParams) {
+  trackVenueEvent('click_venue_detail', homeCardPayload(params));
 }
 
 export function trackClickVenueListCta() {

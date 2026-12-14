@@ -110,7 +110,6 @@ interface TransitStopsFieldProps {
   hint?: string;
   rows: TransitRowValue[];
   errors: Record<string, TransitRowErrors>;
-  disabled?: boolean;
   // part tells the parent which inline error the edit may clear ('other' clears nothing)
   onChange: (
     rows: TransitRowValue[],
@@ -124,7 +123,6 @@ export default function TransitStopsField({
   hint,
   rows,
   errors,
-  disabled,
   onChange,
 }: TransitStopsFieldProps) {
   const addRef = useRef<HTMLButtonElement>(null);
@@ -152,11 +150,7 @@ export default function TransitStopsField({
   }
 
   return (
-    <fieldset
-      className={fieldsetStyle}
-      aria-describedby={hint ? hintId : undefined}
-      disabled={disabled}
-    >
+    <fieldset className={fieldsetStyle} aria-describedby={hint ? hintId : undefined}>
       <legend className={legendStyle}>{legend}</legend>
       {rows.map((row, index) => {
         const n = index + 1;

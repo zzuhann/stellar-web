@@ -4,12 +4,7 @@ import EmptyState from './EmptyState';
 import VerticalArtistCard from '@/components/ArtistCard/VerticalArtistCard';
 import { useRouter } from 'next/navigation';
 import { firebaseTimestampToDate } from '@/utils';
-import {
-  Artist,
-  FirebaseTimestamp,
-  UserSubmissionResourceSummary,
-  UserSubmissionsPagination,
-} from '@/types';
+import { Artist, FirebaseTimestamp, UserSubmissionResourceSummary, Pagination } from '@/types';
 import { actionButton, contentCard } from './styles';
 import SubmissionsPagination from '@/components/ui/SubmissionsPagination';
 
@@ -37,7 +32,7 @@ const rejectionReasonText = css({
 type ArtistSubmissionsProps = {
   artists: Artist[];
   summary: UserSubmissionResourceSummary;
-  pagination: UserSubmissionsPagination;
+  pagination: Pagination;
   currentPage: number;
   onPageChange: (page: number) => void;
 };

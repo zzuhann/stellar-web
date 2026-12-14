@@ -30,21 +30,3 @@ if (process.env.NEXT_PUBLIC_USE_AUTH_EMULATOR === 'true') {
   connectFirestoreEmulator(db, '127.0.0.1', 8080);
   setPersistence(auth, browserLocalPersistence);
 }
-
-// 開發環境連接模擬器（目前停用，使用正式 Firebase 服務）
-// if (process.env.NODE_ENV === 'development') {
-//   // Auth Emulator
-//   if (!auth.emulatorConfig) {
-//     connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
-//   }
-//
-//   // Firestore Emulator
-//   try {
-//     connectFirestoreEmulator(db, 'localhost', 8080);
-//   } catch (error) {
-//     // 忽略重複連接錯誤
-//     console.log('Firestore emulator already connected');
-//   }
-// }
-
-export default app;

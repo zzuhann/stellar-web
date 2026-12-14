@@ -1,5 +1,4 @@
 import { css, cx } from '@/styled-system/css';
-import { parseSocialMediaHandles } from '@/utils/socialMedia';
 import {
   ArrowTopRightOnSquareIcon,
   BuildingStorefrontIcon,
@@ -8,7 +7,7 @@ import {
   LinkIcon,
   MapPinIcon,
 } from '@heroicons/react/24/outline';
-import { InstagramIcon, ThreadsIcon } from '../ui/SocialMediaIcons';
+import SocialHandleRows from '../ui/SocialHandleRows';
 import ExternalLink from '../ui/ExternalLink';
 import EventBottomBar from './EventBottomBar';
 import EventImageGallery from './EventImageGallery';
@@ -20,7 +19,7 @@ import ShareHandler from './ShareHandler';
 import DesktopFavoriteButton from './DesktopFavoriteButton';
 import { CoffeeEvent } from '@/types';
 import { formatEventDate, generateGoogleCalendarUrl, isHttpUrl } from '@/utils';
-import EventViewTracker from '@/components/EventViewTracker';
+import ViewTracker from '@/components/ViewTracker';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import MoreEventsCarousel from './MoreEventsCarousel';
 import EventLocationLink from './EventLocationLink';
@@ -258,7 +257,7 @@ const EventDetail = ({ event }: EventDetailProps) => {
 
   return (
     <div className={pageContainer} id="main-content">
-      <EventViewTracker eventId={event.id} />
+      <ViewTracker kind="event" id={event.id} />
       <div
         className={mainContainer}
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 80px)' }}
@@ -287,63 +286,27 @@ const EventDetail = ({ event }: EventDetailProps) => {
 
           <h3 className={descriptionTitle}>主辦</h3>
           <div className={eventDetailsSection}>
-            {event.socialMedia.instagram && (
-              <div className={detailItem}>
-                <div className={detailIcon}>
-                  <InstagramIcon size={20} color="var(--color-text-secondary)" aria-hidden="true" />
-                  <span className="sr-only">Instagram</span>
-                </div>
-                <div className={detailContent}>
-                  <div className={detailValue}>
-                    {parseSocialMediaHandles(event.socialMedia.instagram).map(
-                      (handle, idx, arr) => (
-                        <span key={handle}>
-                          <ExternalLink
-                            href={`https://www.instagram.com/${handle}`}
-                            platform="instagram"
-                            eventPage="/event/[id]"
-                            contentId={event.id}
-                            style={{ color: 'var(--colors-stellar-blue-500)' }}
-                          >
-                            @{handle}
-                            <span className="sr-only">（在新視窗開啟）</span>
-                          </ExternalLink>
-                          {idx < arr.length - 1 && '、'}
-                        </span>
-                      )
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {event.socialMedia.threads && (
-              <div className={detailItem}>
-                <div className={detailIcon}>
-                  <ThreadsIcon size={20} color="var(--color-text-secondary)" aria-hidden="true" />
-                  <span className="sr-only">Threads</span>
-                </div>
-                <div className={detailContent}>
-                  <div className={detailValue}>
-                    {parseSocialMediaHandles(event.socialMedia.threads).map((handle, idx, arr) => (
-                      <span key={handle}>
-                        <ExternalLink
-                          href={`https://www.threads.com/@${handle}`}
-                          platform="threads"
-                          eventPage="/event/[id]"
-                          contentId={event.id}
-                          style={{ color: 'var(--colors-stellar-blue-500)' }}
-                        >
-                          @{handle}
-                          <span className="sr-only">（在新視窗開啟）</span>
-                        </ExternalLink>
-                        {idx < arr.length - 1 && '、'}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
+            <SocialHandleRows
+              socialMedia={event.socialMedia}
+              classes={{
+                item: detailItem,
+                icon: detailIcon,
+                content: detailContent,
+                value: detailValue,
+              }}
+              renderLink={(handle, platform, href) => (
+                <ExternalLink
+                  href={href}
+                  platform={platform}
+                  eventPage="/event/[id]"
+                  contentId={event.id}
+                  style={{ color: 'var(--colors-stellar-blue-500)' }}
+                >
+                  @{handle}
+                  <span className="sr-only">（在新視窗開啟）</span>
+                </ExternalLink>
+              )}
+            />
           </div>
           <p className={socialMediaNotice}>
             <InformationCircleIcon

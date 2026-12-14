@@ -5,6 +5,7 @@ import { XMarkIcon } from '@heroicons/react/24/outline';
 import { css } from '@/styled-system/css';
 import ModalOverlay from '@/components/ui/ModalOverlay';
 import type { Artist } from '@/types';
+import { dialogTitle, fieldLabel, cancelButton, dialogFooter, bodyContainer } from './dialogStyles';
 
 interface BatchGroupNameDialogProps {
   artists: Artist[];
@@ -37,12 +38,6 @@ const dialogHeader = css({
   paddingY: '5',
 });
 
-const dialogTitle = css({
-  fontSize: 'lg',
-  fontWeight: 'semibold',
-  color: 'color.text.primary',
-});
-
 const dialogDesc = css({
   marginTop: '1',
   fontSize: 'sm',
@@ -72,21 +67,6 @@ const closeButton = css({
 
 const iconSize = css({ width: '20px', height: '20px' });
 
-const bodyContainer = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '4',
-  paddingX: '6',
-  paddingY: '5',
-});
-
-const fieldLabel = css({
-  display: 'block',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'color.text.primary',
-});
-
 const inputField = css({
   marginTop: '2',
   height: '44px',
@@ -101,38 +81,6 @@ const inputField = css({
     borderColor: 'color.primary',
     boxShadow: '0 0 0 3px var(--colors-alpha-primary-10)',
   },
-});
-
-const dialogFooter = css({
-  position: 'sticky',
-  bottom: 0,
-  display: 'flex',
-  justifyContent: 'flex-end',
-  gap: '3',
-  borderTop: '1px solid',
-  borderTopColor: 'color.border.light',
-  background: 'white',
-  paddingX: '6',
-  paddingY: '4',
-});
-
-const cancelButton = css({
-  minHeight: '44px',
-  borderRadius: 'radius.xl',
-  paddingX: '4',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'color.text.primary',
-  background: 'none',
-  border: 'none',
-  cursor: 'pointer',
-  '&:hover': { background: 'gray.100' },
-  '&:focus-visible': {
-    outline: '2px solid',
-    outlineColor: 'color.primary',
-    outlineOffset: '2px',
-  },
-  '&:disabled': { cursor: 'not-allowed', opacity: 0.5 },
 });
 
 const confirmButton = css({

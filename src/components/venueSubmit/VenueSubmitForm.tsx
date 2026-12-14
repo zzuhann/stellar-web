@@ -45,8 +45,6 @@ import {
 } from './venueSubmitModel';
 import { srOnly, stepBody } from './styles';
 
-// ─── CSS ──────────────────────────────────────────────────────────────────────
-
 const page = css({
   minHeight: '100dvh',
   display: 'flex',
@@ -185,8 +183,6 @@ const spinner = css({
   animation: 'spin 1s linear infinite',
 });
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
 const getToday = () => dateToTaipeiDateString(new Date());
 
 type FocusRequest = { kind: 'heading' | 'errors'; n: number };
@@ -223,8 +219,6 @@ function focusFirstInvalid(container: HTMLElement | null) {
     : el;
   target?.focus({ preventScroll: true });
 }
-
-// ─── Component ────────────────────────────────────────────────────────────────
 
 interface VenueSubmitFormProps {
   // Resolves on 2xx; rejects on failure (the parent turns the error into submitError)

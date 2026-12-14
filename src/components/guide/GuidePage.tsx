@@ -3,11 +3,7 @@ import Link from 'next/link';
 import { guideSections, IntroSegment } from '@/data/guide';
 import StepItem from './StepItem';
 import GuideTabNav from './GuideTabNav';
-
-const pageContainer = css({
-  minHeight: '100vh',
-  background: 'color.background.primary',
-});
+import { pageContainer } from '@/components/staticPageStyles';
 
 const inner = css({
   maxWidth: '800px',

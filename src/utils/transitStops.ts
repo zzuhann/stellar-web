@@ -83,15 +83,6 @@ export function getTransitRowErrors(rows: TransitRowValue[]): Record<string, Tra
   return errors;
 }
 
-export const sameTransitStops = (a: TransitStop[], b: TransitStop[]): boolean =>
-  a.length === b.length &&
-  a.every(
-    (stop, i) =>
-      stop.type === b[i].type &&
-      stop.station === b[i].station &&
-      stop.walkMinutes === b[i].walkMinutes
-  );
-
 export const transitRowsFromStops = (stops: TransitStop[]): TransitRowValue[] =>
   stops.map((stop) =>
     createTransitRow({

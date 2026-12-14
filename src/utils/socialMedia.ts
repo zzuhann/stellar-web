@@ -19,3 +19,8 @@ export const parseSocialMediaHandles = (handles: string): string[] => {
 
 export const instagramUrl = (handle: string) => `https://www.instagram.com/${handle}`;
 export const threadsUrl = (handle: string) => `https://www.threads.com/@${handle}`;
+
+export const SOCIAL_PLATFORMS = [
+  { key: 'instagram', label: 'Instagram', toUrl: instagramUrl },
+  { key: 'threads', label: 'Threads', toUrl: threadsUrl },
+] as const;

@@ -1,13 +1,13 @@
 import { useQueryState } from '@/hooks/useQueryState';
 import { getWeekStart } from '@/utils/weekHelpers';
 import useWeekNavigation from './useWeekNavigation';
-import { useQueryStateContextMergeUpdates } from '@/hooks/useQueryStateContext';
+import { useQueryStateContext } from '@/hooks/useQueryStateContext';
 import { sendGAEvent } from '@next/third-parties/google';
 import { useAuth } from '@/lib/auth-context';
 
 const useTabState = () => {
   const { currentWeekStart, setCurrentWeekStart } = useWeekNavigation();
-  const { mergeUpdates } = useQueryStateContextMergeUpdates();
+  const { mergeUpdates } = useQueryStateContext();
   const { user } = useAuth();
 
   const [activeTab, setActiveTab] = useQueryState('tab', {

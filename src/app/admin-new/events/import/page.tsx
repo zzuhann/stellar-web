@@ -1,13 +1,7 @@
 import { css } from '@/styled-system/css';
 import AdminSidebar from '@/components/admin-new/AdminSidebar';
 import EventImportForm from '@/components/eventImport/EventImportForm';
-
-const pageWrapper = css({
-  display: 'flex',
-  minHeight: '100dvh',
-  paddingTop: '70px',
-  background: 'color.background.primary',
-});
+import { pageWrapper } from '@/components/admin-new/listPageStyles';
 
 const mainContent = css({
   flex: 1,

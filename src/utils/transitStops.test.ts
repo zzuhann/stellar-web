@@ -9,7 +9,6 @@ import {
   getTransitRowErrors,
   normalizeWalkMinutes,
   pickPrimaryTransit,
-  sameTransitStops,
   toTransitStops,
   transitRowsFromVenue,
 } from './transitStops';
@@ -57,13 +56,6 @@ describe('toTransitStops / getTransitRowErrors', () => {
     expect(errors[typeOnly.id]).toEqual({ station: '請填站名' });
     expect(errors[stationOnly.id]).toEqual({ type: '請選交通類型' });
     expect(errors[blank.id]).toBeUndefined();
-  });
-
-  it('sameTransitStops 照順序逐欄比較', () => {
-    const a = [{ type: 'mrt' as const, station: '中山', walkMinutes: 5 }];
-    expect(sameTransitStops(a, [{ ...a[0] }])).toBe(true);
-    expect(sameTransitStops(a, [{ ...a[0], walkMinutes: null }])).toBe(false);
-    expect(sameTransitStops(a, [])).toBe(false);
   });
 });
 

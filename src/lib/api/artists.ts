@@ -139,11 +139,6 @@ export const artistsApi = {
     };
   },
 
-  // 軟刪除藝人（管理員）
-  delete: async (id: string) => {
-    await api.delete<void>(`/artists/${id}`);
-  },
-
   // 批次審核藝人（管理員）
   batchReview: async (
     updates: Array<{

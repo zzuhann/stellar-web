@@ -1,87 +1,16 @@
-import { css } from '@/styled-system/css';
 import Link from 'next/link';
-
-const pageContainer = css({
-  minHeight: '100vh',
-  background: 'color.background.primary',
-});
-
-const mainContainer = css({
-  maxWidth: '800px',
-  margin: '0 auto',
-  paddingTop: '25',
-  paddingX: '4',
-  paddingBottom: '16',
-  '@media (min-width: 768px)': {
-    paddingX: '6',
-  },
-});
-
-const pageHeader = css({
-  marginBottom: '10',
-  '& h1': {
-    textStyle: 'h1',
-    color: 'color.text.primary',
-    margin: '0 0 12px 0',
-  },
-  '& p': {
-    textStyle: 'body',
-    color: 'color.text.secondary',
-    lineHeight: '1.8',
-    margin: '0 0 8px 0',
-  },
-});
-
-const divider = css({
-  border: 'none',
-  borderTop: '1px solid',
-  borderTopColor: 'color.border.light',
-  margin: '8 0',
-});
-
-const section = css({
-  marginBottom: '10',
-});
-
-const sectionTitle = css({
-  textStyle: 'h2',
-  color: 'color.text.primary',
-  margin: '0 0 16px 0',
-});
-
-const paragraph = css({
-  textStyle: 'body',
-  color: 'color.text.secondary',
-  lineHeight: '1.8',
-  margin: '0 0 12px 0',
-});
-
-const orderedList = css({
-  listStyleType: 'decimal',
-  paddingLeft: '6',
-  margin: '0 0 12px 0',
-  '& li': {
-    textStyle: 'body',
-    color: 'color.text.secondary',
-    lineHeight: '1.8',
-    marginBottom: '8px',
-    display: 'list-item',
-  },
-});
-
-const link = css({
-  color: 'color.text.primary',
-  textDecoration: 'underline',
-  '&:hover': {
-    opacity: 0.7,
-  },
-});
-
-const lastModified = css({
-  textStyle: 'bodySmall',
-  color: 'color.text.tertiary',
-  marginTop: '10',
-});
+import {
+  divider,
+  lastModified,
+  link,
+  mainContainer,
+  orderedList,
+  pageContainer,
+  pageHeader,
+  paragraph,
+  section,
+  sectionTitle,
+} from '@/components/TermsPage/legalStyles';
 
 export default function TermsPage() {
   return (

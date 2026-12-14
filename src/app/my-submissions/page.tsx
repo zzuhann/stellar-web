@@ -6,11 +6,7 @@ import MySubmissions from '@/components/MySubmissions';
 import Loading from '@/components/Loading';
 import { css } from '@/styled-system/css';
 import { QueryStateProvider } from '@/hooks/useQueryStateContext';
-
-const pageContainer = css({
-  minHeight: '100vh',
-  background: 'color.background.primary',
-});
+import { pageContainer } from '@/components/pageShellStyles';
 
 const mainContainer = css({
   maxWidth: '480px',

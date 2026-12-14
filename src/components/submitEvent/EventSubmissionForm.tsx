@@ -24,21 +24,12 @@ import usePreselectedArtist from './hooks/usePreselectedArtist';
 import useUpdateEventMutation from './hooks/useUpdateEventMutation';
 import useResubmitEventMutation from './hooks/useResubmitEventMutation';
 import ActionButtons from './ActionButtons';
-
-const formContainer = css({
-  width: '100%',
-  maxWidth: '800px',
-  margin: '0 auto',
-  background: 'color.background.primary',
-  border: '1px solid',
-  borderColor: 'color.border.light',
-  borderRadius: 'radius.lg',
-  boxShadow: 'shadow.md',
-  padding: '8',
-  '@media (min-width: 768px)': {
-    padding: '10',
-  },
-});
+import {
+  emailSection,
+  emailSectionDesc,
+  emailSectionTitle,
+  formContainer,
+} from '@/components/submitEvent/styles';
 
 const formHeader = css({
   textAlign: 'center',
@@ -74,33 +65,6 @@ const form = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '6',
-});
-
-const emailSection = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '2',
-  padding: '5',
-  background: 'color.background.secondary',
-  borderRadius: 'radius.lg',
-  border: '1px solid',
-  borderColor: 'color.border.light',
-});
-
-const emailSectionTitle = css({
-  textStyle: 'bodySmall',
-  fontWeight: 'medium',
-  color: 'color.text.primary',
-  margin: '0',
-  '@media (min-width: 768px)': {
-    textStyle: 'body',
-  },
-});
-
-const emailSectionDesc = css({
-  textStyle: 'caption',
-  color: 'color.text.secondary',
-  margin: '0',
 });
 
 const emailInput = css({

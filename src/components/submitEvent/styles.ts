@@ -96,11 +96,6 @@ export const reservationTimeField = css({
   gap: '1',
 });
 
-export const captionLabel = css({
-  textStyle: 'caption',
-  color: 'color.text.secondary',
-});
-
 export const reservationLabelRow = css({
   display: 'flex',
   alignItems: 'center',
@@ -141,5 +136,47 @@ export const clearReservationButton = css({
     outline: '2px solid',
     outlineColor: 'color.primary',
     outlineOffset: '2px',
+  },
+});
+
+export const emailSection = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2',
+  padding: '5',
+  background: 'color.background.secondary',
+  borderRadius: 'radius.lg',
+  border: '1px solid',
+  borderColor: 'color.border.light',
+});
+
+export const emailSectionDesc = css({
+  textStyle: 'caption',
+  color: 'color.text.secondary',
+  margin: '0',
+});
+
+export const emailSectionTitle = css({
+  textStyle: 'bodySmall',
+  fontWeight: 'medium',
+  color: 'color.text.primary',
+  margin: '0',
+  '@media (min-width: 768px)': {
+    textStyle: 'body',
+  },
+});
+
+export const formContainer = css({
+  width: '100%',
+  maxWidth: '800px',
+  margin: '0 auto',
+  background: 'color.background.primary',
+  border: '1px solid',
+  borderColor: 'color.border.light',
+  borderRadius: 'radius.lg',
+  boxShadow: 'shadow.md',
+  padding: '8',
+  '@media (min-width: 768px)': {
+    padding: '10',
   },
 });

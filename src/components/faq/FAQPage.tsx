@@ -4,51 +4,19 @@ import { css } from '@/styled-system/css';
 import { useState } from 'react';
 import Link from 'next/link';
 import { faqs } from './faq-data';
-
-const inlineLink = css({
-  color: 'color.link',
-  textDecoration: 'underline',
-  textUnderlineOffset: '2px',
-  _hover: { color: 'color.linkHover' },
-});
-
-// ─── Styles ────────────────────────────────────────────────────────────────
-
-const pageContainer = css({
-  minHeight: '100vh',
-  background: 'color.background.primary',
-});
-
-const inner = css({
-  maxWidth: '600px',
-  margin: '0 auto',
-  paddingTop: '25',
-  paddingX: '8',
-  paddingBottom: '16',
-  '@media (min-width: 768px)': {
-    paddingX: '6',
-  },
-});
+import {
+  divider,
+  pageContainer,
+  staticBodyText as pageDesc,
+  emailLink as inlineLink,
+  inner,
+} from '@/components/staticPageStyles';
 
 const pageTitle = css({
   textStyle: 'h2',
   color: 'color.text.primary',
   letterSpacing: '-0.01em',
   margin: '0 0 8px 0',
-});
-
-const pageDesc = css({
-  textStyle: 'bodySmall',
-  color: 'color.text.secondary',
-  margin: '0',
-  lineHeight: '1.8',
-});
-
-const divider = css({
-  border: 'none',
-  borderTop: '1px solid',
-  borderTopColor: 'color.border.light',
-  margin: '0',
 });
 
 const section = css({
@@ -126,8 +94,6 @@ const answerText = css({
   paddingBottom: '5',
 });
 
-// ─── Components ────────────────────────────────────────────────────────────
-
 type AccordionItemProps = {
   id: string;
   question: string;
@@ -176,8 +142,6 @@ function AccordionItem({ id, question, answer, isOpen, onToggle }: AccordionItem
     </div>
   );
 }
-
-// ─── Page ──────────────────────────────────────────────────────────────────
 
 export default function FAQPage() {
   const [openItems, setOpenItems] = useState<Set<string>>(new Set());

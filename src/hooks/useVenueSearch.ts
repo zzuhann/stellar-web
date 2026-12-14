@@ -16,7 +16,6 @@ export const useVenueSearch = (query: string, enabled: boolean) => {
     retry: false,
     // Offline must fail fast instead of pausing forever, otherwise the artist-less result never decides
     networkMode: 'always',
-    staleTime: 1000 * 60 * 5,
     gcTime: 1000 * 60 * 15,
   });
 };

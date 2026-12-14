@@ -4,8 +4,7 @@ import type { ReactNode } from 'react';
 import { Description, Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { XMarkIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import { css, cva } from '@/styled-system/css';
-
-// ─── CSS ──────────────────────────────────────────────────────────────────────
+import { whiteSpinner14 as spinner } from '@/components/ui/spinnerStyles';
 
 const dialogRoot = css({
   position: 'relative',
@@ -157,25 +156,12 @@ const dialogBtn = cva({
   },
 });
 
-const spinner = css({
-  width: '14px',
-  height: '14px',
-  border: '2px solid transparent',
-  borderTopColor: 'white',
-  borderRadius: 'radius.circle',
-  animation: 'spin 1s linear infinite',
-  flexShrink: 0,
-});
-
-// ─── Interface ────────────────────────────────────────────────────────────────
-
 export interface ConfirmDialogProps {
   open: boolean;
   title: string;
   description: string;
   confirmLabel: string;
   confirmVariant?: 'destructive' | 'primary';
-  cancelLabel?: string;
   onConfirm: () => void;
   onClose: () => void;
   isLoading?: boolean;
@@ -188,15 +174,12 @@ export interface ConfirmDialogProps {
   confirmDescribedBy?: string;
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
-
 export default function ConfirmDialog({
   open,
   title,
   description,
   confirmLabel,
   confirmVariant = 'destructive',
-  cancelLabel = '取消',
   onConfirm,
   onClose,
   isLoading = false,
@@ -254,7 +237,7 @@ export default function ConfirmDialog({
               disabled={isLoading}
               data-autofocus={autoFocusCancel ? '' : undefined}
             >
-              {cancelLabel}
+              取消
             </button>
             <button
               type="button"

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { css } from '@/styled-system/css';
+import { emailLink as inlineLink } from '@/components/staticPageStyles';
 
 export type FAQItem = {
   question: string;
@@ -11,13 +11,6 @@ export type FAQSection = {
   label: string;
   items: FAQItem[];
 };
-
-const inlineLink = css({
-  color: 'color.link',
-  textDecoration: 'underline',
-  textUnderlineOffset: '2px',
-  _hover: { color: 'color.linkHover' },
-});
 
 const ThreadsLink = () => (
   <a

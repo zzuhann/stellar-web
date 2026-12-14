@@ -1,28 +1,18 @@
-import { CoffeeEvent } from '@/types';
+import { CoffeeEvent, FirebaseTimestamp } from '@/types';
 import { css, cva } from '@/styled-system/css';
 import { firebaseTimestampToDate, formatEventDate, isHomePath } from '@/utils';
-import { FirebaseTimestamp } from '@/types';
 import { CalendarIcon, MapPinIcon } from '@heroicons/react/24/outline';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-
-const verticalEventCardContainer = css({
-  display: 'flex',
-  flexDirection: 'column',
-  background: 'white',
-  border: '1px solid',
-  borderColor: 'color.border.light',
-  borderRadius: 'radius.lg',
-  overflow: 'hidden',
-  transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-  boxShadow: 'shadow.sm',
-  position: 'relative',
-  '&:hover': {
-    transform: 'translateY(-2px)',
-    boxShadow: 'shadow.md',
-  },
-});
+import {
+  eventArtistAvatar,
+  eventArtistItem,
+  eventArtistName,
+  eventArtistSection,
+  eventArtistSeparator,
+  verticalEventCardContainer,
+} from '@/components/EventCard/verticalCardStyles';
 
 const eventImageStyle = css({
   width: '100%',
@@ -77,47 +67,6 @@ const eventTitle = css({
   display: '-webkit-box',
   WebkitLineClamp: 2,
   lineClamp: 2,
-});
-
-const eventArtistSection = css({
-  display: 'flex',
-  alignItems: 'center',
-  flexWrap: 'wrap',
-  gap: '1',
-  textStyle: 'bodySmall',
-  color: 'alpha.white.90',
-  marginBottom: '2',
-});
-
-const eventArtistItem = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '1',
-});
-
-const eventArtistAvatar = css({
-  width: '24px',
-  height: '24px',
-  borderRadius: 'radius.circle',
-  overflow: 'hidden',
-  backgroundSize: 'cover',
-  backgroundPosition: 'center',
-  backgroundRepeat: 'no-repeat',
-  backgroundColor: 'color.background.secondary',
-  flexShrink: 0,
-});
-
-const eventArtistName = css({
-  textStyle: 'bodySmall',
-  fontWeight: 'medium',
-  color: 'alpha.white.90',
-});
-
-const eventArtistSeparator = css({
-  textStyle: 'bodySmall',
-  color: 'alpha.white.70',
-  marginY: '0',
-  marginX: '0.5',
 });
 
 const eventDetails = css({

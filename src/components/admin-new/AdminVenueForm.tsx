@@ -46,11 +46,11 @@ import {
   type TagFormState,
 } from './adminVenueTagFields';
 import { buildSuggestionSummary, isSubmissionPending } from './adminVenueSubmission';
+import { inputFieldBase, chevronIcon } from './formStyles';
+import { whiteSpinner14 as spinner } from '@/components/ui/spinnerStyles';
 
 // Edit-only block; lazy so create mode (incl. public /submit-venue) never loads it
 const VenueReselectPlace = lazy(() => import('./VenueReselectPlace'));
-
-// ─── CSS ──────────────────────────────────────────────────────────────────────
 
 // Preview column only exists from lg up; below that the form is a single column
 const layout = css({
@@ -108,21 +108,12 @@ const labelSub = css({
 
 const requiredMark = css({ color: 'red.500' });
 
-const inputStyle = css({
-  width: '100%',
-  paddingY: '2.5',
-  paddingX: '3',
-  border: '1px solid',
-  borderColor: 'color.border.light',
-  borderRadius: 'radius.md',
-  background: 'white',
-  color: 'color.text.primary',
-  textStyle: 'bodySmall',
-  '&::placeholder': { color: 'color.text.disabled' },
-  '&:focus-visible': { outline: 'none', borderColor: 'color.primary' },
-  '&[aria-invalid="true"]': { borderColor: 'red.400' },
-  '&:disabled': { background: 'gray.50', color: 'color.text.secondary', cursor: 'not-allowed' },
-});
+const inputStyle = cx(
+  inputFieldBase,
+  css({
+    paddingY: '2.5',
+  })
+);
 
 const textareaStyle = css({
   width: '100%',
@@ -203,11 +194,6 @@ const dropdownOption = cva({
 });
 
 // Static style with a variant: css() inside render would rebuild the class every render
-const chevronIcon = cva({
-  base: { width: '14px', height: '14px', transition: 'transform 0.15s ease', flexShrink: 0 },
-  variants: { open: { true: { transform: 'rotate(180deg)' } } },
-});
-
 const submitRow = css({ display: 'flex', gap: '3', marginTop: '2' });
 
 const submitBtn = css({
@@ -258,16 +244,6 @@ const formErrorBanner = css({
   borderColor: 'red.200',
   textStyle: 'bodySmall',
   color: 'red.700',
-});
-
-const spinner = css({
-  width: '14px',
-  height: '14px',
-  border: '2px solid transparent',
-  borderTopColor: 'white',
-  borderRadius: 'radius.circle',
-  animation: 'spin 1s linear infinite',
-  flexShrink: 0,
 });
 
 const divider = css({
@@ -354,8 +330,6 @@ const statusBadge = cva({
   },
 });
 
-// ─── Constants ────────────────────────────────────────────────────────────────
-
 const REGION_OPTIONS = [...REGIONS, '其他'];
 const CAPACITY_OPTIONS: CapacityRange[] = ['20以下', '20-40', '40-60', '60以上'];
 
@@ -388,8 +362,6 @@ const STATUS_LABEL: Record<string, string> = {
   inactive: '已下架',
   rejected: '已拒絕',
 };
-
-// ─── SelectDropdown ───────────────────────────────────────────────────────────
 
 interface SelectDropdownProps {
   value: string;
@@ -450,8 +422,6 @@ function SelectDropdown({
   );
 }
 
-// ─── PreferredContactDropdown ─────────────────────────────────────────────────
-
 interface PreferredContactDropdownProps {
   value: PreferredContact | '';
   onChange: (v: SelectableContact) => void;
@@ -499,8 +469,6 @@ function PreferredContactDropdown({ value, onChange }: PreferredContactDropdownP
     </div>
   );
 }
-
-// ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface AdminVenueFormValues {
   name: string;
@@ -620,8 +588,6 @@ function getContactErrors(values: AdminVenueFormValues, checkChannel: boolean): 
   return next;
 }
 
-// ─── Props ────────────────────────────────────────────────────────────────────
-
 interface AdminVenueFormBaseProps {
   isSubmitting: boolean;
   submitError: string | null;
@@ -664,8 +630,6 @@ interface AdminVenueFormEditProps extends AdminVenueFormBaseProps {
 }
 
 export type AdminVenueFormProps = AdminVenueFormCreateProps | AdminVenueFormEditProps;
-
-// ─── Component ────────────────────────────────────────────────────────────────
 
 export default function AdminVenueForm(props: AdminVenueFormProps) {
   const {

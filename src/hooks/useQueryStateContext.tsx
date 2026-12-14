@@ -86,52 +86,14 @@ export function QueryStateProvider({ children }: { children: ReactNode }) {
     latestParams.current = params;
   }, [params]);
 
-  const setState: QueryStateContextValue['setState'] = useCallback(
-    (key, value, { pathname: optionPathname, method = 'replace' } = {}) => {
-      if (shouldMerge.current) {
-        paramsToMerge.current[key] = value;
-        return;
-      }
-
+  // Builds from latestParams, not searchParams, which lags the URL and would drop fields just written.
+  const writeParams = useCallback(
+    (
+      updates: Record<string, unknown>,
+      method: RouterMethod = 'replace',
+      targetPathname: string = pathname
+    ) => {
       // 立即更新 pendingOverrides，確保 in-app browser 也能正常 re-render
-      setPendingOverrides((prev) => {
-        const next = { ...prev };
-        next[key] = isNonNullable(value) ? stringifyValue(value) : null;
-        return next;
-      });
-
-      // 以 latestParams（最後寫入 URL 的值）為底，而非直接讀
-      // searchParams —— router 的 searchParams 是非同步跟上 URL 的，若在它跟上前
-      // （例如 mergeUpdates 剛寫完 URL）又呼叫一次獨立的 setState，直接讀
-      // searchParams 會讀到舊值，把前一次已經寫入的欄位從 URL 洗掉。
-      const current = new URLSearchParams(latestParams.current);
-
-      if (isNonNullable(value)) {
-        current.set(key, stringifyValue(value));
-      } else {
-        current.delete(key);
-      }
-
-      const search = current.toString();
-      const newUrl = search
-        ? `${optionPathname ?? pathname}?${search}`
-        : (optionPathname ?? pathname);
-      latestParams.current = Object.fromEntries(current);
-      window.history[method === 'push' ? 'pushState' : 'replaceState'](null, '', newUrl);
-    },
-    [pathname]
-  );
-
-  const mergeUpdates: QueryStateContextValue['mergeUpdates'] = useCallback(
-    (fn, method = 'replace') => {
-      shouldMerge.current = true;
-      paramsToMerge.current = {};
-
-      fn(); // Execute all the setState calls
-
-      const updates = { ...paramsToMerge.current };
-
-      // 批次更新 pendingOverrides
       setPendingOverrides((prev) => {
         const next = { ...prev };
         Object.entries(updates).forEach(([key, value]) => {
@@ -140,11 +102,7 @@ export function QueryStateProvider({ children }: { children: ReactNode }) {
         return next;
       });
 
-      // 同上：以 latestParams 為底，而非直接讀 searchParams，避免蓋掉前一次呼叫
-      // （setState 或另一次 mergeUpdates）已寫入、但 router 尚未同步回來的欄位。
       const current = new URLSearchParams(latestParams.current);
-
-      // Apply all merged updates
       Object.entries(updates).forEach(([key, value]) => {
         if (isNonNullable(value)) {
           current.set(key, stringifyValue(value));
@@ -154,13 +112,37 @@ export function QueryStateProvider({ children }: { children: ReactNode }) {
       });
 
       const search = current.toString();
-      const newUrl = search ? `${pathname}?${search}` : pathname;
+      const newUrl = search ? `${targetPathname}?${search}` : targetPathname;
       latestParams.current = Object.fromEntries(current);
       window.history[method === 'push' ? 'pushState' : 'replaceState'](null, '', newUrl);
-
-      shouldMerge.current = false;
     },
     [pathname]
+  );
+
+  const setState: QueryStateContextValue['setState'] = useCallback(
+    (key, value, { pathname: optionPathname, method = 'replace' } = {}) => {
+      if (shouldMerge.current) {
+        paramsToMerge.current[key] = value;
+        return;
+      }
+      writeParams({ [key]: value }, method, optionPathname);
+    },
+    [writeParams]
+  );
+
+  const mergeUpdates: QueryStateContextValue['mergeUpdates'] = useCallback(
+    (fn, method = 'replace') => {
+      shouldMerge.current = true;
+      paramsToMerge.current = {};
+
+      try {
+        fn(); // Execute all the setState calls
+        writeParams({ ...paramsToMerge.current }, method);
+      } finally {
+        shouldMerge.current = false;
+      }
+    },
+    [writeParams]
   );
 
   const value = useMemo(
@@ -181,9 +163,4 @@ export function useQueryStateContext() {
     throw new Error('useQueryState must be used within a QueryStateProvider');
   }
   return context;
-}
-
-export function useQueryStateContextMergeUpdates() {
-  const { mergeUpdates } = useQueryStateContext();
-  return { mergeUpdates };
 }

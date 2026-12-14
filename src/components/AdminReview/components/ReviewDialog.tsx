@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { css, cva } from '@/styled-system/css';
 import ModalOverlay from '@/components/ui/ModalOverlay';
+import { dialogTitle, fieldLabel, cancelButton, bodyContainer } from './dialogStyles';
 
 interface ReviewDialogProps {
   open: boolean;
@@ -38,12 +39,6 @@ const dialogHeader = css({
   paddingY: '5',
 });
 
-const dialogTitle = css({
-  fontSize: 'lg',
-  fontWeight: 'semibold',
-  color: 'color.text.primary',
-});
-
 const dialogDesc = css({
   marginTop: '1',
   fontSize: 'sm',
@@ -73,21 +68,6 @@ const closeButton = css({
 });
 
 const iconSize = css({ width: '20px', height: '20px' });
-
-const bodyContainer = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '4',
-  paddingX: '6',
-  paddingY: '5',
-});
-
-const fieldLabel = css({
-  display: 'block',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'color.text.primary',
-});
 
 const textareaField = css({
   marginTop: '2',
@@ -153,25 +133,6 @@ const footerRow = css({
   borderTopColor: 'color.border.light',
   paddingX: '6',
   paddingY: '4',
-});
-
-const cancelButton = css({
-  minHeight: '44px',
-  borderRadius: 'radius.xl',
-  paddingX: '4',
-  fontSize: 'sm',
-  fontWeight: 'medium',
-  color: 'color.text.primary',
-  background: 'none',
-  border: 'none',
-  cursor: 'pointer',
-  '&:hover': { background: 'gray.100' },
-  '&:focus-visible': {
-    outline: '2px solid',
-    outlineColor: 'color.primary',
-    outlineOffset: '2px',
-  },
-  '&:disabled': { cursor: 'not-allowed', opacity: 0.5 },
 });
 
 const confirmButton = cva({

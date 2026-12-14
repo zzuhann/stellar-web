@@ -20,48 +20,12 @@ import {
 import { transitRowsFromVenue } from '@/utils/transitStops';
 import { formatTagDate } from '@/utils/venueTags';
 import { canPermanentlyDeleteVenue } from '@/utils/venues';
-
-// ─── CSS ──────────────────────────────────────────────────────────────────────
-
-const pageWrapper = css({
-  display: 'flex',
-  minHeight: '100dvh',
-  paddingTop: '70px',
-  background: 'color.background.primary',
-  justifyContent: 'center',
-});
-
-const container = css({
-  width: '100%',
-  maxWidth: '640px',
-  paddingX: '4',
-  paddingY: '6',
-  md: {
-    paddingX: '6',
-    paddingY: '8',
-  },
-  // Room for the form plus the 360px preview column
-  lg: { maxWidth: '1120px' },
-});
-
-const backLink = css({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '1',
-  textStyle: 'caption',
-  color: 'color.text.secondary',
-  textDecoration: 'none',
-  marginBottom: '5',
-  '&:hover': { color: 'color.text.primary' },
-  '& svg': { width: '14px', height: '14px' },
-});
-
-const pageTitle = css({
-  textStyle: 'h3',
-  color: 'color.text.primary',
-  margin: 0,
-  marginBottom: '6',
-});
+import {
+  container,
+  backLink,
+  pageWrapper,
+  pageTitle,
+} from '@/components/admin-new/venueFormPageStyles';
 
 const submittedOn = css({
   margin: 0,
@@ -102,8 +66,6 @@ const refetchErrorBanner = css({
 
 const STATUS_CHANGE_FAILED = '上下架失敗，請再試一次。';
 
-// ─── Component ────────────────────────────────────────────────────────────────
-
 export default function VenueEditPage() {
   const params = useParams<{ id: string }>();
   const venueId = params.id;
@@ -114,16 +76,12 @@ export default function VenueEditPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  // ─── Data & mutations ──────────────────────────────────────────────────────
-
   const { data: venue, isLoading, isError } = useAdminVenueDetail(venueId);
   const updateMutation = useUpdateVenueMutation(venueId, { onError: (msg) => setSubmitError(msg) });
   const deleteMutation = useDeleteVenueMutation(venueId, { onError: (msg) => setDeleteError(msg) });
   const { mutation: statusMutation, statusOverride } = useVenueStatusMutation(venueId, {
     onError: () => setStatusError(STATUS_CHANGE_FAILED),
   });
-
-  // ─── Loading / Error states ────────────────────────────────────────────────
 
   if (isLoading) {
     return (

@@ -90,7 +90,6 @@ export default function EventImportForm() {
     shouldFocusError: false,
   });
 
-  // ─── 不受 react-hook-form 管理的欄位（比照 EventSubmissionForm 的既有模式） ───
   const [selectedArtists, setSelectedArtists] = useState<Artist[]>([]);
   const [artistSelectionModalOpen, setArtistSelectionModalOpen] = useState(false);
   const [locationCoordinates, setLocationCoordinates] = useState<{
@@ -107,7 +106,6 @@ export default function EventImportForm() {
   const [mainImageUrl, setMainImageUrl] = useState('');
   const [uploadedDetailImages, setUploadedDetailImages] = useState<string[]>([]);
 
-  // ─── 貼上貼文文案 ───
   const [captionValue, setCaptionValue] = useState('');
   const [captionErrorMessage, setCaptionErrorMessage] = useState<string | null>(null);
   const [detectedArtistName, setDetectedArtistName] = useState<string | null>(null);
@@ -200,7 +198,6 @@ export default function EventImportForm() {
     });
   };
 
-  // ─── 封面圖網址 ───
   const coverImageFetch = useCoverImageUrlFetch(
     () => !getValues('mainImage'),
     (url) => {
@@ -209,10 +206,8 @@ export default function EventImportForm() {
     }
   );
 
-  // ─── 詳細圖片網址 ───
   const detailImageQueue = useImageUrlQueue();
 
-  // ─── 藝人選擇 ───
   const handleArtistSelect = (artist: Artist) => {
     if (selectedArtists.some((a) => a.id === artist.id)) return;
     const next = [...selectedArtists, artist];
@@ -260,7 +255,6 @@ export default function EventImportForm() {
     );
   };
 
-  // ─── 送出 ───
   const createEventMutation = useCreateImportedEventMutation();
   const isPending = createEventMutation.isPending;
 

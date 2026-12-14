@@ -1,6 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { artistsApi, eventsApi, venueApi } from '@/lib/api';
+import { venueApi } from '@/lib/api';
 import queryKey from './queryKey';
+import {
+  birthdayArtistsQuery,
+  topArtistsQuery,
+  trendingEventsQuery,
+  weeklyEventsQuery,
+} from './homeQueries';
 
 export const useBirthdayArtistsQuery = (
   startDate: string,
@@ -8,26 +14,15 @@ export const useBirthdayArtistsQuery = (
   options?: { enabled?: boolean }
 ) => {
   return useQuery({
-    queryKey: queryKey.birthdayArtists(startDate, endDate),
-    queryFn: () =>
-      artistsApi.getAll({
-        status: 'approved',
-        birthdayStartDate: startDate,
-        birthdayEndDate: endDate,
-        sortBy: 'coffeeEventCount',
-        sortOrder: 'desc',
-      }),
-    staleTime: 1000 * 60 * 5, // 5 分鐘快取
-    gcTime: 1000 * 60 * 15, // 15 分鐘保留
+    ...birthdayArtistsQuery(startDate, endDate),
+    gcTime: 1000 * 60 * 15,
     enabled: options?.enabled,
   });
 };
 
 export const useTrendingEventsQuery = (limit = 10) => {
   return useQuery({
-    queryKey: queryKey.trendingEvents(limit),
-    queryFn: () => eventsApi.getTrending(limit),
-    staleTime: 1000 * 60 * 60 * 6, // 6 小時，對應後端 cache TTL
+    ...trendingEventsQuery(limit),
     gcTime: 1000 * 60 * 60 * 7,
     select: (data) => data.events,
   });
@@ -35,9 +30,7 @@ export const useTrendingEventsQuery = (limit = 10) => {
 
 export const useTopArtistsQuery = (limit = 10) => {
   return useQuery({
-    queryKey: queryKey.topArtists(limit),
-    queryFn: () => artistsApi.getTop(limit),
-    staleTime: 1000 * 60 * 60 * 6, // 6 小時快取
+    ...topArtistsQuery(limit),
     gcTime: 1000 * 60 * 60 * 7,
   });
 };
@@ -60,17 +53,8 @@ export const useWeeklyEventsQuery = (
   options?: { enabled?: boolean }
 ) => {
   return useQuery({
-    queryKey: queryKey.weeklyEvents(startDate, endDate),
-    queryFn: () =>
-      eventsApi.getAll({
-        status: 'approved',
-        startTimeFrom: startDate,
-        startTimeTo: endDate,
-        sortBy: 'startTime',
-        sortOrder: 'asc',
-      }),
-    staleTime: 1000 * 60 * 5, // 5 分鐘快取
-    gcTime: 1000 * 60 * 15, // 15 分鐘保留
+    ...weeklyEventsQuery(startDate, endDate),
+    gcTime: 1000 * 60 * 15,
     enabled: options?.enabled,
   });
 };
