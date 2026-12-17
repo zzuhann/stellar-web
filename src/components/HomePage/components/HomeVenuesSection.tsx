@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import Link from 'next/link';
 import { css } from '@/styled-system/css';
+import { sectionHeading } from './styles';
 import { useRandomVenuesQuery } from '@/hooks/useHomePage';
 import { trackClickVenueListCta } from '@/lib/analytics/venues';
 import VenueCardSkeleton from '@/components/venues/VenueCardSkeleton';
@@ -19,7 +20,6 @@ const headingRow = css({
   gap: '3',
   marginBottom: '3',
 });
-const heading = css({ textStyle: 'bodyStrong', color: 'color.text.primary' });
 const viewAll = css({
   minHeight: '44px',
   display: 'inline-flex',
@@ -67,7 +67,7 @@ const HomeVenuesSection = () => {
   return (
     <section className={section} aria-labelledby="home-venues-heading">
       <div className={headingRow}>
-        <h2 id="home-venues-heading" className={heading}>
+        <h2 id="home-venues-heading" className={sectionHeading}>
           探索生咖場地
         </h2>
         <Link
