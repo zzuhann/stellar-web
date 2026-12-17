@@ -9,6 +9,7 @@ import {
   RejectRequest,
   TrendingEventsResponse,
   ReservationEventsResponse,
+  EventPreviewResponse,
 } from '@/types';
 import api from './client';
 
@@ -121,8 +122,42 @@ export const eventsApi = {
     return response.data;
   },
 
+  // 主辦預覽連結（免登入）：k 是預覽連結裡的 previewKey
+  getPreview: async (id: string, k: string): Promise<EventPreviewResponse> => {
+    const response = await api.get<EventPreviewResponse>(`/events/${id}/preview`, {
+      params: { k },
+    });
+    return response.data;
+  },
+
+  // 主辦按「直接上架」；連結失效回 409 PREVIEW_LINK_INVALID
+  publishPreview: async (id: string, k: string) => {
+    const response = await api.post<{ state: 'published'; id: string; slug: string | null }>(
+      `/events/${id}/preview/publish`,
+      { k }
+    );
+    return response.data;
+  },
+
+  // 主辦認領（要 Google 登入）；訪客 403 PREVIEW_CLAIM_GOOGLE_REQUIRED、失效 409
+  claimPreview: async (id: string, k: string) => {
+    const response = await api.post<{ state: 'claimed'; id: string; slug: string | null }>(
+      `/events/${id}/preview/claim`,
+      { k }
+    );
+    return response.data;
+  },
+
   // 管理員專用 API
   admin: {
+    // 重新產生預覽連結：舊連結馬上失效
+    regeneratePreviewKey: async (id: string) => {
+      const response = await api.post<{ id: string; previewKey: string }>(
+        `/admin/events/${id}/preview-key`
+      );
+      return response.data;
+    },
+
     // 取得待審核活動 TODO: 換用這隻
     getPending: async () => {
       const response = await api.get<CoffeeEvent[]>('/events/admin/pending');

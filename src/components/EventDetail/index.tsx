@@ -26,6 +26,7 @@ import MoreEventsCarousel from './MoreEventsCarousel';
 import EventLocationLink from './EventLocationLink';
 import ReservationReminderRow from './ReservationReminderRow';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { buildReportHref } from '@/utils/reportLink';
 import { inlineHitArea, textLink } from '@/components/venues/detailV2/components/styles';
 
@@ -203,9 +204,15 @@ const buttonGroup = css({
 
 interface EventDetailProps {
   event: CoffeeEvent | null;
+  // Host preview page (/event/[id]/preview): same content, but no favorite/share/view count,
+  // related events or report link; the slots hold the notice and the publish/claim bar
+  preview?: {
+    top: ReactNode;
+    bottomBar: ReactNode;
+  };
 }
 
-const EventDetail = ({ event }: EventDetailProps) => {
+const EventDetail = ({ event, preview }: EventDetailProps) => {
   if (!event) {
     return (
       <div className={pageContainer}>
@@ -258,12 +265,16 @@ const EventDetail = ({ event }: EventDetailProps) => {
 
   return (
     <div className={pageContainer} id="main-content">
-      <EventViewTracker eventId={event.id} />
+      {!preview && <EventViewTracker eventId={event.id} />}
       <div
         className={mainContainer}
-        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 80px)' }}
+        style={{
+          paddingBottom: preview
+            ? 'calc(env(safe-area-inset-bottom) + 160px)'
+            : 'calc(env(safe-area-inset-bottom) + 80px)',
+        }}
       >
-        <Breadcrumb items={breadcrumbItems} />
+        {preview ? preview.top : <Breadcrumb items={breadcrumbItems} />}
         {/* Banner 區域 + 底部圖片列表 + Lightbox */}
         <EventImageGallery items={bannerItems} />
 
@@ -279,7 +290,7 @@ const EventDetail = ({ event }: EventDetailProps) => {
             })}
           >
             <h1 className={eventTitle}>{event.title}</h1>
-            <DesktopFavoriteButton eventId={event.id} />
+            {!preview && <DesktopFavoriteButton eventId={event.id} />}
           </div>
 
           {/* 藝人資訊 - Client Component */}
@@ -472,38 +483,42 @@ const EventDetail = ({ event }: EventDetailProps) => {
 
           <BottomImagesGallery items={bannerItems} />
 
-          <p className={reportNote}>
-            資訊有誤？
-            <Link
-              href={buildReportHref(`/event/${event.slug ?? event.id}`)}
-              prefetch={false}
-              className={cx(textLink, inlineHitArea)}
-            >
-              回報給我們
-            </Link>
-          </p>
+          {!preview && (
+            <>
+              <p className={reportNote}>
+                資訊有誤？
+                <Link
+                  href={buildReportHref(`/event/${event.slug ?? event.id}`)}
+                  prefetch={false}
+                  className={cx(textLink, inlineHitArea)}
+                >
+                  回報給我們
+                </Link>
+              </p>
 
-          {primaryArtist && (
-            <MoreEventsCarousel
-              artistId={primaryArtist.id}
-              artistName={primaryArtist.name}
-              currentEventId={event.id}
-            />
+              {primaryArtist && (
+                <MoreEventsCarousel
+                  artistId={primaryArtist.id}
+                  artistName={primaryArtist.name}
+                  currentEventId={event.id}
+                />
+              )}
+
+              {/* 底部按鈕群組 */}
+              <div className={buttonGroup}>
+                <BackToMapButton event={event} />
+                <BackToHomeButton />
+              </div>
+            </>
           )}
-
-          {/* 底部按鈕群組 */}
-          <div className={buttonGroup}>
-            <BackToMapButton event={event} />
-            <BackToHomeButton />
-          </div>
         </div>
 
         {/* 分享處理 - Client Component */}
-        <ShareHandler title={event.title} />
+        {!preview && <ShareHandler title={event.title} />}
       </div>
 
-      {/* Sticky Bottom Bar - 收藏 + 分享 CTA */}
-      <EventBottomBar event={event} />
+      {/* Sticky Bottom Bar - 收藏 + 分享 CTA；預覽頁換成上架／認領 */}
+      {preview ? preview.bottomBar : <EventBottomBar event={event} />}
     </div>
   );
 };

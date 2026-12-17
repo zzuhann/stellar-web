@@ -82,6 +82,12 @@ type ActionButtonsProps = {
   onSubmit: (data: EventSubmissionFormData) => void;
   onInvalidSubmit: (errors: FieldErrors<EventSubmissionFormData>) => void;
   existingEventStatus: 'approved' | 'rejected' | 'pending';
+  // First visit after claiming an imported event: the submit reads like create mode
+  // (送出投稿 / 投稿中...) while still saving through the edit endpoint
+  fromClaim?: boolean;
+  // Same case: the left button deletes the event instead of cancelling (a host who
+  // claimed it and backs out does not want it)
+  onDelete?: () => void;
 };
 
 const ActionButtons = ({
@@ -97,6 +103,8 @@ const ActionButtons = ({
   onSubmit,
   onInvalidSubmit,
   existingEventStatus,
+  fromClaim = false,
+  onDelete,
 }: ActionButtonsProps) => {
   const router = useRouter();
 
@@ -173,15 +181,26 @@ const ActionButtons = ({
           </button>
         </>
       ) : (
-        // 編輯模式：原有的按鈕
+        // 編輯模式：原有的按鈕（認領後第一次進來，左邊是「刪除」）
         <>
-          <button
-            className={button({ variant: 'secondary' })}
-            type="button"
-            onClick={onCancel || (() => router.push('/'))}
-          >
-            取消
-          </button>
+          {onDelete ? (
+            <button
+              className={button({ variant: 'secondary' })}
+              type="button"
+              disabled={updateEventPending}
+              onClick={onDelete}
+            >
+              刪除
+            </button>
+          ) : (
+            <button
+              className={button({ variant: 'secondary' })}
+              type="button"
+              onClick={onCancel || (() => router.push('/'))}
+            >
+              取消
+            </button>
+          )}
           <button
             className={button({ variant: 'primary' })}
             type="button"
@@ -193,7 +212,7 @@ const ActionButtons = ({
                 <div className={loadingSpinner} role="status" aria-live="polite">
                   <span className="sr-only">載入中</span>
                 </div>
-                更新中...
+                {fromClaim ? '投稿中...' : '更新中...'}
               </>
             ) : resubmitEventPending ? (
               <>
@@ -204,6 +223,8 @@ const ActionButtons = ({
               </>
             ) : existingEventStatus === 'rejected' ? (
               '重新送審'
+            ) : fromClaim ? (
+              '送出投稿'
             ) : (
               '更新'
             )}

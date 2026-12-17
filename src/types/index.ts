@@ -70,7 +70,17 @@ export interface CoffeeEvent {
     startAt?: FirebaseTimestamp;
   };
   untilGone?: boolean; // datetime.end is only the takedown time; never display it
+  // Admin APIs only: the preview-link key (import events; old ones may lack it) and the creator's role
+  previewKey?: string;
+  createdByRole?: 'admin' | 'user';
+  createdByEmail?: string;
 }
+
+// GET /events/:id/preview — always 200; invalid hides which condition failed
+export type EventPreviewResponse =
+  | { state: 'valid'; event: CoffeeEvent }
+  | { state: 'published'; id: string; slug: string | null }
+  | { state: 'invalid' };
 
 export interface TrendingEventsResponse {
   events: CoffeeEvent[];

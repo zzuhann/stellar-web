@@ -1,0 +1,219 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import EventDetail from '@/components/EventDetail';
+import Loading from '@/components/Loading';
+import ApiErrorState from '@/components/ui/ApiErrorState';
+import { eventsApi, getApiErrorCode, getApiErrorStatus, handleApiError } from '@/lib/api';
+import { auth } from '@/lib/firebase';
+import { useAuth } from '@/lib/auth-context';
+import { revalidatePublicPagesAndWait } from '@/lib/revalidate';
+import showToast from '@/lib/toast';
+import queryKey from '@/hooks/queryKey';
+import { useIsInAppBrowser } from '@/hooks/useIsInAppBrowser';
+import {
+  trackClaimComplete,
+  trackClaimStart,
+  trackPreviewPublish,
+  trackPreviewPublishCancel,
+  trackPreviewPublishStart,
+  trackPreviewView,
+  type PreviewPublishTrigger,
+} from '@/lib/analytics/preview';
+import { css } from '@/styled-system/css';
+import PreviewNotice from './components/PreviewNotice';
+import PreviewActionBar from './components/PreviewActionBar';
+import PublishCountdown from './components/PublishCountdown';
+import PreviewLinkInvalid from './components/PreviewLinkInvalid';
+import { ClaimConfirmDialog, ClaimLoginSheet } from './components/ClaimDialogs';
+
+const errorWrapper = css({
+  paddingTop: '100px',
+  paddingX: '4',
+  maxWidth: '500px',
+  marginX: 'auto',
+});
+
+type ClaimStep = 'login' | 'confirm' | null;
+
+interface EventPreviewClientProps {
+  eventId: string;
+  previewKey: string;
+}
+
+// Where the host lands after claiming: the normal edit page, with the claim notice on top
+export function claimedEditPath(eventId: string): string {
+  return `/submit-event?edit=${encodeURIComponent(eventId)}&claimed=1`;
+}
+
+export function publishedEventPath(id: string, slug: string | null | undefined): string {
+  return `/event/${encodeURIComponent(slug || id)}`;
+}
+
+export default function EventPreviewClient({ eventId, previewKey }: EventPreviewClientProps) {
+  const router = useRouter();
+  const { user, userData, loading: authLoading } = useAuth();
+  const { isInAppBrowser } = useIsInAppBrowser();
+  const [view, setView] = useState<'preview' | 'countdown'>('preview');
+  // Set when publish/claim answers 409: the link stopped being valid while the page was open
+  const [linkInvalidated, setLinkInvalidated] = useState(false);
+  const [claimStep, setClaimStep] = useState<ClaimStep>(null);
+  const [claimError, setClaimError] = useState<string | null>(null);
+  const viewTrackedRef = useRef(false);
+
+  const isAdmin = userData?.role === 'admin';
+  const hasKey = previewKey.length > 0;
+
+  const preview = useQuery({
+    queryKey: queryKey.eventPreview(eventId, previewKey),
+    queryFn: () => eventsApi.getPreview(eventId, previewKey),
+    enabled: hasKey,
+    staleTime: 0,
+    retry: (failureCount, error) => failureCount < 2 && getApiErrorStatus(error) !== 429,
+  });
+
+  const linkState = !hasKey ? 'invalid' : preview.data?.state;
+  const event = preview.data?.state === 'valid' ? preview.data.event : null;
+
+  const publishMutation = useMutation({
+    mutationFn: (trigger: PreviewPublishTrigger) =>
+      eventsApi.publishPreview(eventId, previewKey).then((result) => ({ result, trigger })),
+    onSuccess: async ({ result, trigger }) => {
+      trackPreviewPublish(isAdmin, eventId, trigger);
+      await revalidatePublicPagesAndWait();
+      showToast.success('活動已上架');
+      router.replace(publishedEventPath(result.id, result.slug));
+    },
+    onError: (error) => {
+      if (getApiErrorCode(error) === 'PREVIEW_LINK_INVALID') {
+        setLinkInvalidated(true);
+        return;
+      }
+      showToast.error(handleApiError(error, '上架失敗，請稍後再試'));
+      setView('preview');
+    },
+  });
+
+  const claimMutation = useMutation({
+    mutationFn: () => eventsApi.claimPreview(eventId, previewKey),
+    onSuccess: (result) => {
+      trackClaimComplete(isAdmin, eventId);
+      setClaimStep(null);
+      showToast.success('認領成功');
+      router.push(claimedEditPath(result.id));
+    },
+    onError: (error) => {
+      const code = getApiErrorCode(error);
+      if (code === 'PREVIEW_LINK_INVALID') {
+        setClaimStep(null);
+        setLinkInvalidated(true);
+        return;
+      }
+      if (code === 'PREVIEW_CLAIM_GOOGLE_REQUIRED') {
+        setClaimError('認領活動需要 Google 帳號，請登入 Google。');
+        setClaimStep('login');
+        return;
+      }
+      // 401: the api client already signed out and opened the login modal
+      setClaimStep(null);
+      if (getApiErrorStatus(error) !== 401) {
+        showToast.error(handleApiError(error, '認領失敗，請稍後再試'));
+      }
+    },
+  });
+
+  const handleClaimStart = () => {
+    trackClaimStart(isAdmin, eventId);
+    setClaimError(null);
+    // Guests (anonymous sign-in) must switch to Google first
+    setClaimStep(user && !user.isAnonymous ? 'confirm' : 'login');
+  };
+
+  const handlePublishStart = () => {
+    trackPreviewPublishStart(isAdmin, eventId);
+    setView('countdown');
+  };
+
+  const handlePublish = (trigger: PreviewPublishTrigger) => {
+    if (publishMutation.isPending) return;
+    publishMutation.mutate(trigger);
+  };
+
+  const handleCancelPublish = (secondsLeft: number) => {
+    trackPreviewPublishCancel(isAdmin, eventId, secondsLeft);
+    setView('preview');
+  };
+
+  // preview_view once per page, after auth settles so a signed-in admin is never counted
+  useEffect(() => {
+    if (viewTrackedRef.current || authLoading || !linkState) return;
+    viewTrackedRef.current = true;
+    trackPreviewView(isAdmin, eventId, linkState);
+  }, [authLoading, linkState, isAdmin, eventId]);
+
+  useEffect(() => {
+    if (preview.data?.state === 'published') {
+      router.replace(publishedEventPath(preview.data.id, preview.data.slug));
+    }
+  }, [preview.data, router]);
+
+  if (linkInvalidated || linkState === 'invalid') {
+    return <PreviewLinkInvalid />;
+  }
+
+  if (preview.isError) {
+    return (
+      <div className={errorWrapper}>
+        <ApiErrorState
+          message={handleApiError(preview.error, '預覽載入失敗，請稍後再試')}
+          onRetry={() => preview.refetch()}
+        />
+      </div>
+    );
+  }
+
+  if (!event) {
+    return <Loading description="載入中..." style={{ height: '100vh' }} />;
+  }
+
+  return (
+    <>
+      <EventDetail
+        event={event}
+        preview={{
+          top: <PreviewNotice />,
+          bottomBar: <PreviewActionBar onClaim={handleClaimStart} onPublish={handlePublishStart} />,
+        }}
+      />
+      <ClaimLoginSheet
+        open={claimStep === 'login'}
+        errorMessage={claimError}
+        isInAppBrowser={isInAppBrowser}
+        onClose={() => setClaimStep(null)}
+        onSignedIn={() => {
+          setClaimError(null);
+          setClaimStep('confirm');
+        }}
+      />
+      <ClaimConfirmDialog
+        open={claimStep === 'confirm'}
+        eventTitle={event.title}
+        accountEmail={user?.email ?? auth.currentUser?.email ?? ''}
+        claiming={claimMutation.isPending}
+        onClose={() => setClaimStep(null)}
+        onConfirm={() => claimMutation.mutate()}
+      />
+      {/* Over the preview, so the host keeps their scroll position on 等一下 */}
+      {view === 'countdown' && (
+        <PublishCountdown
+          eventTitle={event.title}
+          publishing={publishMutation.isPending || publishMutation.isSuccess}
+          onPublish={handlePublish}
+          onCancel={handleCancelPublish}
+        />
+      )}
+    </>
+  );
+}

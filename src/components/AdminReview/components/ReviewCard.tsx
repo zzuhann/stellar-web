@@ -1,9 +1,21 @@
 import Image from 'next/image';
-import { CheckIcon, EyeIcon, PencilSquareIcon, XMarkIcon } from '@heroicons/react/24/outline';
-import { css } from '@/styled-system/css';
+import {
+  ArrowPathIcon,
+  CheckIcon,
+  EyeIcon,
+  LinkIcon,
+  PencilSquareIcon,
+  XMarkIcon,
+} from '@heroicons/react/24/outline';
+import { css, cva } from '@/styled-system/css';
 import type { Artist, CoffeeEvent } from '@/types';
 import { formatBirthdayFull } from '@/utils/birthdayHelpers';
 import { reviewButton } from './reviewButtonStyles';
+import {
+  IMPORT_REVIEW_STATE_LABELS,
+  formatDateWithRelative,
+  getImportReviewState,
+} from '@/utils/previewLink';
 
 interface ReviewCardProps {
   item: Artist | CoffeeEvent;
@@ -15,6 +27,9 @@ interface ReviewCardProps {
   onApprove: () => void;
   onExists?: () => void;
   onReject: () => void;
+  // Import tab, 等主辦回覆 rows only
+  onCopyPreviewLink?: () => void;
+  onRegeneratePreviewKey?: () => void;
 }
 
 const isArtist = (item: Artist | CoffeeEvent): item is Artist => 'stageName' in item;
@@ -129,6 +144,37 @@ const actionsRow = css({
 
 const iconSize = css({ width: '16px', height: '16px' });
 
+const stateTag = cva({
+  base: {
+    alignSelf: 'flex-start',
+    display: 'inline-block',
+    textStyle: 'caption',
+    fontWeight: 'semibold',
+    paddingY: '0.5',
+    paddingX: '2.5',
+    borderRadius: '999px',
+  },
+  variants: {
+    state: {
+      awaiting_host: { background: 'amber.50', color: 'amber.800' },
+      host_claimed: { background: 'stellarBlue.50', color: 'stellarBlue.700' },
+    },
+  },
+});
+
+const importMeta = css({
+  display: 'grid',
+  gridTemplateColumns: 'auto 1fr',
+  columnGap: '2',
+  rowGap: '0.5',
+  paddingTop: '1',
+  fontSize: 'xs',
+  fontVariantNumeric: 'tabular-nums',
+  color: 'color.text.secondary',
+  '& dt': { color: 'color.text.disabled' },
+  '& dd': { margin: 0, overflowWrap: 'anywhere' },
+});
+
 export default function ReviewCard({
   item,
   selected,
@@ -139,6 +185,8 @@ export default function ReviewCard({
   onApprove,
   onExists,
   onReject,
+  onCopyPreviewLink,
+  onRegeneratePreviewKey,
 }: ReviewCardProps) {
   const artist = isArtist(item);
   const name = artist ? item.stageNameZh || item.stageName : item.title;
@@ -147,6 +195,7 @@ export default function ReviewCard({
     ? item.stageNameZh && item.stageName
     : item.artists.map(({ name }) => name).join('、');
   const image = artist ? item.profileImage : item.mainImage;
+  const importState = artist ? null : getImportReviewState(item);
 
   return (
     <article className={card}>
@@ -174,6 +223,11 @@ export default function ReviewCard({
         </label>
       </div>
       <div className={cardBody}>
+        {importState && (
+          <span className={stateTag({ state: importState })}>
+            {IMPORT_REVIEW_STATE_LABELS[importState]}
+          </span>
+        )}
         <h3 className={cardName}>{name}</h3>
         {subtitle && <p className={cardSubtitle}>{subtitle}</p>}
         {artist && (
@@ -182,9 +236,46 @@ export default function ReviewCard({
             <p className={cardBirthday}>生日 {formatBirthdayFull(item.birthday ?? '') || '未填'}</p>
           </>
         )}
-        <p className={cardMeta}>投稿於 {formatCreatedAt(item.createdAt)}</p>
+        {!artist && item.source === 'import' ? (
+          <dl className={importMeta}>
+            <dt>投稿者</dt>
+            <dd>{importState === 'awaiting_host' ? '管理員' : item.createdByEmail || '主辦'}</dd>
+            <dt>建立日</dt>
+            <dd>{formatDateWithRelative(item.createdAt)}</dd>
+            <dt>活動開始日</dt>
+            <dd>{formatDateWithRelative(item.datetime.start)}</dd>
+          </dl>
+        ) : (
+          <p className={cardMeta}>投稿於 {formatCreatedAt(item.createdAt)}</p>
+        )}
       </div>
       <div className={actionsRow}>
+        {!artist && importState === 'awaiting_host' && (
+          <>
+            {!artist && item.previewKey && onCopyPreviewLink && (
+              <button
+                type="button"
+                onClick={onCopyPreviewLink}
+                disabled={busy}
+                className={reviewButton({ kind: 'secondary' })}
+              >
+                <LinkIcon className={iconSize} />
+                複製連結
+              </button>
+            )}
+            {onRegeneratePreviewKey && (
+              <button
+                type="button"
+                onClick={onRegeneratePreviewKey}
+                disabled={busy}
+                className={reviewButton({ kind: 'secondary' })}
+              >
+                <ArrowPathIcon className={iconSize} />
+                重新產生
+              </button>
+            )}
+          </>
+        )}
         {artist ? (
           <button
             type="button"

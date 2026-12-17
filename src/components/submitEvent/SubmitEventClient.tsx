@@ -31,6 +31,8 @@ export default function SubmitEventClient() {
   const editEventId = searchParams.get('edit');
   const copyEventId = searchParams.get('copy');
   const isEditMode = !!editEventId;
+  // Arrived from the host preview claim flow: show the claim notice on top of the edit form
+  const fromClaim = isEditMode && searchParams.get('claimed') === '1';
   const isCopyMode = !!copyEventId;
   // artistId only applies to create mode; edit/copy take precedence and ignore it.
   const preselectArtistId =
@@ -139,6 +141,7 @@ export default function SubmitEventClient() {
       <EventSubmissionForm
         mode={mode}
         existingEvent={existingEvent || undefined}
+        fromClaim={fromClaim}
         preselectArtistId={preselectArtistId}
         entryPoint={entryPoint}
         onSuccess={() => router.push('/my-submissions?tab=event')}

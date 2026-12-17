@@ -8,7 +8,7 @@ import {
   spacing,
   textStyles,
 } from './src/styles/theme';
-import { shimmer, spin, slideDown } from './src/styles/keyframes';
+import { shimmer, spin, slideDown, countdownRing } from './src/styles/keyframes';
 
 export default defineConfig({
   // Whether to use css reset
@@ -27,6 +27,7 @@ export default defineConfig({
         spin,
         shimmer,
         slideDown,
+        countdownRing,
       },
       tokens: {
         colors: {

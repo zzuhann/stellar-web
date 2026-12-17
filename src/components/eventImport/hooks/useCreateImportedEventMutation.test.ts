@@ -84,6 +84,26 @@ describe('useCreateImportedEventMutation', () => {
     expect(pushMock).toHaveBeenCalledWith('/admin-new/events');
   });
 
+  it('201 回應帶 previewKey：交給 onPreviewLinkReady 跳預覽連結視窗，不導頁、不跳 toast', async () => {
+    createMock.mockResolvedValueOnce({ id: 'event-1', slug: 'slug-1', previewKey: 'pk' } as never);
+    const onPreviewLinkReady = vi.fn();
+    const { result } = renderHook(() => useCreateImportedEventMutation({ onPreviewLinkReady }));
+
+    await act(async () => {
+      result.current.mutate(buildEventData());
+      await Promise.resolve();
+    });
+
+    expect(onPreviewLinkReady).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'event-1', slug: 'slug-1', previewKey: 'pk' })
+    );
+    expect(invalidateQueriesMock).toHaveBeenCalledWith({
+      queryKey: ['admin-new', 'review', 'events'],
+    });
+    expect(showToast.success).not.toHaveBeenCalled();
+    expect(pushMock).not.toHaveBeenCalled();
+  });
+
   it('建立失敗時顯示對應錯誤 toast，不導頁、不 invalidate', async () => {
     const requestError = new Error('server error');
     createMock.mockRejectedValueOnce(requestError);
