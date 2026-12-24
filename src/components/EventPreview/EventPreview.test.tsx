@@ -246,15 +246,31 @@ describe('EventPreviewClient 直接上架', () => {
     expect(track.trackPreviewPublish).toHaveBeenCalledWith(false, 'ev1', 'skip');
   });
 
-  it('publish 回 409：顯示連結已失效', async () => {
+  it('publish 回 409：重新確認連結，確實失效才顯示連結已失效', async () => {
     const user = userEvent.setup();
-    getPreview.mockResolvedValue({ state: 'valid', event });
+    getPreview
+      .mockResolvedValueOnce({ state: 'valid', event })
+      .mockResolvedValue({ state: 'invalid' });
     publishPreview.mockRejectedValue(apiError(409, 'PREVIEW_LINK_INVALID'));
     renderPreview();
     await user.click(await screen.findByRole('button', { name: '直接上架' }));
     await user.click(screen.getByRole('button', { name: '立即上架' }));
     expect(await screen.findByRole('heading', { name: '這個連結已失效' })).toBeTruthy();
+    expect(getPreview).toHaveBeenCalledTimes(2);
     expect(replaceMock).not.toHaveBeenCalled();
+  });
+
+  it('publish 回 409 但其實已經上架（例如另一個分頁先按了）：導到正式活動頁', async () => {
+    const user = userEvent.setup();
+    getPreview
+      .mockResolvedValueOnce({ state: 'valid', event })
+      .mockResolvedValue({ state: 'published', id: 'ev1', slug: 'my-event' });
+    publishPreview.mockRejectedValue(apiError(409, 'PREVIEW_LINK_INVALID'));
+    renderPreview();
+    await user.click(await screen.findByRole('button', { name: '直接上架' }));
+    await user.click(screen.getByRole('button', { name: '立即上架' }));
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/event/my-event'));
+    expect(screen.queryByRole('heading', { name: '這個連結已失效' })).toBeNull();
   });
 });
 
@@ -322,10 +338,12 @@ describe('EventPreviewClient 認領', () => {
     expect(screen.queryByRole('heading', { name: '這個連結已失效' })).toBeNull();
   });
 
-  it('claim 回 409：顯示連結已失效', async () => {
+  it('claim 回 409：重新確認連結後顯示連結已失效', async () => {
     const user = userEvent.setup();
     authState.user = { uid: 'host', email: 'host@example.com', isAnonymous: false };
-    getPreview.mockResolvedValue({ state: 'valid', event });
+    getPreview
+      .mockResolvedValueOnce({ state: 'valid', event })
+      .mockResolvedValue({ state: 'invalid' });
     claimPreview.mockRejectedValue(apiError(409, 'PREVIEW_LINK_INVALID'));
     renderPreview();
     await user.click(await screen.findByRole('button', { name: '我要自己編輯' }));

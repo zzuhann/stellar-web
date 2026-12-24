@@ -57,8 +57,6 @@ export default function EventPreviewClient({ eventId, previewKey }: EventPreview
   const { user, userData, loading: authLoading } = useAuth();
   const { isInAppBrowser } = useIsInAppBrowser();
   const [view, setView] = useState<'preview' | 'countdown'>('preview');
-  // Set when publish/claim answers 409: the link stopped being valid while the page was open
-  const [linkInvalidated, setLinkInvalidated] = useState(false);
   const [claimStep, setClaimStep] = useState<ClaimStep>(null);
   const [claimError, setClaimError] = useState<string | null>(null);
   const viewTrackedRef = useRef(false);
@@ -77,6 +75,14 @@ export default function EventPreviewClient({ eventId, previewKey }: EventPreview
   const linkState = !hasKey ? 'invalid' : preview.data?.state;
   const event = preview.data?.state === 'valid' ? preview.data.event : null;
 
+  // publish/claim answered 409: re-read the link, so "already published" (e.g. from another tab)
+  // redirects to the event page and only a truly dead link shows the invalid page
+  const recheckLink = () => {
+    setView('preview');
+    setClaimStep(null);
+    void preview.refetch();
+  };
+
   const publishMutation = useMutation({
     mutationFn: (trigger: PreviewPublishTrigger) =>
       eventsApi.publishPreview(eventId, previewKey).then((result) => ({ result, trigger })),
@@ -88,7 +94,7 @@ export default function EventPreviewClient({ eventId, previewKey }: EventPreview
     },
     onError: (error) => {
       if (getApiErrorCode(error) === 'PREVIEW_LINK_INVALID') {
-        setLinkInvalidated(true);
+        recheckLink();
         return;
       }
       showToast.error(handleApiError(error, '上架失敗，請稍後再試'));
@@ -107,8 +113,7 @@ export default function EventPreviewClient({ eventId, previewKey }: EventPreview
     onError: (error) => {
       const code = getApiErrorCode(error);
       if (code === 'PREVIEW_LINK_INVALID') {
-        setClaimStep(null);
-        setLinkInvalidated(true);
+        recheckLink();
         return;
       }
       if (code === 'PREVIEW_CLAIM_GOOGLE_REQUIRED') {
@@ -159,7 +164,7 @@ export default function EventPreviewClient({ eventId, previewKey }: EventPreview
     }
   }, [preview.data, router]);
 
-  if (linkInvalidated || linkState === 'invalid') {
+  if (linkState === 'invalid') {
     return <PreviewLinkInvalid />;
   }
 
