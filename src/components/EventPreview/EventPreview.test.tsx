@@ -292,6 +292,34 @@ describe('EventPreviewClient 409 後重新確認連結仍有效', () => {
   });
 });
 
+describe('EventPreviewClient 重新確認失敗與登入狀態未定', () => {
+  it('409 後重抓也失敗：只顯示載入失敗畫面，不跳「操作沒有完成」', async () => {
+    const user = userEvent.setup();
+    getPreview
+      .mockResolvedValueOnce({ state: 'valid', event })
+      .mockRejectedValue(apiError(429, 'RATE_LIMITED')); // 429 skips the query's own retries
+    publishPreview.mockRejectedValue(apiError(409, 'PREVIEW_LINK_INVALID'));
+    renderPreview();
+    await user.click(await screen.findByRole('button', { name: '直接上架' }));
+    await user.click(screen.getByRole('button', { name: '立即上架' }));
+
+    expect(await screen.findByRole('button', { name: '重試' })).toBeTruthy();
+    expect(showToast.error).not.toHaveBeenCalledWith('操作沒有完成，請重新整理頁面後再試');
+  });
+
+  it('登入狀態還沒確定：先顯示載入中，不出現上架／認領按鈕', async () => {
+    authState.loading = true;
+    getPreview.mockResolvedValue({ state: 'valid', event });
+    renderPreview();
+    await waitFor(() => expect(getPreview).toHaveBeenCalled());
+    // Let the query resolve, so the buttons would be on screen if auth weren't gating them
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByLabelText('載入中')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '我要自己編輯' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '直接上架' })).toBeNull();
+  });
+});
+
 describe('EventPreviewClient 認領', () => {
   it('沒登入：先開 Google 登入（沒有訪客登入），登入後到確認畫面，確認後導到編輯頁', async () => {
     const user = userEvent.setup();

@@ -84,10 +84,11 @@ export default function EventPreviewClient({ eventId, previewKey }: EventPreview
     setView('preview');
     setClaimStep(null);
     setRechecking(true);
-    const { data } = await preview.refetch();
+    const { data, isSuccess } = await preview.refetch();
     setRechecking(false);
-    // Still valid (e.g. a brief race): say it failed instead of silently resetting
-    if (data?.state === 'valid') showToast.error('操作沒有完成，請重新整理頁面後再試');
+    // Still valid (e.g. a brief race): say it failed instead of silently resetting.
+    // A failed refetch is left to the ApiErrorState below.
+    if (isSuccess && data.state === 'valid') showToast.error('操作沒有完成，請重新整理頁面後再試');
   };
 
   const publishMutation = useMutation({
@@ -191,7 +192,8 @@ export default function EventPreviewClient({ eventId, previewKey }: EventPreview
     );
   }
 
-  if (!event || rechecking) {
+  // Wait for auth too: until the role is known an admin would look like a host (claim, GA)
+  if (!event || rechecking || authLoading) {
     return <Loading description="載入中..." style={{ height: '100vh' }} />;
   }
 
