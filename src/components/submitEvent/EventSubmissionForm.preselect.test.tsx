@@ -280,9 +280,7 @@ describe('EventSubmissionForm 認領後第一次進來（fromClaim）', () => {
     renderForm({ mode: 'edit', existingEvent: CLAIMED, fromClaim: true });
 
     expect(
-      screen.getByText(
-        '認領成功！目前未公開，送出投稿後將由管理員審核後上架，之後還是可以從我的投稿修改。'
-      )
+      screen.getByText('認領成功！目前活動是未公開的狀態，送出投稿後，團隊審核通過就會上架。')
     ).toBeTruthy();
     expect(screen.queryByRole('button', { name: '取消' })).toBeNull();
     expect(screen.getByRole('button', { name: '送出投稿' })).toBeTruthy();

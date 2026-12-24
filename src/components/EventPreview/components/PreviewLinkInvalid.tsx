@@ -41,7 +41,7 @@ export default function PreviewLinkInvalid() {
         </svg>
         <h1 className={title}>這個連結已失效</h1>
         <Link href="/contact" prefetch={false} className={contactLink}>
-          有疑問？聯絡我們
+          如果有疑問，可以聯絡我們
         </Link>
       </main>
     </div>

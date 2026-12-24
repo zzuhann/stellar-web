@@ -156,9 +156,7 @@ export function ClaimLoginSheet({
               <XMarkIcon width={18} height={18} aria-hidden="true" />
             </button>
           </div>
-          <p className={bodyText}>
-            認領後，這個活動會移到你的「我的投稿」，之後由你編輯和送出。第一次使用會自動建立帳號，不用另外註冊。
-          </p>
+          <p className={bodyText}>認領後，這個活動會出現在你的「我的投稿」，之後由你編輯和送出。</p>
           {errorMessage && (
             <div role="alert" className={errorNote}>
               {errorMessage}
@@ -167,7 +165,7 @@ export function ClaimLoginSheet({
           {isInAppBrowser && (
             <div className={errorNote}>
               App 內建瀏覽器可能無法使用 Google
-              登入。若登入沒有反應，請點右上角選單，選「用瀏覽器開啟」後再認領。
+              登入。若登入沒有反應，請點右上角選單，選「用瀏覽器開啟」後再進行認領。
             </div>
           )}
           <div>
@@ -217,8 +215,8 @@ export function ClaimConfirmDialog({
             </span>
           </div>
           <ul className={bulletList}>
-            <li>活動會移到你的「我的投稿」</li>
-            <li>活動送出投稿後，會由管理員審核，通過後若修改活動將直接生效</li>
+            <li>活動會出現在你的「我的投稿」</li>
+            <li>活動送出投稿後，會由團隊進行審核，通過後進行編輯不需再進行審核。</li>
           </ul>
           <div className={buttonRow}>
             <button

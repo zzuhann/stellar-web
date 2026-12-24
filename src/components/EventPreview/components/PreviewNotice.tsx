@@ -44,9 +44,9 @@ export default function PreviewNotice() {
   return (
     <div role="note" className={notice}>
       <span className={badge}>草稿預覽</span>
-      <p className={noticeTitle}>這是 Stellar 協助上架的活動頁草稿，目前尚未公開。</p>
+      <p className={noticeTitle}>這是 STELLAR 協助上架的活動頁草稿，目前尚未公開。</p>
       <p className={noticeBody}>
-        可以刊登就按下方「直接上架」；想要未來可以自己更新就按「我要自己編輯」。
+        若資料正確無誤，可以點擊下方的「直接上架」按鈕；如果未來想要自己編輯資訊，可以點擊「我要自己編輯」。
       </p>
     </div>
   );

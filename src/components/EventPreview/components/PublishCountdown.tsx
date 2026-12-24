@@ -140,7 +140,7 @@ export default function PublishCountdown({
               <span className={timerLabel}>秒後公開</span>
             </div>
           </div>
-          <p className={bodyText}>「{eventTitle}」倒數結束後就會公開。</p>
+          <p className={bodyText}>「{eventTitle}」倒數結束後就會正式公開。</p>
           <div className={`${buttonRow} ${fullRow}`}>
             <button
               type="button"

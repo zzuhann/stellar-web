@@ -24,13 +24,6 @@ const barInner = css({
   gap: '2.5',
 });
 
-const hint = css({
-  textStyle: 'caption',
-  color: 'color.text.secondary',
-  textAlign: 'center',
-  margin: 0,
-});
-
 interface PreviewActionBarProps {
   onClaim: () => void;
   onPublish: () => void;
@@ -41,7 +34,6 @@ export default function PreviewActionBar({ onClaim, onPublish }: PreviewActionBa
   return (
     <div className={bar}>
       <div className={barInner}>
-        <p className={hint}>資料未齊？</p>
         <button type="button" className={previewButton({ variant: 'outline' })} onClick={onClaim}>
           我要自己編輯
         </button>

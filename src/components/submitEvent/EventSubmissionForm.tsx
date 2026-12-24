@@ -585,7 +585,7 @@ function EventSubmissionForm({
         {mode !== 'edit' && <p>審核通過之後其他使用者可以在地圖/列表上看到此生日應援!</p>}
         {mode === 'edit' && fromClaim && (
           <p role="note" className={claimNotice}>
-            認領成功！目前未公開，送出投稿後將由管理員審核後上架，之後還是可以從我的投稿修改。
+            認領成功！目前活動是未公開的狀態，送出投稿後，團隊審核通過就會上架。
           </p>
         )}
         <p className={warningText} role="alert">

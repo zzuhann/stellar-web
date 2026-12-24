@@ -145,9 +145,9 @@ describe('EventPreviewClient 連結狀態', () => {
     expect(await screen.findByRole('heading', { name: '這個連結已失效' })).toBeTruthy();
     expect(screen.queryByText(/活動可能已經上架/)).toBeNull();
     expect(screen.queryByRole('link', { name: '回到首頁' })).toBeNull();
-    expect(screen.getByRole('link', { name: '有疑問？聯絡我們' }).getAttribute('href')).toBe(
-      '/contact'
-    );
+    expect(
+      screen.getByRole('link', { name: '如果有疑問，可以聯絡我們' }).getAttribute('href')
+    ).toBe('/contact');
   });
 
   it('published：導到正式活動頁', async () => {
@@ -162,9 +162,10 @@ describe('EventPreviewClient 連結狀態', () => {
     renderPreview();
     expect(await screen.findByText('測試活動')).toBeTruthy();
     expect(
-      screen.getByText('可以刊登就按下方「直接上架」；想要未來可以自己更新就按「我要自己編輯」。')
+      screen.getByText(
+        '若資料正確無誤，可以點擊下方的「直接上架」按鈕；如果未來想要自己編輯資訊，可以點擊「我要自己編輯」。'
+      )
     ).toBeTruthy();
-    expect(screen.getByText('資料未齊？')).toBeTruthy();
     expect(screen.getByRole('button', { name: '我要自己編輯' })).toBeTruthy();
     expect(screen.getByRole('button', { name: '直接上架' })).toBeTruthy();
     expect(track.trackPreviewView).toHaveBeenCalledWith(false, 'ev1', 'valid');
@@ -189,7 +190,7 @@ describe('EventPreviewClient 直接上架', () => {
     const dialog = screen.getByRole('alertdialog');
     expect(within(dialog).getByText('即將上架')).toBeTruthy();
     expect(within(dialog).getByRole('timer')).toBeTruthy();
-    expect(within(dialog).getByText('「測試活動」倒數結束後就會公開。')).toBeTruthy();
+    expect(within(dialog).getByText('「測試活動」倒數結束後就會正式公開。')).toBeTruthy();
     // The preview stays underneath
     expect(screen.getAllByText('測試活動').length).toBeGreaterThan(0);
     expect(track.trackPreviewPublishStart).toHaveBeenCalledWith(false, 'ev1');
@@ -340,7 +341,7 @@ describe('EventPreviewClient 認領', () => {
     expect(await screen.findByText('確認認領「測試活動」？')).toBeTruthy();
     expect(screen.queryByRole('textbox')).toBeNull(); // 沒有備註欄
     expect(
-      screen.getByText('活動送出投稿後，會由管理員審核，通過後若修改活動將直接生效')
+      screen.getByText('活動送出投稿後，會由團隊進行審核，通過後進行編輯不需再進行審核。')
     ).toBeTruthy();
     expect(screen.queryByText('Stellar 管理員會收到認領通知')).toBeNull();
 
