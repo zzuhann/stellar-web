@@ -73,6 +73,20 @@ describe('useUpdateEventMutation', () => {
     expect(showToast.success).toHaveBeenCalledWith('更新成功');
   });
 
+  it('認領後第一次送出：toast 跟建立活動一樣顯示「投稿成功」', async () => {
+    updateMock.mockResolvedValueOnce(buildUpdatedEvent());
+
+    const { result } = renderHook(() => useUpdateEventMutation({ successMessage: '投稿成功' }));
+
+    await act(async () => {
+      result.current.mutate({ id: 'event-1', data: {} as UpdateEventRequest });
+      await Promise.resolve();
+    });
+
+    expect(showToast.success).toHaveBeenCalledWith('投稿成功');
+    expect(showToast.success).not.toHaveBeenCalledWith('更新成功');
+  });
+
   it('更新成功後清全部公開頁快取', async () => {
     const updatedEvent = buildUpdatedEvent();
     updateMock.mockResolvedValueOnce(updatedEvent);

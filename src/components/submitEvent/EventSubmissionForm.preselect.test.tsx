@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,19 +7,34 @@ import { useArtist } from '@/hooks/useArtist';
 import type { Artist, CoffeeEvent } from '@/types';
 import type { ComponentProps } from 'react';
 import DatePicker from '../DatePicker';
+import showToast from '@/lib/toast';
 
 const authUser = vi.hoisted(() => ({ uid: 'user-1', isAnonymous: false }));
 const mutations = vi.hoisted(() => ({
   create: { isPending: false, mutate: vi.fn() },
   update: { isPending: false, mutate: vi.fn() },
   resubmit: { isPending: false, mutate: vi.fn() },
+  delete: { isPending: false, mutate: vi.fn() },
 }));
+const pushMock = vi.hoisted(() => vi.fn());
 vi.mock('./hooks/useCreateEventMutation', () => ({ default: () => mutations.create }));
-vi.mock('./hooks/useUpdateEventMutation', () => ({ default: () => mutations.update }));
+// Keeps the props so a test can run the hook-level onSuccess like the real hook does
+const updateHookProps = vi.hoisted(() => ({
+  current: undefined as { onSuccess?: (event: unknown) => void } | undefined,
+}));
+vi.mock('./hooks/useUpdateEventMutation', () => ({
+  default: (props: { onSuccess?: (event: unknown) => void }) => {
+    updateHookProps.current = props;
+    return mutations.update;
+  },
+}));
 vi.mock('./hooks/useResubmitEventMutation', () => ({ default: () => mutations.resubmit }));
+vi.mock('@/components/MySubmissions/hooks/useDeleteEventMutation', () => ({
+  default: () => mutations.delete,
+}));
 vi.mock('@/hooks/useAuthToken', () => ({ useAuthToken: () => ({ token: null }) }));
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), back: vi.fn() }) }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: pushMock, back: vi.fn() }) }));
 vi.mock('@/lib/firebase', () => ({ auth: {}, db: {} }));
 vi.mock('@/lib/api', () => ({
   eventsApi: { create: vi.fn(), update: vi.fn() },
@@ -253,5 +268,99 @@ describe('DatePicker disabled', () => {
 
     rerender(<DatePicker value="2027-01-01" onChange={onChange} />);
     expect(trigger.matches(':disabled')).toBe(false);
+  });
+});
+
+describe('EventSubmissionForm 認領後第一次進來（fromClaim）', () => {
+  const CLAIMED = { ...EVENT, status: 'pending' } as CoffeeEvent;
+
+  it('左邊是「刪除」：確認文案同我的投稿，確認後刪除並導到我的投稿', async () => {
+    const user = userEvent.setup();
+    mutations.delete.mutate.mockImplementation((_vars, options) => options?.onSuccess?.());
+    renderForm({ mode: 'edit', existingEvent: CLAIMED, fromClaim: true });
+
+    expect(
+      screen.getByText('認領成功！目前活動是未公開的狀態，送出投稿後，團隊審核通過就會上架。')
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '取消' })).toBeNull();
+    expect(screen.getByRole('button', { name: '送出投稿' })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: '刪除' }));
+    expect(screen.getByText('確定要刪除「原本標題」嗎？此操作無法復原。')).toBeTruthy();
+    expect(mutations.delete.mutate).not.toHaveBeenCalled();
+
+    // The modal's confirm button is the last 刪除 on the page
+    const deleteButtons = screen.getAllByRole('button', { name: '刪除' });
+    await user.click(deleteButtons[deleteButtons.length - 1]);
+    expect(mutations.delete.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ eventId: 'event-1' }),
+      expect.anything()
+    );
+    expect(pushMock).toHaveBeenCalledWith('/my-submissions?tab=event');
+  });
+
+  it('確認視窗按「取消」：不刪除', async () => {
+    const user = userEvent.setup();
+    renderForm({ mode: 'edit', existingEvent: CLAIMED, fromClaim: true });
+    await user.click(screen.getByRole('button', { name: '刪除' }));
+    await user.click(screen.getByRole('button', { name: '取消' }));
+    expect(mutations.delete.mutate).not.toHaveBeenCalled();
+  });
+
+  it('一般編輯：左邊還是「取消」，沒有刪除', () => {
+    renderForm({ mode: 'edit', existingEvent: CLAIMED });
+    expect(screen.getByRole('button', { name: '取消' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '刪除' })).toBeNull();
+  });
+});
+
+describe('EventSubmissionForm 認領後送出投稿會導到我的投稿（SubmitEventClient 一定帶 onSuccess）', () => {
+  // Valid enough to pass the form schema (main image is required)
+  const CLAIMED = {
+    ...EVENT,
+    status: 'pending',
+    mainImage: 'https://example.com/main.jpg',
+  } as CoffeeEvent;
+
+  it('沒有改任何欄位：toast 投稿成功、呼叫 onSuccess（不更新活動）', async () => {
+    const user = userEvent.setup();
+    const onSuccess = vi.fn();
+    renderForm({ mode: 'edit', existingEvent: CLAIMED, fromClaim: true, onSuccess });
+
+    await user.click(screen.getByRole('button', { name: '送出投稿' }));
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledWith(CLAIMED));
+    expect(showToast.success).toHaveBeenCalledWith('投稿成功');
+    expect(mutations.update.mutate).not.toHaveBeenCalled();
+  });
+
+  it('沒有改任何欄位、也沒有 onSuccess：直接導到我的投稿', async () => {
+    const user = userEvent.setup();
+    renderForm({ mode: 'edit', existingEvent: CLAIMED, fromClaim: true });
+
+    await user.click(screen.getByRole('button', { name: '送出投稿' }));
+    await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/my-submissions?tab=event'));
+  });
+
+  it('有改東西：更新成功後呼叫 onSuccess（由呼叫端導頁）', async () => {
+    const user = userEvent.setup();
+    const onSuccess = vi.fn();
+    mutations.update.mutate.mockImplementation(
+      (vars: { id: string }, options?: { onSuccess?: () => void }) => {
+        const updated = { ...CLAIMED, id: vars.id };
+        updateHookProps.current?.onSuccess?.(updated);
+        options?.onSuccess?.();
+      }
+    );
+    renderForm({ mode: 'edit', existingEvent: CLAIMED, fromClaim: true, onSuccess });
+
+    await user.type(screen.getByRole('textbox', { name: /主題名稱/ }), '更新');
+    await user.click(screen.getByRole('button', { name: '送出投稿' }));
+    await waitFor(() =>
+      expect(mutations.update.mutate).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'event-1' }),
+        expect.anything()
+      )
+    );
+    expect(updateHookProps.current?.onSuccess).toBe(onSuccess);
+    expect(onSuccess).toHaveBeenCalledTimes(1);
   });
 });

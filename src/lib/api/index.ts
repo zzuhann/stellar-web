@@ -6,3 +6,4 @@ export * from './admin';
 export * from './misc';
 export * from './import';
 export { default } from './client';
+export { getApiErrorCode, getApiErrorStatus } from './errorCodes';
