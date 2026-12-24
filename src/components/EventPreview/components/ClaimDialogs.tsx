@@ -156,7 +156,9 @@ export function ClaimLoginSheet({
               <XMarkIcon width={18} height={18} aria-hidden="true" />
             </button>
           </div>
-          <p className={bodyText}>認領後，這個活動會出現在你的「我的投稿」，之後由你編輯和送出。</p>
+          <p className={bodyText}>
+            認領後，這個活動會出現在你的「我的投稿」，之後由你編輯和送出。第一次登入會自動建立帳號，不用再註冊。
+          </p>
           {errorMessage && (
             <div role="alert" className={errorNote}>
               {errorMessage}
