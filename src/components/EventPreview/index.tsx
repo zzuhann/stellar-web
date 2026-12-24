@@ -7,6 +7,7 @@ import EventDetail from '@/components/EventDetail';
 import Loading from '@/components/Loading';
 import ApiErrorState from '@/components/ui/ApiErrorState';
 import { eventsApi, getApiErrorCode, getApiErrorStatus, handleApiError } from '@/lib/api';
+import { ERROR_CODE_MESSAGES } from '@/lib/api/errorCodes';
 import { auth } from '@/lib/firebase';
 import { useAuth } from '@/lib/auth-context';
 import { revalidatePublicPagesAndWait } from '@/lib/revalidate';
@@ -59,6 +60,8 @@ export default function EventPreviewClient({ eventId, previewKey }: EventPreview
   const [view, setView] = useState<'preview' | 'countdown'>('preview');
   const [claimStep, setClaimStep] = useState<ClaimStep>(null);
   const [claimError, setClaimError] = useState<string | null>(null);
+  // While re-reading the link after a 409, hide the stale preview so its buttons can't be pressed
+  const [rechecking, setRechecking] = useState(false);
   const viewTrackedRef = useRef(false);
 
   const isAdmin = userData?.role === 'admin';
@@ -77,10 +80,14 @@ export default function EventPreviewClient({ eventId, previewKey }: EventPreview
 
   // publish/claim answered 409: re-read the link, so "already published" (e.g. from another tab)
   // redirects to the event page and only a truly dead link shows the invalid page
-  const recheckLink = () => {
+  const recheckLink = async () => {
     setView('preview');
     setClaimStep(null);
-    void preview.refetch();
+    setRechecking(true);
+    const { data } = await preview.refetch();
+    setRechecking(false);
+    // Still valid (e.g. a brief race): say it failed instead of silently resetting
+    if (data?.state === 'valid') showToast.error('操作沒有完成，請重新整理頁面後再試');
   };
 
   const publishMutation = useMutation({
@@ -94,7 +101,7 @@ export default function EventPreviewClient({ eventId, previewKey }: EventPreview
     },
     onError: (error) => {
       if (getApiErrorCode(error) === 'PREVIEW_LINK_INVALID') {
-        recheckLink();
+        void recheckLink();
         return;
       }
       showToast.error(handleApiError(error, '上架失敗，請稍後再試'));
@@ -113,7 +120,7 @@ export default function EventPreviewClient({ eventId, previewKey }: EventPreview
     onError: (error) => {
       const code = getApiErrorCode(error);
       if (code === 'PREVIEW_LINK_INVALID') {
-        recheckLink();
+        void recheckLink();
         return;
       }
       if (code === 'PREVIEW_CLAIM_GOOGLE_REQUIRED') {
@@ -130,6 +137,11 @@ export default function EventPreviewClient({ eventId, previewKey }: EventPreview
   });
 
   const handleClaimStart = () => {
+    // The backend refuses admin claims; say it up front instead of after Google + confirm
+    if (isAdmin) {
+      showToast.error(ERROR_CODE_MESSAGES.PREVIEW_CLAIM_ADMIN);
+      return;
+    }
     trackClaimStart(isAdmin, eventId);
     setClaimError(null);
     // Guests (anonymous sign-in) must switch to Google first
@@ -179,7 +191,7 @@ export default function EventPreviewClient({ eventId, previewKey }: EventPreview
     );
   }
 
-  if (!event) {
+  if (!event || rechecking) {
     return <Loading description="載入中..." style={{ height: '100vh' }} />;
   }
 

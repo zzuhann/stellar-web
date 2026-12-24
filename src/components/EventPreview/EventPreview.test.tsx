@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CoffeeEvent } from '@/types';
 import { eventsApi } from '@/lib/api';
+import showToast from '@/lib/toast';
 import EventPreviewClient, { claimedEditPath, publishedEventPath } from './index';
 
 const replaceMock = vi.fn();
@@ -274,6 +275,23 @@ describe('EventPreviewClient 直接上架', () => {
   });
 });
 
+describe('EventPreviewClient 409 後重新確認連結仍有效', () => {
+  it('提示操作沒有完成，回到預覽頁，不導頁', async () => {
+    const user = userEvent.setup();
+    getPreview.mockResolvedValue({ state: 'valid', event });
+    publishPreview.mockRejectedValue(apiError(409, 'PREVIEW_LINK_INVALID'));
+    renderPreview();
+    await user.click(await screen.findByRole('button', { name: '直接上架' }));
+    await user.click(screen.getByRole('button', { name: '立即上架' }));
+
+    await waitFor(() =>
+      expect(showToast.error).toHaveBeenCalledWith('操作沒有完成，請重新整理頁面後再試')
+    );
+    expect(await screen.findByRole('button', { name: '直接上架' })).toBeTruthy();
+    expect(replaceMock).not.toHaveBeenCalled();
+  });
+});
+
 describe('EventPreviewClient 認領', () => {
   it('沒登入：先開 Google 登入（沒有訪客登入），登入後到確認畫面，確認後導到編輯頁', async () => {
     const user = userEvent.setup();
@@ -312,6 +330,21 @@ describe('EventPreviewClient 認領', () => {
     await user.click(await screen.findByRole('button', { name: '我要自己編輯' }));
     expect(screen.getByText('確認認領「測試活動」？')).toBeTruthy();
     expect(screen.getByText('host@example.com')).toBeTruthy();
+  });
+
+  it('管理員：按「我要自己編輯」直接提示不能認領，不開登入或確認畫面、不打 API', async () => {
+    const user = userEvent.setup();
+    authState.user = { uid: 'admin', email: 'admin@example.com', isAnonymous: false };
+    authState.userData = { role: 'admin' };
+    getPreview.mockResolvedValue({ state: 'valid', event });
+    renderPreview();
+    await user.click(await screen.findByRole('button', { name: '我要自己編輯' }));
+
+    expect(showToast.error).toHaveBeenCalledWith('管理員帳號不能認領活動，請用主辦的 Google 帳號');
+    expect(screen.queryByText('確認認領「測試活動」？')).toBeNull();
+    expect(screen.queryByText('登入以認領這個活動')).toBeNull();
+    expect(claimPreview).not.toHaveBeenCalled();
+    expect(track.trackClaimStart).not.toHaveBeenCalled();
   });
 
   it('訪客帳號：要求改用 Google 登入', async () => {
