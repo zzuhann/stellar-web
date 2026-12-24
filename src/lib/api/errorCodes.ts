@@ -33,6 +33,7 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   ROUTE_NOT_FOUND: '找不到此頁面或資源',
   PREVIEW_LINK_INVALID: '這個連結已失效',
   PREVIEW_CLAIM_GOOGLE_REQUIRED: '認領活動需要 Google 帳號，請登入 Google',
+  PREVIEW_CLAIM_ADMIN: '管理員帳號不能認領活動，請用主辦的 Google 帳號',
   PREVIEW_KEY_NOT_IMPORT: '只有匯入的活動才有預覽連結',
 };
 
