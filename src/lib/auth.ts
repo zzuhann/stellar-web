@@ -6,7 +6,7 @@ import {
   browserPopupRedirectResolver,
   signInAnonymously as firebaseSignInAnonymously,
 } from 'firebase/auth';
-import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, runTransaction } from 'firebase/firestore';
 import * as Sentry from '@sentry/nextjs';
 import { auth, db } from './firebase';
 import { User as AppUser } from '@/types';
@@ -56,12 +56,8 @@ export async function signInAnonymously() {
 // 建立使用者文件
 export async function createUserDocument(user: User): Promise<void> {
   const userDocRef = doc(db, 'users', user.uid);
-
-  // 檢查使用者是否已存在
-  const userDoc = await getDoc(userDocRef);
-  if (userDoc.exists()) {
-    return;
-  }
+  // Fast path can use the offline cache; only first-time sign-in needs the online transaction.
+  if ((await getDoc(userDocRef)).exists()) return;
 
   // 建立使用者資料
   const userData: Omit<AppUser, 'id'> = {
@@ -72,7 +68,11 @@ export async function createUserDocument(user: User): Promise<void> {
     createdAt: new Date().toISOString(),
   };
 
-  await setDoc(userDocRef, userData);
+  // Sign-in and onAuthStateChanged both bootstrap; rules deny update, so check-then-create must be atomic.
+  await runTransaction(db, async (transaction) => {
+    const snapshot = await transaction.get(userDocRef);
+    if (!snapshot.exists()) transaction.set(userDocRef, userData);
+  });
 }
 
 // 取得使用者資料
