@@ -56,6 +56,8 @@ export async function signInAnonymously() {
 // 建立使用者文件
 export async function createUserDocument(user: User): Promise<void> {
   const userDocRef = doc(db, 'users', user.uid);
+  // Fast path can use the offline cache; only first-time sign-in needs the online transaction.
+  if ((await getDoc(userDocRef)).exists()) return;
 
   // 建立使用者資料
   const userData: Omit<AppUser, 'id'> = {
