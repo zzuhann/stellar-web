@@ -6,7 +6,7 @@ import {
   browserPopupRedirectResolver,
   signInAnonymously as firebaseSignInAnonymously,
 } from 'firebase/auth';
-import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, runTransaction } from 'firebase/firestore';
 import * as Sentry from '@sentry/nextjs';
 import { auth, db } from './firebase';
 import { User as AppUser } from '@/types';
@@ -57,12 +57,6 @@ export async function signInAnonymously() {
 export async function createUserDocument(user: User): Promise<void> {
   const userDocRef = doc(db, 'users', user.uid);
 
-  // 檢查使用者是否已存在
-  const userDoc = await getDoc(userDocRef);
-  if (userDoc.exists()) {
-    return;
-  }
-
   // 建立使用者資料
   const userData: Omit<AppUser, 'id'> = {
     email: user.email || '',
@@ -72,7 +66,11 @@ export async function createUserDocument(user: User): Promise<void> {
     createdAt: new Date().toISOString(),
   };
 
-  await setDoc(userDocRef, userData);
+  // Sign-in and onAuthStateChanged both bootstrap; rules deny update, so check-then-create must be atomic.
+  await runTransaction(db, async (transaction) => {
+    const snapshot = await transaction.get(userDocRef);
+    if (!snapshot.exists()) transaction.set(userDocRef, userData);
+  });
 }
 
 // 取得使用者資料
